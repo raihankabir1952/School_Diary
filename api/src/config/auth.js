@@ -1,3 +1,4 @@
+
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { admin, jwt } from "better-auth/plugins";
@@ -17,13 +18,7 @@ export const auth = betterAuth({
   user: {
     additionalFields: {
       userRole: {
-        type: [
-          "ADMIN",
-          "TEACHER",
-          "STUDENT",
-          "PARENT",
-          "ACTIVITY_COORDINATOR",
-        ],
+        type: "string",
         required: false,
         defaultValue: "STUDENT",
         input: false,

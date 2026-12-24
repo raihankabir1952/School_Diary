@@ -5,6 +5,7 @@ import { toNodeHandler } from "better-auth/node";
 import { connectDB } from "./config/db.js";
 import { auth } from "./config/auth.js";
 import userRoutes from "./modules/users/user.routes.js";
+import studentRoutes from "./modules/students/student.routes.js";
 
 dotenv.config();
 
@@ -26,6 +27,7 @@ app.use(express.json());
 
 // User Routes
 app.use("/api/users", userRoutes);
+app.use("/api/students", studentRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
