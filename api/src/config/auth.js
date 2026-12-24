@@ -1,7 +1,6 @@
-
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
-import { jwt } from "better-auth/plugins";
+import { admin, jwt } from "better-auth/plugins";
 import { db, client } from "./db.js";
 
 export const auth = betterAuth({
@@ -14,10 +13,31 @@ export const auth = betterAuth({
 
   trustedOrigins: ["http://localhost:3000"],
 
+  // School Diary User Roles
+  user: {
+    additionalFields: {
+      userRole: {
+        type: [
+          "ADMIN",
+          "TEACHER",
+          "STUDENT",
+          "PARENT",
+          "ACTIVITY_COORDINATOR",
+        ],
+        required: false,
+        defaultValue: "STUDENT",
+        input: false,
+      },
+    },
+  },
+
   emailAndPassword: {
     enabled: true,
     disableSignUp: true,
   },
 
-  plugins: [jwt()],
+  plugins: [
+    admin(),
+    jwt(),
+  ],
 });
