@@ -41,6 +41,13 @@ const dashboardRoutes = {
   PARENT: "/parent-dashboard",
   ACTIVITY_COORDINATOR: "/coordinator-dashboard",
 };
+// Profile Routes
+const profileRoutes = {
+  ADMIN: "/profile",
+  TEACHER: "/teacher-profile",
+  STUDENT: "/student-profile",
+  ACTIVITY_COORDINATOR: "/coordinator-profile",
+};
 
 // Greeting
 const getGreeting = () => {
@@ -64,6 +71,7 @@ const Navbar = () => {
 
   const user = session?.user;
   const dashboardRoute = dashboardRoutes[user?.userRole];
+  const profileRoute = profileRoutes[user?.userRole] || "/profile";
 
   const navLinks = user ? userNavLinks : guestNavLinks;
 
@@ -178,7 +186,7 @@ const Navbar = () => {
 
             {/* Profile */}
             <Link
-              href="/profile"
+              href={profileRoute}
               onClick={closeMenus}
               className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-indigo-50 hover:text-[#3730A3]"
             >

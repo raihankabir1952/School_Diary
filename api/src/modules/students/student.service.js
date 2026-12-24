@@ -3,6 +3,8 @@ import { auth } from "../../config/auth.js";
 import {
     createStudent,
     generateStudentCredentials,
+    getStudentByUserId,
+    updateStudentByUserId,
 } from "./student.model.js";
 
 // Register New Student
@@ -142,12 +144,124 @@ export const registerStudent = async (studentData) => {
         // Remove the newly created account if profile creation fails
         try {
             await auth.api.removeUser({
-                body: { userId: newUser.id },
+                body: { userId: createdUser.id },
             });
         } catch (cleanupError) {
-            console.error("Student account cleanup failed:", cleanupError.message);
+            console.error(
+                "Student account cleanup failed:",
+                cleanupError.message
+            );
         }
 
         throw error;
     }
+};
+
+// Get My Student Profile
+export const getMyStudentProfile = async (userId) => {
+    const student = await getStudentByUserId(userId);
+
+    if (!student) {
+        throw new Error("Student profile not found.");
+    }
+
+    return student;
+};
+
+// Update My Student Profile
+export const updateMyStudentProfile = async (userId, profileData) => {
+    const updateData = {};
+
+    // Blood Group
+    if (profileData.bloodGroup !== undefined) {
+        if (typeof profileData.bloodGroup !== "string") {
+            throw new Error("Invalid blood group.");
+        }
+
+        updateData.bloodGroup = profileData.bloodGroup.trim();
+    }
+
+    // Phone Number
+    if (profileData.phone !== undefined) {
+        if (typeof profileData.phone !== "string") {
+            throw new Error("Invalid phone number.");
+        }
+
+        updateData.phone = profileData.phone.trim();
+    }
+
+    // Address
+    if (profileData.address !== undefined) {
+        if (
+            typeof profileData.address !== "string" ||
+            !profileData.address.trim()
+        ) {
+            throw new Error("Address is required.");
+        }
+
+        updateData.address = profileData.address.trim();
+    }
+
+    // Guardian Information
+    if (
+        profileData.guardian !== undefined &&
+        (
+            !profileData.guardian ||
+            typeof profileData.guardian !== "object" ||
+            Array.isArray(profileData.guardian)
+        )
+    ) {
+        throw new Error("Invalid guardian information.");
+    }
+
+    if (profileData.guardian) {
+        const { name, relationship, phone, address } = profileData.guardian;
+
+        if (name !== undefined) {
+            if (typeof name !== "string" || !name.trim()) {
+                throw new Error("Guardian name is required.");
+            }
+
+            updateData["guardian.name"] = name.trim();
+        }
+
+        if (relationship !== undefined) {
+            if (typeof relationship !== "string" || !relationship.trim()) {
+                throw new Error("Guardian relationship is required.");
+            }
+
+            updateData["guardian.relationship"] = relationship.trim();
+        }
+
+        if (phone !== undefined) {
+            if (typeof phone !== "string" || !phone.trim()) {
+                throw new Error("Guardian phone is required.");
+            }
+
+            updateData["guardian.phone"] = phone.trim();
+        }
+
+        if (address !== undefined) {
+            if (typeof address !== "string") {
+                throw new Error("Invalid guardian address.");
+            }
+
+            updateData["guardian.address"] = address.trim();
+        }
+    }
+
+    if (Object.keys(updateData).length === 0) {
+        throw new Error("No valid profile information provided.");
+    }
+
+    const updatedStudent = await updateStudentByUserId(
+        userId,
+        updateData
+    );
+
+    if (!updatedStudent) {
+        throw new Error("Student profile not found.");
+    }
+
+    return updatedStudent;
 };
