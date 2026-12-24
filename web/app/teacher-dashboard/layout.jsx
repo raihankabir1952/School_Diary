@@ -1,0 +1,65 @@
+"use client";
+
+import { useState } from "react";
+import {
+  LayoutDashboard,
+  School,
+  NotebookPen,
+  ClipboardCheck,
+  CalendarDays,
+  CalendarClock,
+  Bell,
+  Settings,
+} from "lucide-react";
+import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "@/components/dashboard/Header";
+
+const menuItems = [
+  { title: "Dashboard", href: "/teacher-dashboard", icon: LayoutDashboard },
+  { title: "My Classes", href: "/teacher-dashboard/classes", icon: School },
+  { title: "Diary Entries", href: "/teacher-dashboard/diary", icon: NotebookPen },
+  { title: "Attendance", href: "/teacher-dashboard/attendance", icon: ClipboardCheck },
+  { title: "My Schedule", href: "/teacher-dashboard/schedule", icon: CalendarClock },
+  { title: "Leave Applications", href: "/teacher-dashboard/leaves", icon: CalendarDays },
+  { title: "Notice Board", href: "/teacher-dashboard/notices", icon: Bell },
+  { title: "Settings", href: "/teacher-dashboard/settings", icon: Settings },
+];
+
+const pageTitles = {
+  "/teacher-dashboard": "Teacher Dashboard",
+  "/teacher-dashboard/classes": "My Classes",
+  "/teacher-dashboard/diary": "Diary Entries",
+  "/teacher-dashboard/attendance": "Attendance",
+  "/teacher-dashboard/schedule": "My Schedule",
+  "/teacher-dashboard/leaves": "Leave Applications",
+  "/teacher-dashboard/notices": "Notice Board",
+  "/teacher-dashboard/settings": "Settings",
+};
+
+const TeacherDashboardLayout = ({ children }) => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-[#F8F7FF]">
+      <Sidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
+        menuItems={menuItems}
+        homeHref="/teacher-dashboard"
+      />
+      <div className="lg:pl-72">
+        <Header
+          onMenuClick={() => setIsSidebarOpen(true)}
+          pageTitles={pageTitles}
+          subtitle="Welcome to School Diary Teacher Panel"
+          userName="Sarah Rahman"
+          userRole="Teacher"
+          userInitial="S"
+        />
+        <main className="p-5 sm:p-8">{children}</main>
+      </div>
+    </div>
+  );
+};
+
+export default TeacherDashboardLayout;

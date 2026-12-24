@@ -96,7 +96,7 @@ const DashboardPage = () => {
         </h2>
 
         <p className="mt-2 text-sm text-gray-500 sm:text-base">
-          Here's what's happening in your school today.
+          Here&apos;s what&apos;s happening in your school today.
         </p>
       </section>
 

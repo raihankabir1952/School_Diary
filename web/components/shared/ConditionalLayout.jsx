@@ -7,7 +7,16 @@ import Footer from "@/components/shared/Footer";
 const ConditionalLayout = ({ children }) => {
   const pathname = usePathname();
 
-  const isDashboard = pathname.startsWith("/dashboard");
+  const dashboardRoutes = [
+    "/dashboard",
+    "/teacher-dashboard",
+    "/student-dashboard",
+    "/parent-dashboard",
+    "/coordinator-dashboard",
+  ];
+  const isDashboard = dashboardRoutes.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
   const isLogin = pathname.startsWith("/login");
 
   return (

@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 
-const menuItems = [
+const defaultMenuItems = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { title: "User Management", href: "/dashboard/users", icon: Users },
   { title: "Students", href: "/dashboard/students", icon: GraduationCap },
@@ -34,7 +34,12 @@ const menuItems = [
   { title: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
-const Sidebar = ({ isOpen, onClose }) => {
+const Sidebar = ({
+  isOpen,
+  onClose,
+  menuItems = defaultMenuItems,
+  homeHref = "/dashboard",
+}) => {
   const pathname = usePathname();
 
   return (
@@ -55,7 +60,7 @@ const Sidebar = ({ isOpen, onClose }) => {
         {/* Logo */}
         <div className="flex h-28 shrink-0 items-center justify-center border-b border-white/10 px-6">
           <Link
-            href="/dashboard"
+            href={homeHref}
             onClick={onClose}
             className="flex items-center justify-center"
           >
@@ -89,8 +94,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
             const isActive =
               pathname === item.href ||
-              (item.href !== "/dashboard" &&
-                pathname.startsWith(item.href));
+              (item.href !== homeHref && pathname.startsWith(item.href));
 
             return (
               <Link

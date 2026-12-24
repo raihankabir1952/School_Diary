@@ -4,7 +4,7 @@
 import { usePathname } from "next/navigation";
 import { Bell, Menu, ChevronDown } from "lucide-react";
 
-const pageTitles = {
+const defaultPageTitles = {
   "/dashboard": "Dashboard Overview",
   "/dashboard/users": "User Management",
   "/dashboard/students": "Students",
@@ -19,7 +19,14 @@ const pageTitles = {
   "/dashboard/settings": "Settings",
 };
 
-const Header = ({ onMenuClick }) => {
+const Header = ({
+  onMenuClick,
+  pageTitles = defaultPageTitles,
+  subtitle = "Welcome to School Diary Admin Panel",
+  userName = "Administrator",
+  userRole = "Admin",
+  userInitial = "A",
+}) => {
   const pathname = usePathname();
   const pageTitle = pageTitles[pathname] || "Dashboard";
 
@@ -40,9 +47,7 @@ const Header = ({ onMenuClick }) => {
             {pageTitle}
           </h1>
 
-          <p className="hidden text-xs text-gray-500 sm:block">
-            Welcome to School Diary Admin Panel
-          </p>
+          <p className="hidden text-xs text-gray-500 sm:block">{subtitle}</p>
         </div>
       </div>
 
@@ -61,17 +66,13 @@ const Header = ({ onMenuClick }) => {
         {/* Admin Profile */}
         <button className="flex items-center gap-2 rounded-xl p-1.5 transition hover:bg-indigo-50 sm:gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100 font-bold text-[#3730A3]">
-            A
+            {userInitial}
           </div>
 
           <div className="hidden text-left sm:block">
-            <p className="text-sm font-semibold text-gray-800">
-              Administrator
-            </p>
+            <p className="text-sm font-semibold text-gray-800">{userName}</p>
 
-            <p className="text-xs text-gray-500">
-              Admin
-            </p>
+            <p className="text-xs text-gray-500">{userRole}</p>
           </div>
 
           <ChevronDown
