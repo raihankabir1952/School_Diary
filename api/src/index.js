@@ -1,10 +1,10 @@
-
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import { toNodeHandler } from "better-auth/node";
 import { connectDB } from "./config/db.js";
 import { auth } from "./config/auth.js";
+import userRoutes from "./modules/users/user.routes.js";
 
 dotenv.config();
 
@@ -23,6 +23,9 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 
 // Middleware
 app.use(express.json());
+
+// User Routes
+app.use("/api/users", userRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
