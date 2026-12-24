@@ -1,0 +1,48 @@
+
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import { toNodeHandler } from "better-auth/node";
+import { connectDB } from "./config/db.js";
+import { auth } from "./config/auth.js";
+
+dotenv.config();
+
+const app = express();
+
+// CORS
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  })
+);
+
+// Better Auth Route
+app.all("/api/auth/*splat", toNodeHandler(auth));
+
+// Middleware
+app.use(express.json());
+
+// Test Route
+app.get("/", (req, res) => {
+  res.send("School Diary API is running!");
+});
+
+// Server
+const PORT = process.env.PORT || 5000;
+
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, () => {
+      console.log(`School Diary API running on port ${PORT}`);
+    });
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
