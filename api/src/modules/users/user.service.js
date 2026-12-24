@@ -18,6 +18,7 @@ export const getMyProfile = async (userId) => {
 export const updateMyProfile = async (userId, profileData) => {
   const updateData = {};
 
+  // Name
   if (profileData.name !== undefined) {
     const name = profileData.name.trim();
 
@@ -28,7 +29,55 @@ export const updateMyProfile = async (userId, profileData) => {
     updateData.name = name;
   }
 
+  // Phone
+  if (profileData.phone !== undefined) {
+    if (typeof profileData.phone !== "string") {
+      throw new Error("Invalid phone number.");
+    }
+
+    updateData.phone = profileData.phone.trim();
+  }
+
+  // Gender
+  if (profileData.gender !== undefined) {
+    const allowedGenders = ["Male", "Female", "Other"];
+
+    if (!allowedGenders.includes(profileData.gender)) {
+      throw new Error("Invalid gender.");
+    }
+
+    updateData.gender = profileData.gender;
+  }
+
+  // Date Of Birth
+  if (profileData.dateOfBirth !== undefined) {
+    const date = new Date(profileData.dateOfBirth);
+
+    if (
+      !profileData.dateOfBirth ||
+      Number.isNaN(date.getTime())
+    ) {
+      throw new Error("Invalid date of birth.");
+    }
+
+    updateData.dateOfBirth = date;
+  }
+
+  // Address
+  if (profileData.address !== undefined) {
+    if (typeof profileData.address !== "string") {
+      throw new Error("Invalid address.");
+    }
+
+    updateData.address = profileData.address.trim();
+  }
+
+  // Profile Image
   if (profileData.image !== undefined) {
+    if (typeof profileData.image !== "string") {
+      throw new Error("Invalid profile image.");
+    }
+
     updateData.image = profileData.image;
   }
 
