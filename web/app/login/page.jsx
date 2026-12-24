@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -6,7 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { toast } from 'sonner'
+import { toast } from "sonner";
 
 const LoginPage = () => {
     const router = useRouter();
@@ -24,6 +25,7 @@ const LoginPage = () => {
         setIsLoading(true);
 
         try {
+            // Login with email and password
             const { error } = await authClient.signIn.email({
                 email,
                 password,
@@ -37,14 +39,49 @@ const LoginPage = () => {
                 return;
             }
 
+            // Get logged-in user session
+            const { data: sessionData, error: sessionError } =
+                await authClient.getSession();
+
+            if (sessionError || !sessionData?.user) {
+                toast.error("Unable to retrieve user session.");
+                await authClient.signOut();
+                return;
+            }
+
+            // Get user role
+            const userRole = sessionData.user.userRole;
+            console.log("Logged in user:", sessionData.user);
+            console.log("User Role:", sessionData.user.userRole);
+
+            // Role-based dashboard routes
+            const dashboardRoutes = {
+                ADMIN: "/dashboard",
+                TEACHER: "/teacher-dashboard",
+                STUDENT: "/student-dashboard",
+                PARENT: "/parent-dashboard",
+                ACTIVITY_COORDINATOR: "/coordinator-dashboard",
+            };
+
+            const dashboardRoute = dashboardRoutes[userRole];
+
+            if (!dashboardRoute) {
+                toast.error("Your account role is not recognized.");
+                await authClient.signOut();
+                return;
+            }
+
             toast.success("Welcome back! Login successful.");
 
             router.push("/");
+            router.refresh();
+
         } catch (err) {
             const message = "Something went wrong. Please try again.";
 
             setError(message);
             toast.error(message);
+
         } finally {
             setIsLoading(false);
         }

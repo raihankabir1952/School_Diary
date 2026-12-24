@@ -1,9 +1,9 @@
-
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
+import { useState } from "react";
 import {
   LayoutDashboard,
   Users,
@@ -18,6 +18,8 @@ import {
   LogOut,
   X,
 } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
+import { toast } from "sonner";
 
 const defaultMenuItems = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
@@ -41,6 +43,34 @@ const Sidebar = ({
   homeHref = "/dashboard",
 }) => {
   const pathname = usePathname();
+  const router = useRouter();
+
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+
+  // Logout
+  const handleLogout = async () => {
+    setIsLoggingOut(true);
+
+    try {
+      const { error } = await authClient.signOut();
+
+      if (error) {
+        toast.error(error.message || "Logout failed.");
+        return;
+      }
+
+      onClose?.();
+
+      toast.success("Logged out successfully!");
+
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
 
   return (
     <>
@@ -58,7 +88,7 @@ const Sidebar = ({
         }`}
       >
         {/* Logo */}
-        <div className="flex h-28 shrink-0 items-center justify-center border-b border-white/10 px-6">
+        <div className="relative flex h-28 shrink-0 items-center justify-center border-b border-white/10 px-6">
           <Link
             href={homeHref}
             onClick={onClose}
@@ -116,9 +146,13 @@ const Sidebar = ({
 
         {/* Logout */}
         <div className="shrink-0 border-t border-white/10 p-4">
-          <button className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-indigo-100 transition hover:bg-red-500/20 hover:text-white">
+          <button
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-indigo-100 transition hover:bg-red-500/20 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+          >
             <LogOut size={19} />
-            Logout
+            {isLoggingOut ? "Logging out..." : "Logout"}
           </button>
         </div>
       </aside>
