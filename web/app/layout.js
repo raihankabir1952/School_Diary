@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "sonner";
@@ -29,9 +30,15 @@ export default function RootLayout({ children }) {
           duration={2000}
         />
 
-        <ConditionalLayout>
-          {children}
-        </ConditionalLayout>
+        {/* Suspense boundary: ConditionalLayout and dashboard layouts
+            read usePathname(), which is only known at request time on
+            dynamic routes (e.g. /dashboard/students/[studentId]). Static
+            routes prerender inside this boundary unchanged. */}
+        <Suspense fallback={null}>
+          <ConditionalLayout>
+            {children}
+          </ConditionalLayout>
+        </Suspense>
       </body>
     </html>
   );

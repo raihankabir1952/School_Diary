@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
+import { authClient } from "@/lib/auth-client";
 
 const menuItems = [
   { title: "Dashboard", href: "/teacher-dashboard", icon: LayoutDashboard },
@@ -39,6 +40,11 @@ const pageTitles = {
 const TeacherDashboardLayout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
+  // Logged-in teacher identity from the Better Auth session
+  const { data: session } = authClient.useSession();
+  const userName = session?.user?.name || "Teacher";
+  const userInitial = userName.trim().charAt(0).toUpperCase() || "T";
+
   return (
     <div className="min-h-screen bg-[#F8F7FF]">
       <Sidebar
@@ -52,9 +58,9 @@ const TeacherDashboardLayout = ({ children }) => {
           onMenuClick={() => setIsSidebarOpen(true)}
           pageTitles={pageTitles}
           subtitle="Welcome to School Diary Teacher Panel"
-          userName="Sarah Rahman"
+          userName={userName}
           userRole="Teacher"
-          userInitial="S"
+          userInitial={userInitial}
         />
         <main className="p-5 sm:p-8">{children}</main>
       </div>

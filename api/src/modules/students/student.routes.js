@@ -7,6 +7,9 @@ import {
     getStudentDetails,
     getMyProfile,
     updateMyProfile,
+    getMyPayments,
+    recordStudentPayment,
+    updateStudentByAdmin,
 } from "./student.controller.js";
 
 import { verifyAuth } from "../../middlewares/auth.middleware.js";
@@ -42,11 +45,25 @@ router.get("/my-profile", verifyAuth, verifyStudent, getMyProfile);
 
 router.patch("/my-profile", verifyAuth, verifyStudent, updateMyProfile);
 
+// Student Payment Routes
+// Must stay above the admin "/:studentId" route so "my-payments"
+// is not captured as a studentId.
+router.get("/my-payments", verifyAuth, verifyStudent, getMyPayments);
+
 // Admin Student Routes
 router.post("/", verifyAuth, verifyAdmin, createStudentProfile);
 
 router.get("/", verifyAuth, verifyAdmin, getStudents);
 
 router.get("/:studentId", verifyAuth, verifyAdmin, getStudentDetails);
+
+router.patch("/:studentId", verifyAuth, verifyAdmin, updateStudentByAdmin);
+
+router.post(
+    "/:studentId/payments",
+    verifyAuth,
+    verifyAdmin,
+    recordStudentPayment
+);
 
 export default router;

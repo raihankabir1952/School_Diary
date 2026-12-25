@@ -8,9 +8,13 @@ const defaultPageTitles = {
   "/dashboard": "Dashboard Overview",
   "/dashboard/users": "User Management",
   "/dashboard/students": "Students",
+  "/dashboard/payments": "Payment Collection",
   "/dashboard/teachers": "Teachers",
+  "/dashboard/teachers/add": "Add Teacher",
   "/dashboard/classes": "Classes & Sections",
   "/dashboard/subjects": "Subjects",
+  "/dashboard/class-subjects": "Class Subjects",
+  "/dashboard/academic-years": "Academic Years",
   "/dashboard/attendance": "Attendance",
   "/dashboard/leaves": "Leave Applications",
   "/dashboard/diary": "Diary Management",
@@ -28,7 +32,19 @@ const Header = ({
   userInitial = "A",
 }) => {
   const pathname = usePathname();
-  const pageTitle = pageTitles[pathname] || "Dashboard";
+  // Dynamic segments (e.g. /dashboard/teachers/TCH-2026-001) cannot be
+  // exact keys, so match their shapes before falling back.
+  const dynamicPageTitle =
+    pathname.startsWith("/dashboard/teachers/") && pathname.endsWith("/edit")
+      ? "Edit Teacher"
+      : pathname.startsWith("/dashboard/teachers/")
+        ? "Teacher Details"
+        : pathname.startsWith("/dashboard/students/") && pathname.endsWith("/edit")
+          ? "Edit Student"
+          : pathname.startsWith("/dashboard/students/")
+            ? "Student Details"
+            : null;
+  const pageTitle = pageTitles[pathname] || dynamicPageTitle || "Dashboard";
 
   return (
     <header className="sticky top-0 z-40 flex h-20 items-center justify-between border-b border-indigo-100 bg-white px-5 sm:px-8">

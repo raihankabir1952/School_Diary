@@ -6,6 +6,8 @@ import { connectDB } from "./config/db.js";
 import { auth } from "./config/auth.js";
 import userRoutes from "./modules/users/user.routes.js";
 import studentRoutes from "./modules/students/student.routes.js";
+import teacherRoutes from "./modules/teachers/teacher.routes.js";
+import academicRoutes from "./modules/academics/academic.routes.js";
 
 dotenv.config();
 
@@ -28,6 +30,8 @@ app.use(express.json());
 // User Routes
 app.use("/api/users", userRoutes);
 app.use("/api/students", studentRoutes);
+app.use("/api/teachers", teacherRoutes);
+app.use("/api/academics", academicRoutes);
 
 // Test Route
 app.get("/", (req, res) => {

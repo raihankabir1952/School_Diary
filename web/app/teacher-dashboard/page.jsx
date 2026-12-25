@@ -1,15 +1,19 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import {
   School,
   GraduationCap,
   NotebookPen,
   ClipboardCheck,
-  CalendarDays,
+  Briefcase,
   Clock,
   Activity,
   PencilLine,
   CalendarPlus,
   FileText,
 } from "lucide-react";
+import { toast } from "sonner";
 import {
   StatCard,
   SectionCard,
@@ -21,12 +25,10 @@ import {
   WelcomeSection,
 } from "@/components/dashboard/widgets";
 
-const statistics = [
-  { title: "Total Assigned Classes", value: "6", sub: "Class 8-B is your home class", icon: School, color: "bg-indigo-100 text-[#3730A3]" },
-  { title: "Total Students", value: "174", sub: "Across all assigned classes", icon: GraduationCap, color: "bg-sky-100 text-sky-600" },
-  { title: "Diary Entries Published", value: "128", sub: "+14 entries this week", icon: NotebookPen, color: "bg-amber-100 text-amber-600" },
-  { title: "Today's Attendance", value: "92%", sub: "160 of 174 students present", icon: ClipboardCheck, color: "bg-emerald-100 text-emerald-600" },
-];
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const joinList = (values) =>
+  Array.isArray(values) && values.length > 0 ? values.join(", ") : "Not assigned";
 
 const schedule = [
   { time: "08:00 – 08:45", subject: "Mathematics", room: "Room 304 · Class 8-B", status: "Completed" },
@@ -57,16 +59,81 @@ const weeklyAttendance = [
   { label: "Thu", value: 93 },
 ];
 
-const TeacherDashboardPage = () => (
+const TeacherDashboardPage = () => {
+  const [teacher, setTeacher] = useState(null);
+
+  // Fetch the logged-in teacher's real profile
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchTeacherProfile = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/teachers/my-profile`, {
+          credentials: "include",
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "Failed to fetch teacher profile.");
+        }
+
+        if (!cancelled) setTeacher(result.data);
+      } catch (error) {
+        if (!cancelled) toast.error(error.message);
+      }
+    };
+
+    fetchTeacherProfile();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const firstName = teacher?.name?.trim().split(/\s+/)[0];
+
+  const statistics = [
+    { title: "Assigned Classes", value: String(teacher?.assignedClasses?.length ?? 0), sub: joinList(teacher?.assignedClasses), icon: School, color: "bg-indigo-100 text-[#3730A3]" },
+    { title: "Assigned Sections", value: String(teacher?.assignedSections?.length ?? 0), sub: joinList(teacher?.assignedSections), icon: GraduationCap, color: "bg-sky-100 text-sky-600" },
+    { title: "Assigned Subjects", value: String(teacher?.assignedSubjects?.length ?? 0), sub: joinList(teacher?.assignedSubjects), icon: NotebookPen, color: "bg-amber-100 text-amber-600" },
+    { title: "Designation", value: teacher?.designation || "Not provided", sub: teacher?.qualification || "Qualification not provided", icon: Briefcase, color: "bg-emerald-100 text-emerald-600" },
+  ];
+
+  return (
   <div className="space-y-8">
     <WelcomeSection
-      title="Welcome back, Sarah Rahman!"
+      title={firstName ? `Welcome back, ${firstName}!` : "Welcome back!"}
       subtitle="Here's what's happening in your classes today."
     >
-      <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-700">
-        <CalendarDays size={16} />
-        Thursday · Class Teacher, 8-B
-      </span>
+      {teacher && (
+        <div className="flex flex-wrap gap-2">
+          {teacher.designation && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-2 text-sm font-semibold text-amber-700">
+              <Briefcase size={16} />
+              {teacher.designation}
+            </span>
+          )}
+          {joinList(teacher.assignedClasses) !== "Not assigned" && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-2 text-sm font-semibold text-[#3730A3]">
+              <School size={16} />
+              Class {joinList(teacher.assignedClasses)}
+            </span>
+          )}
+          {joinList(teacher.assignedSections) !== "Not assigned" && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-2 text-sm font-semibold text-[#3730A3]">
+              <GraduationCap size={16} />
+              Section {joinList(teacher.assignedSections)}
+            </span>
+          )}
+          {joinList(teacher.assignedSubjects) !== "Not assigned" && (
+            <span className="inline-flex items-center gap-2 rounded-full bg-indigo-50 px-4 py-2 text-sm font-semibold text-[#3730A3]">
+              <NotebookPen size={16} />
+              {joinList(teacher.assignedSubjects)}
+            </span>
+          )}
+        </div>
+      )}
     </WelcomeSection>
 
     <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -170,6 +237,7 @@ const TeacherDashboardPage = () => (
       </div>
     </section>
   </div>
-);
+  );
+};
 
 export default TeacherDashboardPage;

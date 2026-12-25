@@ -1,4 +1,5 @@
 
+import Link from "next/link";
 import {
   Users,
   GraduationCap,
@@ -203,9 +204,12 @@ const DashboardPage = () => {
           </p>
 
           <div className="mt-6 space-y-3">
-            <button className="w-full rounded-xl bg-[#3730A3] px-4 py-3 text-left text-sm font-semibold text-white transition hover:bg-indigo-800">
+            <Link
+              href="/dashboard/students/add"
+              className="block w-full rounded-xl bg-[#3730A3] px-4 py-3 text-left text-sm font-semibold text-white transition hover:bg-indigo-800"
+            >
               + Add New Student
-            </button>
+            </Link>
 
             <button className="w-full rounded-xl border border-indigo-100 px-4 py-3 text-left text-sm font-semibold text-gray-700 transition hover:bg-indigo-50">
               + Add New Teacher

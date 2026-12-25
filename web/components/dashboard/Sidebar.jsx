@@ -17,6 +17,8 @@ import {
   Settings,
   LogOut,
   X,
+  Banknote,
+  Link2,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
@@ -25,9 +27,12 @@ const defaultMenuItems = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { title: "User Management", href: "/dashboard/users", icon: Users },
   { title: "Students", href: "/dashboard/students", icon: GraduationCap },
+  { title: "Payment Collection", href: "/dashboard/payments", icon: Banknote },
   { title: "Teachers", href: "/dashboard/teachers", icon: School },
   { title: "Classes & Sections", href: "/dashboard/classes", icon: BookOpen },
   { title: "Subjects", href: "/dashboard/subjects", icon: BookOpen },
+  { title: "Class Subjects", href: "/dashboard/class-subjects", icon: Link2 },
+  { title: "Academic Years", href: "/dashboard/academic-years", icon: CalendarDays },
   { title: "Attendance", href: "/dashboard/attendance", icon: ClipboardCheck },
   { title: "Leave Applications", href: "/dashboard/leaves", icon: CalendarDays },
   { title: "Diary Management", href: "/dashboard/diary", icon: FileText },
@@ -121,6 +126,26 @@ const Sidebar = ({
 
           {menuItems.map((item) => {
             const Icon = item.icon;
+
+            // Pages that do not exist yet: render a non-navigable
+            // "Coming Soon" item instead of a link (opt-in per item,
+            // existing menus without the flag are unaffected).
+            if (item.comingSoon) {
+              return (
+                <div
+                  key={item.href}
+                  aria-disabled="true"
+                  title={`${item.title} — Coming Soon`}
+                  className="flex cursor-not-allowed items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-indigo-200/50"
+                >
+                  <Icon size={19} className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{item.title}</span>
+                  <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-200">
+                    Coming Soon
+                  </span>
+                </div>
+              );
+            }
 
             const isActive =
               pathname === item.href ||
