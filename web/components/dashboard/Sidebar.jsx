@@ -32,6 +32,7 @@ const defaultMenuItems = [
   { title: "Classes & Sections", href: "/dashboard/classes", icon: BookOpen },
   { title: "Subjects", href: "/dashboard/subjects", icon: BookOpen },
   { title: "Class Subjects", href: "/dashboard/class-subjects", icon: Link2 },
+  { title: "Class Routine", href: "/dashboard/routines", icon: CalendarDays },
   { title: "Academic Years", href: "/dashboard/academic-years", icon: CalendarDays },
   { title: "Attendance", href: "/dashboard/attendance", icon: ClipboardCheck },
   { title: "Leave Applications", href: "/dashboard/leaves", icon: CalendarDays },

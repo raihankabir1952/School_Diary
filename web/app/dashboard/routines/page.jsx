@@ -1,0 +1,792 @@
+
+"use client";
+
+import { useEffect, useState } from "react";
+import {
+    CalendarDays,
+    BookOpen,
+    Clock,
+    Loader2,
+    Pencil,
+    RotateCcw,
+    Save,
+    Trash2,
+    X,
+} from "lucide-react";
+import { toast } from "sonner";
+import { SectionCard } from "@/components/dashboard/widgets";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const inputClassName =
+    "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
+
+const DAYS = [
+    "Saturday",
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+];
+
+const initialForm = {
+    classId: "",
+    sectionId: "",
+    subjectId: "",
+    dayOfWeek: "Saturday",
+    startTime: "",
+    endTime: "",
+};
+
+export default function RoutinesPage() {
+    const [routines, setRoutines] = useState([]);
+    const [classes, setClasses] = useState([]);
+    const [sections, setSections] = useState([]);
+    const [subjects, setSubjects] = useState([]);
+    const [sectionsLoading, setSectionsLoading] = useState(false);
+    const [filterSectionsLoading, setFilterSectionsLoading] = useState(false);
+
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    const [form, setForm] = useState(initialForm);
+    const [editingRoutineId, setEditingRoutineId] = useState(null);
+
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [deletingRoutineId, setDeletingRoutineId] = useState(null);
+
+    const [filterClassId, setFilterClassId] = useState("");
+    const [filterSectionId, setFilterSectionId] = useState("");
+    const [filterDay, setFilterDay] = useState("");
+
+    const [filterSections, setFilterSections] = useState([]);
+    const [reloadKey, setReloadKey] = useState(0);
+
+    const reloadRoutines = () => setReloadKey((prev) => prev + 1);
+
+    // ================= Fetch Academic Data =================
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const fetchAcademicData = async () => {
+            try {
+                const [classResponse, subjectResponse] = await Promise.all([
+                    fetch(`${API_URL}/api/academics/classes`, {
+                        credentials: "include",
+                    }),
+                    fetch(`${API_URL}/api/academics/subjects`, {
+                        credentials: "include",
+                    }),
+                ]);
+
+                const [classResult, subjectResult] = await Promise.all([
+                    classResponse.json(),
+                    subjectResponse.json(),
+                ]);
+
+                if (!classResponse.ok) {
+                    throw new Error(classResult.message || "Failed to fetch classes.");
+                }
+
+                if (!subjectResponse.ok) {
+                    throw new Error(subjectResult.message || "Failed to fetch subjects.");
+                }
+
+                if (!cancelled) {
+                    setClasses(classResult.data || []);
+                    setSubjects(subjectResult.data || []);
+                }
+            } catch (err) {
+                if (!cancelled) toast.error(err.message);
+            }
+        };
+
+        fetchAcademicData();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    // ================= Fetch Routines =================
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const fetchRoutines = async () => {
+            try {
+                setLoading(true);
+                setError(null);
+
+                const params = new URLSearchParams();
+
+                if (filterClassId) params.set("classId", filterClassId);
+                if (filterSectionId) params.set("sectionId", filterSectionId);
+                if (filterDay) params.set("dayOfWeek", filterDay);
+
+                const query = params.toString();
+
+                const response = await fetch(
+                    `${API_URL}/api/routines${query ? `?${query}` : ""}`,
+                    { credentials: "include" }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.message || "Failed to fetch routines.");
+                }
+
+                if (!cancelled) setRoutines(result.data || []);
+            } catch (err) {
+                if (cancelled) return;
+                setError(err.message);
+                toast.error(err.message);
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        fetchRoutines();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [reloadKey, filterClassId, filterSectionId, filterDay]);
+
+    // ================= Load Sections =================
+
+    const fetchSections = async (classId) => {
+        if (!classId) {
+            setSections([]);
+            return [];
+        }
+
+        setSectionsLoading(true);
+
+        try {
+            const response = await fetch(
+                `${API_URL}/api/academics/sections?classId=${encodeURIComponent(classId)}&status=ACTIVE`,
+                { credentials: "include" }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Failed to fetch sections.");
+            }
+
+            const sectionList = (result.data || []).filter(
+                (section) => section.classId === classId && section.status === "ACTIVE"
+            );
+            setSections(sectionList);
+
+            return sectionList;
+        } finally {
+            setSectionsLoading(false);
+        }
+    };
+
+    const handleClassChange = async (e) => {
+        const classId = e.target.value;
+
+        setForm((prev) => ({
+            ...prev,
+            classId,
+            sectionId: "",
+        }));
+
+        setSections([]);
+
+        if (!classId) return;
+
+        try {
+            await fetchSections(classId);
+        } catch (err) {
+            toast.error(err.message);
+        }
+    };
+
+    const handleFilterClassChange = async (e) => {
+        const classId = e.target.value;
+
+        setFilterClassId(classId);
+        setFilterSectionId("");
+        setFilterSections([]);
+
+        if (!classId) return;
+
+        try {
+            setFilterSectionsLoading(true);
+            const response = await fetch(
+                `${API_URL}/api/academics/sections?classId=${encodeURIComponent(classId)}&status=ACTIVE`,
+                { credentials: "include" }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Failed to fetch sections.");
+            }
+
+            setFilterSections(
+                (result.data || []).filter(
+                    (section) =>
+                        section.classId === classId && section.status === "ACTIVE"
+                )
+            );
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setFilterSectionsLoading(false);
+        }
+    };
+
+    const handleChange = (field) => (e) => {
+        setForm((prev) => ({
+            ...prev,
+            [field]: e.target.value,
+        }));
+    };
+
+    // ================= Reset Form =================
+
+    const resetForm = () => {
+        setForm(initialForm);
+        setEditingRoutineId(null);
+        setSections([]);
+    };
+
+    // ================= Create / Update Routine =================
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (!form.classId || !form.sectionId || !form.subjectId) {
+            toast.error("Please select Class, Section and Subject.");
+            return;
+        }
+
+        if (form.startTime >= form.endTime) {
+            toast.error("End time must be later than start time.");
+            return;
+        }
+
+        try {
+            setIsSubmitting(true);
+
+            const isEditing = Boolean(editingRoutineId);
+
+            const response = await fetch(
+                isEditing
+                    ? `${API_URL}/api/routines/${editingRoutineId}`
+                    : `${API_URL}/api/routines`,
+                {
+                    method: isEditing ? "PATCH" : "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(form),
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Failed to save routine.");
+            }
+
+            toast.success(
+                isEditing
+                    ? "Routine updated successfully."
+                    : "Routine created successfully."
+            );
+
+            resetForm();
+            reloadRoutines();
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
+    // ================= Edit Routine =================
+
+    const handleEdit = async (routine) => {
+        try {
+            setEditingRoutineId(routine.routineId);
+
+            const sectionList = await fetchSections(routine.classId);
+
+            if (!sectionList.some((section) => section.sectionId === routine.sectionId)) {
+                toast.error("The routine's section is no longer available.");
+                resetForm();
+                return;
+            }
+
+            setForm({
+                classId: routine.classId,
+                sectionId: routine.sectionId,
+                subjectId: routine.subjectId,
+                dayOfWeek: routine.dayOfWeek,
+                startTime: routine.startTime,
+                endTime: routine.endTime,
+            });
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } catch (err) {
+            toast.error(err.message);
+            resetForm();
+        }
+    };
+
+    // ================= Delete Routine =================
+
+    const handleDelete = async (routine) => {
+        const confirmed = window.confirm(
+            `Are you sure you want to delete the ${routine.dayOfWeek} routine?`
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setDeletingRoutineId(routine.routineId);
+
+            const response = await fetch(
+                `${API_URL}/api/routines/${routine.routineId}`,
+                {
+                    method: "DELETE",
+                    credentials: "include",
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Failed to delete routine.");
+            }
+
+            toast.success("Routine deleted successfully.");
+            reloadRoutines();
+        } catch (err) {
+            toast.error(err.message);
+        } finally {
+            setDeletingRoutineId(null);
+        }
+    };
+
+    // ================= Helpers =================
+
+    const getClassName = (classId) =>
+        classes.find((item) => item.classId === classId)?.name || classId;
+
+    const getSectionName = (sectionId) => {
+        const allSections = [...sections, ...filterSections];
+
+        return (
+            allSections.find((item) => item.sectionId === sectionId)?.name ||
+            sectionId
+        );
+    };
+
+    const getSubjectName = (subjectId) =>
+        subjects.find((item) => item.subjectId === subjectId)?.name || subjectId;
+
+    return (
+        <div className="space-y-6">
+            {/* Page Header */}
+
+            <div>
+                <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                    Class Routine
+                </h2>
+                <p className="mt-2 text-sm text-gray-500 sm:text-base">
+                    Manage weekly class schedules for students.
+                </p>
+            </div>
+
+            {/* Create / Edit Form */}
+
+            <SectionCard
+                title={editingRoutineId ? "Edit Routine" : "Create Routine"}
+                subtitle="Set a subject, day and time for a class section."
+            >
+                <form onSubmit={handleSubmit} className="space-y-5">
+                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                        {/* Class */}
+
+                        <div>
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+                                <BookOpen className="h-4 w-4 text-[#3730A3]" />
+                                Class <span className="text-red-600">*</span>
+                            </label>
+
+                            <select
+                                value={form.classId}
+                                onChange={handleClassChange}
+                                required
+                                className={inputClassName}
+                            >
+                                <option value="">Select Class</option>
+                                {classes.map((cls) => (
+                                    <option key={cls.classId} value={cls.classId}>
+                                        {cls.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Section */}
+
+                        <div>
+                            <label className="mb-2 block text-sm font-medium text-gray-700">
+                                Section <span className="text-red-600">*</span>
+                            </label>
+
+                            <select
+                                value={form.sectionId}
+                                onChange={handleChange("sectionId")}
+                                required
+                                disabled={!form.classId || sectionsLoading}
+                                className={inputClassName}
+                            >
+                                <option value="">
+                                    {sectionsLoading
+                                        ? "Loading Sections..."
+                                        : "Select Section"}
+                                </option>
+                                {sections.map((section) => (
+                                    <option
+                                        key={section.sectionId}
+                                        value={section.sectionId}
+                                    >
+                                        {section.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Subject */}
+
+                        <div>
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+                                <BookOpen className="h-4 w-4 text-[#3730A3]" />
+                                Subject <span className="text-red-600">*</span>
+                            </label>
+
+                            <select
+                                value={form.subjectId}
+                                onChange={handleChange("subjectId")}
+                                required
+                                className={inputClassName}
+                            >
+                                <option value="">Select Subject</option>
+                                {subjects.map((subject) => (
+                                    <option
+                                        key={subject.subjectId}
+                                        value={subject.subjectId}
+                                    >
+                                        {subject.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Day */}
+
+                        <div>
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+                                <CalendarDays className="h-4 w-4 text-[#3730A3]" />
+                                Day <span className="text-red-600">*</span>
+                            </label>
+
+                            <select
+                                value={form.dayOfWeek}
+                                onChange={handleChange("dayOfWeek")}
+                                required
+                                className={inputClassName}
+                            >
+                                {DAYS.map((day) => (
+                                    <option key={day} value={day}>
+                                        {day}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {/* Start Time */}
+
+                        <div>
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+                                <Clock className="h-4 w-4 text-[#3730A3]" />
+                                Start Time <span className="text-red-600">*</span>
+                            </label>
+
+                            <input
+                                type="time"
+                                value={form.startTime}
+                                onChange={handleChange("startTime")}
+                                required
+                                className={inputClassName}
+                            />
+                        </div>
+
+                        {/* End Time */}
+
+                        <div>
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+                                <Clock className="h-4 w-4 text-[#3730A3]" />
+                                End Time <span className="text-red-600">*</span>
+                            </label>
+
+                            <input
+                                type="time"
+                                value={form.endTime}
+                                onChange={handleChange("endTime")}
+                                required
+                                className={inputClassName}
+                            />
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                        {editingRoutineId && (
+                            <button
+                                type="button"
+                                onClick={resetForm}
+                                className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                            >
+                                <X className="h-4 w-4" />
+                                Cancel Edit
+                            </button>
+                        )}
+
+                        <button
+                            type="submit"
+                            disabled={isSubmitting}
+                            className="flex items-center justify-center gap-2 rounded-lg bg-[#3730A3] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                            {isSubmitting ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : editingRoutineId ? (
+                                <Save className="h-4 w-4" />
+                            ) : (
+                                <CalendarDays className="h-4 w-4" />
+                            )}
+
+                            {isSubmitting
+                                ? "Saving..."
+                                : editingRoutineId
+                                  ? "Save Changes"
+                                  : "Create Routine"}
+                        </button>
+                    </div>
+                </form>
+            </SectionCard>
+
+            {/* Filters */}
+
+            <SectionCard
+                title="Filter Routines"
+                subtitle="Find routines by class, section or day."
+            >
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <select
+                        value={filterClassId}
+                        onChange={handleFilterClassChange}
+                        className={inputClassName}
+                    >
+                        <option value="">All Classes</option>
+                        {classes.map((cls) => (
+                            <option key={cls.classId} value={cls.classId}>
+                                {cls.name}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
+                        value={filterSectionId}
+                        onChange={(e) => setFilterSectionId(e.target.value)}
+                        disabled={!filterClassId || filterSectionsLoading}
+                        className={inputClassName}
+                    >
+                        <option value="">
+                            {filterSectionsLoading
+                                ? "Loading Sections..."
+                                : "All Sections"}
+                        </option>
+                        {filterSections.map((section) => (
+                            <option
+                                key={section.sectionId}
+                                value={section.sectionId}
+                            >
+                                {section.name}
+                            </option>
+                        ))}
+                    </select>
+
+                    <select
+                        value={filterDay}
+                        onChange={(e) => setFilterDay(e.target.value)}
+                        className={inputClassName}
+                    >
+                        <option value="">All Days</option>
+                        {DAYS.map((day) => (
+                            <option key={day} value={day}>
+                                {day}
+                            </option>
+                        ))}
+                    </select>
+
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setFilterClassId("");
+                            setFilterSectionId("");
+                            setFilterSections([]);
+                            setFilterDay("");
+                        }}
+                        className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    >
+                        <RotateCcw className="h-4 w-4" />
+                        Reset Filters
+                    </button>
+                </div>
+            </SectionCard>
+
+            {/* Routine Table */}
+
+            <SectionCard
+                title="Weekly Routines"
+                subtitle={
+                    loading
+                        ? "Loading routines..."
+                        : `${routines.length} routine${routines.length === 1 ? "" : "s"}`
+                }
+            >
+                {loading ? (
+                    <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500">
+                        <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
+                        Loading routines...
+                    </div>
+                ) : error ? (
+                    <p className="py-10 text-center text-sm text-red-600">
+                        {error}
+                    </p>
+                ) : routines.length === 0 ? (
+                    <div className="flex flex-col items-center px-4 py-10 text-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
+                            <CalendarDays size={22} />
+                        </div>
+
+                        <h4 className="mt-4 text-sm font-semibold text-gray-800">
+                            No routines found
+                        </h4>
+
+                        <p className="mt-1 max-w-md text-sm text-gray-500">
+                            Create a routine above to get started.
+                        </p>
+                    </div>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[850px] text-left">
+                            <thead>
+                                <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                                    <th className="pb-3 pr-4">Class</th>
+                                    <th className="pb-3 pr-4">Section</th>
+                                    <th className="pb-3 pr-4">Subject</th>
+                                    <th className="pb-3 pr-4">Day</th>
+                                    <th className="pb-3 pr-4">Start Time</th>
+                                    <th className="pb-3 pr-4">End Time</th>
+                                    <th className="pb-3">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {routines.map((routine) => (
+                                    <tr
+                                        key={routine.routineId}
+                                        className="border-b border-indigo-50 last:border-b-0"
+                                    >
+                                        <td className="whitespace-nowrap py-3 pr-4 text-sm font-semibold text-gray-800">
+                                            {getClassName(routine.classId)}
+                                        </td>
+
+                                        <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                            {getSectionName(routine.sectionId)}
+                                        </td>
+
+                                        <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-700">
+                                            {getSubjectName(routine.subjectId)}
+                                        </td>
+
+                                        <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                            {routine.dayOfWeek}
+                                        </td>
+
+                                        <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                            {routine.startTime}
+                                        </td>
+
+                                        <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                            {routine.endTime}
+                                        </td>
+
+                                        <td className="whitespace-nowrap py-3">
+                                            <div className="flex items-center gap-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleEdit(routine)}
+                                                    title="Edit"
+                                                    aria-label="Edit routine"
+                                                    className="rounded-lg p-2 text-[#3730A3] transition hover:bg-indigo-50"
+                                                >
+                                                    <Pencil size={18} />
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDelete(routine)}
+                                                    disabled={
+                                                        deletingRoutineId === routine.routineId
+                                                    }
+                                                    title="Delete"
+                                                    aria-label="Delete routine"
+                                                    className="rounded-lg p-2 text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                                >
+                                                    {deletingRoutineId === routine.routineId ? (
+                                                        <Loader2
+                                                            size={18}
+                                                            className="animate-spin"
+                                                        />
+                                                    ) : (
+                                                        <Trash2 size={18} />
+                                                    )}
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+
+                <div className="mt-4 flex justify-end">
+                    <button
+                        type="button"
+                        onClick={reloadRoutines}
+                        className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                    >
+                        <RotateCcw className="h-4 w-4" />
+                        Refresh
+                    </button>
+                </div>
+            </SectionCard>
+        </div>
+    );
+}
