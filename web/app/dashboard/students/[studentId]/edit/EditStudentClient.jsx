@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";
@@ -30,7 +31,6 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const inputClassName =
     "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
 
-// Format Date For Display (same as Student Profile page)
 const formatDate = (date) => {
     if (!date) return "Not provided";
 
@@ -46,7 +46,6 @@ const formatDate = (date) => {
     });
 };
 
-// Convert a stored date to the value format of <input type="date">
 const toDateInputValue = (date) => {
     if (!date) return "";
 
@@ -57,8 +56,6 @@ const toDateInputValue = (date) => {
     return parsedDate.toISOString().slice(0, 10);
 };
 
-// Normalize an academic value for matching only (trim, case-insensitive,
-// optional "Class " prefix). Stored values are never rewritten by this.
 const normalizeAcademicValue = (value) =>
     String(value ?? "")
         .trim()
@@ -66,9 +63,6 @@ const normalizeAcademicValue = (value) =>
         .replace(/^class\s+/, "")
         .trim();
 
-// Find an academic class matching a legacy className value
-// (for example "5" and "Class 5" both match a class named either way,
-// or one whose gradeLevel is 5).
 const findMatchingClass = (classes, legacyClassName) => {
     const normalized = normalizeAcademicValue(legacyClassName);
 
@@ -81,8 +75,13 @@ const findMatchingClass = (classes, legacyClassName) => {
     );
 };
 
-// Form Field Wrapper
-function FormField({ icon: Icon, label, required = false, className = "", children }) {
+function FormField({
+    icon: Icon,
+    label,
+    required = false,
+    className = "",
+    children,
+}) {
     return (
         <div className={className}>
             <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
@@ -107,46 +106,65 @@ export default function EditStudentClient() {
 
     const [form, setForm] = useState(null);
 
-    // Academic structure options (active records from the Academics APIs)
+    // Academic structure options
     const [academicYears, setAcademicYears] = useState([]);
     const [classes, setClasses] = useState([]);
     const [sections, setSections] = useState([]);
+
     const [selectedClassId, setSelectedClassId] = useState("");
     const [academicLoading, setAcademicLoading] = useState(true);
     const [academicLoaded, setAcademicLoaded] = useState(false);
     const [sectionsLoading, setSectionsLoading] = useState(false);
-    const [sectionsLoadedForClassId, setSectionsLoadedForClassId] = useState(null);
+    const [sectionsLoadedForClassId, setSectionsLoadedForClassId] =
+        useState(null);
 
     const formRef = useRef(null);
     const studentDataRef = useRef(null);
-    const academicOptionsRef = useRef({ years: [], classes: [], loaded: false });
+
+    const academicOptionsRef = useRef({
+        years: [],
+        classes: [],
+        loaded: false,
+    });
+
     const academicMatchResolvedRef = useRef(false);
     const sectionMatchResolvedForRef = useRef(null);
 
-    // Resolve the student's existing academic values against the loaded
-    // academic records (called from async fetch callbacks, once both
-    // the student and the options are available). Matches are
-    // canonicalized; unmatched legacy values are left exactly as stored.
+    // Resolve existing academic values
     const resolveAcademicMatches = (studentData) => {
         if (academicMatchResolvedRef.current || !studentData) return;
 
         const options = academicOptionsRef.current;
+
         if (!options.loaded) return;
 
         academicMatchResolvedRef.current = true;
 
         const yearMatch = options.years.find(
-            (year) => year.name.trim() === String(studentData.academicYear || "").trim()
+            (year) =>
+                year.name.trim() ===
+                String(studentData.academicYear || "").trim()
         );
-        const classMatch = findMatchingClass(options.classes, studentData.className);
+
+        const classMatch =
+            options.classes.find(
+                (cls) => cls.classId === studentData.classId
+            ) || findMatchingClass(options.classes, studentData.className);
 
         if (yearMatch || classMatch) {
             setForm((prev) =>
                 prev
                     ? {
                           ...prev,
-                          academicYear: yearMatch ? yearMatch.name : prev.academicYear,
-                          className: classMatch ? classMatch.name : prev.className,
+                          academicYear: yearMatch
+                              ? yearMatch.name
+                              : prev.academicYear,
+                          classId: classMatch
+                              ? classMatch.classId
+                              : prev.classId,
+                          className: classMatch
+                              ? classMatch.name
+                              : prev.className,
                       }
                     : prev
             );
@@ -161,6 +179,7 @@ export default function EditStudentClient() {
         formRef.current = form;
     }, [form]);
 
+    // Fetch student details
     useEffect(() => {
         if (!studentId) return;
 
@@ -171,21 +190,26 @@ export default function EditStudentClient() {
                 setLoading(true);
                 setError(null);
 
-                const response = await fetch(`${API_URL}/api/students/${studentId}`, {
-                    credentials: "include",
-                });
+                const response = await fetch(
+                    `${API_URL}/api/students/${studentId}`,
+                    { credentials: "include" }
+                );
 
                 const result = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(result.message || "Failed to fetch student details.");
+                    throw new Error(
+                        result.message || "Failed to fetch student details."
+                    );
                 }
 
                 if (cancelled) return;
 
                 const data = result.data;
+
                 studentDataRef.current = data;
                 setStudent(data);
+
                 setForm({
                     name: data.name || "",
                     dateOfBirth: toDateInputValue(data.dateOfBirth),
@@ -194,19 +218,27 @@ export default function EditStudentClient() {
                     phone: data.phone || "",
                     image: data.image || "",
                     address: data.address || "",
+
                     academicYear: data.academicYear || "",
+                    classId: data.classId || "",
                     className: data.className || "",
+                    sectionId: data.sectionId || "",
                     sectionName: data.sectionName || "",
                     rollNumber: data.rollNumber || "",
+
                     guardianName: data.guardian?.name || "",
-                    guardianRelationship: data.guardian?.relationship || "",
+                    guardianRelationship:
+                        data.guardian?.relationship || "",
                     guardianPhone: data.guardian?.phone || "",
                     guardianAddress: data.guardian?.address || "",
+
                     accountStatus: data.accountStatus || "ACTIVE",
                 });
+
                 resolveAcademicMatches(data);
             } catch (err) {
                 if (cancelled) return;
+
                 setError(err.message);
                 toast.error(err.message);
             } finally {
@@ -221,7 +253,7 @@ export default function EditStudentClient() {
         };
     }, [studentId]);
 
-    // Load academic years and classes (active records only)
+    // Load academic years and classes
     useEffect(() => {
         let cancelled = false;
 
@@ -230,31 +262,45 @@ export default function EditStudentClient() {
                 setAcademicLoading(true);
 
                 const [yearsResponse, classesResponse] = await Promise.all([
-                    fetch(`${API_URL}/api/academics/years`, { credentials: "include" }),
-                    fetch(`${API_URL}/api/academics/classes`, { credentials: "include" }),
+                    fetch(`${API_URL}/api/academics/years`, {
+                        credentials: "include",
+                    }),
+                    fetch(`${API_URL}/api/academics/classes`, {
+                        credentials: "include",
+                    }),
                 ]);
 
                 const yearsResult = await yearsResponse.json();
                 const classesResult = await classesResponse.json();
 
                 if (!yearsResponse.ok) {
-                    throw new Error(yearsResult.message || "Failed to fetch academic years.");
+                    throw new Error(
+                        yearsResult.message ||
+                            "Failed to fetch academic years."
+                    );
                 }
 
                 if (!classesResponse.ok) {
-                    throw new Error(classesResult.message || "Failed to fetch classes.");
+                    throw new Error(
+                        classesResult.message || "Failed to fetch classes."
+                    );
                 }
 
                 if (cancelled) return;
 
-                setAcademicYears(yearsResult.data || []);
-                setClasses(classesResult.data || []);
+                const yearsData = yearsResult.data || [];
+                const classesData = classesResult.data || [];
+
+                setAcademicYears(yearsData);
+                setClasses(classesData);
                 setAcademicLoaded(true);
+
                 academicOptionsRef.current = {
-                    years: yearsResult.data || [],
-                    classes: classesResult.data || [],
+                    years: yearsData,
+                    classes: classesData,
                     loaded: true,
                 };
+
                 resolveAcademicMatches(studentDataRef.current);
             } catch (error) {
                 if (!cancelled) toast.error(error.message);
@@ -270,10 +316,11 @@ export default function EditStudentClient() {
         };
     }, []);
 
-    // Load sections for the selected class and resolve the existing
-    // section value against them (normalized matching, once per class).
+    // Load sections for selected class
     useEffect(() => {
-        if (!selectedClassId) return;
+        if (!selectedClassId) {
+            return;
+        }
 
         let cancelled = false;
 
@@ -289,28 +336,47 @@ export default function EditStudentClient() {
                 const result = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(result.message || "Failed to fetch sections.");
+                    throw new Error(
+                        result.message || "Failed to fetch sections."
+                    );
                 }
 
                 if (cancelled) return;
 
                 const sectionsData = result.data || [];
+
                 setSections(sectionsData);
                 setSectionsLoadedForClassId(selectedClassId);
 
-                if (sectionMatchResolvedForRef.current !== selectedClassId) {
+                if (
+                    sectionMatchResolvedForRef.current !== selectedClassId
+                ) {
                     sectionMatchResolvedForRef.current = selectedClassId;
 
-                    const legacySection = formRef.current?.sectionName || "";
-                    const sectionMatch = sectionsData.find(
-                        (section) =>
-                            normalizeAcademicValue(section.name) ===
-                            normalizeAcademicValue(legacySection)
-                    );
+                    const currentForm = formRef.current;
 
-                    if (sectionMatch && sectionMatch.name !== legacySection) {
+                    const sectionMatch =
+                        sectionsData.find(
+                            (section) =>
+                                section.sectionId === currentForm?.sectionId
+                        ) ||
+                        sectionsData.find(
+                            (section) =>
+                                normalizeAcademicValue(section.name) ===
+                                normalizeAcademicValue(
+                                    currentForm?.sectionName
+                                )
+                        );
+
+                    if (sectionMatch) {
                         setForm((prev) =>
-                            prev ? { ...prev, sectionName: sectionMatch.name } : prev
+                            prev
+                                ? {
+                                      ...prev,
+                                      sectionId: sectionMatch.sectionId,
+                                      sectionName: sectionMatch.name,
+                                  }
+                                : prev
                         );
                     }
                 }
@@ -332,23 +398,47 @@ export default function EditStudentClient() {
     }, [selectedClassId]);
 
     const handleChange = (field) => (e) => {
-        setForm((prev) => ({ ...prev, [field]: e.target.value }));
+        setForm((prev) => ({
+            ...prev,
+            [field]: e.target.value,
+        }));
     };
 
-    // Handle Class Selection (by class ID; canonical name saved into
-    // className, previous Section cleared and reloaded)
+    // Handle Class Selection
     const handleClassSelect = (e) => {
         const classId = e.target.value;
-        const selectedClass = classes.find((cls) => cls.classId === classId);
+
+        const selectedClass = classes.find(
+            (cls) => cls.classId === classId
+        );
 
         setSelectedClassId(classId);
         setSections([]);
         setSectionsLoadedForClassId(null);
-        sectionMatchResolvedForRef.current = classId;
+
+        sectionMatchResolvedForRef.current = null;
+
         setForm((prev) => ({
             ...prev,
+            classId,
             className: selectedClass?.name || "",
+            sectionId: "",
             sectionName: "",
+        }));
+    };
+
+    // Handle Section Selection
+    const handleSectionSelect = (e) => {
+        const sectionId = e.target.value;
+
+        const selectedSection = sections.find(
+            (section) => section.sectionId === sectionId
+        );
+
+        setForm((prev) => ({
+            ...prev,
+            sectionId,
+            sectionName: selectedSection?.name || "",
         }));
     };
 
@@ -356,53 +446,85 @@ export default function EditStudentClient() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!form.className?.trim() || !form.sectionName?.trim()) {
+        if (
+            !form.classId ||
+            !form.className?.trim() ||
+            !form.sectionId ||
+            !form.sectionName?.trim()
+        ) {
             return toast.error("Please select the class and section.");
         }
 
         if (!/^\d{4}-\d{4}$/.test(form.academicYear.trim())) {
-            return toast.error("Academic year must be in YYYY-YYYY format.");
+            return toast.error(
+                "Academic year must be in YYYY-YYYY format."
+            );
         }
 
         try {
             setIsSaving(true);
 
-            const response = await fetch(`${API_URL}/api/students/${studentId}`, {
-                method: "PATCH",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                // Only approved editable fields are sent. Student ID,
-                // login email, credentials, and payment data are never
-                // included and cannot be changed through this endpoint.
-                body: JSON.stringify({
-                    name: form.name,
-                    dateOfBirth: form.dateOfBirth,
-                    gender: form.gender,
-                    bloodGroup: form.bloodGroup,
-                    phone: form.phone,
-                    image: form.image,
-                    address: form.address,
-                    academicYear: form.academicYear,
-                    className: form.className,
-                    sectionName: form.sectionName,
-                    rollNumber: form.rollNumber,
-                    guardianName: form.guardianName,
-                    guardianRelationship: form.guardianRelationship,
-                    guardianPhone: form.guardianPhone,
-                    guardianAddress: form.guardianAddress,
-                    accountStatus: form.accountStatus,
-                }),
-            });
+            const selectedClass = classes.find(
+                (cls) => cls.classId === form.classId
+            );
+            const selectedSection = sections.find(
+                (section) => section.sectionId === form.sectionId
+            );
+
+            if (!selectedClass || !selectedSection) {
+                throw new Error(
+                    "Please select a valid active class and section."
+                );
+            }
+
+            const response = await fetch(
+                `${API_URL}/api/students/${studentId}`,
+                {
+                    method: "PATCH",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        name: form.name,
+                        dateOfBirth: form.dateOfBirth,
+                        gender: form.gender,
+                        bloodGroup: form.bloodGroup,
+                        phone: form.phone,
+                        image: form.image,
+                        address: form.address,
+
+                        academicYear: form.academicYear,
+
+                        // Academic IDs and names
+                        classId: selectedClass.classId,
+                        className: selectedClass.name,
+                        sectionId: selectedSection.sectionId,
+                        sectionName: selectedSection.name,
+
+                        rollNumber: form.rollNumber,
+
+                        guardianName: form.guardianName,
+                        guardianRelationship:
+                            form.guardianRelationship,
+                        guardianPhone: form.guardianPhone,
+                        guardianAddress: form.guardianAddress,
+
+                        accountStatus: form.accountStatus,
+                    }),
+                }
+            );
 
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || "Failed to update student.");
+                throw new Error(
+                    result.message || "Failed to update student."
+                );
             }
 
             toast.success("Student updated successfully.");
+
             router.push(`/dashboard/students/${studentId}`);
         } catch (err) {
             toast.error(err.message);
@@ -430,13 +552,16 @@ export default function EditStudentClient() {
                     <ArrowLeft size={16} />
                     Back to Students
                 </Link>
+
                 <div className="flex flex-col items-center px-4 py-12 text-center">
                     <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
                         <User className="h-7 w-7" />
                     </div>
+
                     <h2 className="mt-4 text-xl font-semibold text-gray-800">
                         Student Not Available
                     </h2>
+
                     <p className="mt-1 max-w-md text-sm text-gray-500">
                         {error || "Student not found."}
                     </p>
@@ -445,26 +570,26 @@ export default function EditStudentClient() {
         );
     }
 
-    // Legacy values that do not match any current academic record.
-    // They stay in the form untouched (and are saved back as-is)
-    // unless the admin explicitly selects a replacement.
     const yearUnmatched =
         academicLoaded &&
         Boolean(form.academicYear) &&
-        !academicYears.some((year) => year.name === form.academicYear.trim());
+        !academicYears.some(
+            (year) => year.name === form.academicYear.trim()
+        );
+
     const classUnmatched =
         academicLoaded &&
         Boolean(form.className) &&
+        !classes.some((cls) => cls.classId === selectedClassId) &&
         !findMatchingClass(classes, form.className);
+
     const sectionUnmatched =
         Boolean(selectedClassId) &&
         sectionsLoadedForClassId === selectedClassId &&
         !sectionsLoading &&
         Boolean(form.sectionName) &&
         !sections.some(
-            (section) =>
-                normalizeAcademicValue(section.name) ===
-                normalizeAcademicValue(form.sectionName)
+            (section) => section.sectionId === form.sectionId
         );
 
     return (
@@ -478,20 +603,29 @@ export default function EditStudentClient() {
                     <ArrowLeft size={16} />
                     Back to Student Details
                 </Link>
+
                 <h2 className="mt-4 text-2xl font-bold text-gray-900 sm:text-3xl">
                     Edit Student
                 </h2>
+
                 <p className="mt-2 text-sm text-gray-500 sm:text-base">
-                    Update {student.name}&apos;s information. Payment details are managed
-                    separately from Payment Collection.
+                    Update {student.name}&apos;s information. Payment details
+                    are managed separately from Payment Collection.
                 </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Personal Information */}
-                <SectionCard title="Personal Information" subtitle="Student's personal details.">
+                <SectionCard
+                    title="Personal Information"
+                    subtitle="Student's personal details."
+                >
                     <div className="grid gap-5 sm:grid-cols-2">
-                        <FormField icon={User} label="Full Name" required>
+                        <FormField
+                            icon={User}
+                            label="Full Name"
+                            required
+                        >
                             <input
                                 type="text"
                                 value={form.name}
@@ -503,7 +637,11 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={CalendarDays} label="Date of Birth" required>
+                        <FormField
+                            icon={CalendarDays}
+                            label="Date of Birth"
+                            required
+                        >
                             <input
                                 type="date"
                                 value={form.dateOfBirth}
@@ -513,7 +651,11 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={Users} label="Gender" required>
+                        <FormField
+                            icon={Users}
+                            label="Gender"
+                            required
+                        >
                             <select
                                 value={form.gender}
                                 onChange={handleChange("gender")}
@@ -529,7 +671,10 @@ export default function EditStudentClient() {
                             </select>
                         </FormField>
 
-                        <FormField icon={Droplets} label="Blood Group">
+                        <FormField
+                            icon={Droplets}
+                            label="Blood Group"
+                        >
                             <input
                                 type="text"
                                 value={form.bloodGroup}
@@ -539,7 +684,10 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={Phone} label="Phone Number">
+                        <FormField
+                            icon={Phone}
+                            label="Phone Number"
+                        >
                             <input
                                 type="tel"
                                 value={form.phone}
@@ -550,7 +698,10 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={ImageIcon} label="Profile Image URL">
+                        <FormField
+                            icon={ImageIcon}
+                            label="Profile Image URL"
+                        >
                             <input
                                 type="text"
                                 value={form.image}
@@ -560,7 +711,12 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={MapPin} label="Address" required className="sm:col-span-2">
+                        <FormField
+                            icon={MapPin}
+                            label="Address"
+                            required
+                            className="sm:col-span-2"
+                        >
                             <textarea
                                 value={form.address}
                                 onChange={handleChange("address")}
@@ -580,7 +736,11 @@ export default function EditStudentClient() {
                     subtitle="Update class, section, roll, or academic year for promotion."
                 >
                     <div className="grid gap-5 sm:grid-cols-2">
-                        <FormField icon={BookOpen} label="Academic Year" required>
+                        <FormField
+                            icon={BookOpen}
+                            label="Academic Year"
+                            required
+                        >
                             <select
                                 value={form.academicYear}
                                 onChange={handleChange("academicYear")}
@@ -589,37 +749,57 @@ export default function EditStudentClient() {
                                 className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
                             >
                                 <option value="" disabled>
-                                    {academicLoading ? "Loading academic years..." : "Select academic year"}
+                                    {academicLoading
+                                        ? "Loading academic years..."
+                                        : "Select academic year"}
                                 </option>
+
                                 {form.academicYear &&
-                                    !academicYears.some((year) => year.name === form.academicYear) && (
+                                    !academicYears.some(
+                                        (year) =>
+                                            year.name === form.academicYear
+                                    ) && (
                                         <option value={form.academicYear}>
                                             {form.academicYear} (existing)
                                         </option>
                                     )}
+
                                 {academicYears.map((year) => (
-                                    <option key={year.yearId} value={year.name}>
+                                    <option
+                                        key={year.yearId}
+                                        value={year.name}
+                                    >
                                         {year.name}
                                         {year.isCurrent ? " (Current)" : ""}
                                     </option>
                                 ))}
                             </select>
+
                             {yearUnmatched && (
                                 <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
-                                    Existing academic year &quot;{form.academicYear}&quot; does not
-                                    match any active academic year record. It will be kept as-is
-                                    unless you select a new value.
+                                    Existing academic year &quot;
+                                    {form.academicYear}&quot; does not match
+                                    any active academic year record. It will
+                                    be kept as-is unless you select a new
+                                    value.
                                 </p>
                             )}
-                            {academicLoaded && academicYears.length === 0 && !yearUnmatched && (
-                                <p className="mt-1 text-xs text-red-600">
-                                    No active academic years found. Create one on the Academic
-                                    Years page first.
-                                </p>
-                            )}
+
+                            {academicLoaded &&
+                                academicYears.length === 0 &&
+                                !yearUnmatched && (
+                                    <p className="mt-1 text-xs text-red-600">
+                                        No active academic years found. Create
+                                        one on the Academic Years page first.
+                                    </p>
+                                )}
                         </FormField>
 
-                        <FormField icon={GraduationCap} label="Class" required>
+                        <FormField
+                            icon={GraduationCap}
+                            label="Class"
+                            required
+                        >
                             <select
                                 value={selectedClassId}
                                 onChange={handleClassSelect}
@@ -634,84 +814,118 @@ export default function EditStudentClient() {
                                           ? `${form.className} (existing)`
                                           : "Select class"}
                                 </option>
+
                                 {classes.map((cls) => (
-                                    <option key={cls.classId} value={cls.classId}>
+                                    <option
+                                        key={cls.classId}
+                                        value={cls.classId}
+                                    >
                                         {cls.name}
                                     </option>
                                 ))}
                             </select>
+
                             {classUnmatched && (
                                 <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
-                                    Existing class &quot;{form.className}&quot; does not match any
-                                    active class record. It will be kept as-is unless you select a
-                                    new class.
+                                    Existing class &quot;{form.className}
+                                    &quot; does not match any active class
+                                    record. Select a valid class to manage
+                                    sections.
                                 </p>
                             )}
-                            {academicLoaded && classes.length === 0 && !classUnmatched && (
-                                <p className="mt-1 text-xs text-red-600">
-                                    No active classes found. Create one on the Classes &amp;
-                                    Sections page first.
-                                </p>
-                            )}
+
+                            {academicLoaded &&
+                                classes.length === 0 &&
+                                !classUnmatched && (
+                                    <p className="mt-1 text-xs text-red-600">
+                                        No active classes found. Create one on
+                                        the Classes &amp; Sections page first.
+                                    </p>
+                                )}
                         </FormField>
 
-                        <FormField icon={School} label="Section" required>
+                        <FormField
+                            icon={School}
+                            label="Section"
+                            required
+                        >
                             <select
-                                value={form.sectionName}
-                                onChange={handleChange("sectionName")}
+                                value={form.sectionId}
+                                onChange={handleSectionSelect}
                                 required
-                                disabled={!selectedClassId || sectionsLoading}
+                                disabled={
+                                    !selectedClassId ||
+                                    sectionsLoading
+                                }
                                 className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
                             >
                                 <option value="" disabled>
                                     {!selectedClassId
-                                        ? classUnmatched
-                                            ? `${form.sectionName} (existing)`
-                                            : "Select a class first"
+                                        ? "Select a class first"
                                         : sectionsLoading
                                           ? "Loading sections..."
                                           : sections.length > 0
                                             ? "Select section"
                                             : "No active sections for this class"}
                                 </option>
-                                {form.sectionName &&
-                                    !sections.some((section) => section.name === form.sectionName) && (
-                                        <option value={form.sectionName}>
+
+                                {form.sectionId &&
+                                    !sections.some(
+                                        (section) =>
+                                            section.sectionId ===
+                                            form.sectionId
+                                    ) && (
+                                        <option value={form.sectionId}>
                                             {form.sectionName} (existing)
                                         </option>
                                     )}
+
                                 {sections.map((section) => (
-                                    <option key={section.sectionId} value={section.name}>
+                                    <option
+                                        key={section.sectionId}
+                                        value={section.sectionId}
+                                    >
                                         {section.name}
                                     </option>
                                 ))}
                             </select>
+
                             {classUnmatched && form.sectionName && (
                                 <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
-                                    Existing section &quot;{form.sectionName}&quot; will be kept
-                                    as-is. Select a matching class above to manage sections.
+                                    Existing section &quot;{form.sectionName}
+                                    &quot; will be kept as-is. Select a
+                                    matching class to manage sections.
                                 </p>
                             )}
+
                             {sectionUnmatched && (
                                 <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
-                                    Existing section &quot;{form.sectionName}&quot; does not match
-                                    any active section of the selected class. It will be kept as-is
-                                    unless you select a new section.
+                                    Existing section &quot;{form.sectionName}
+                                    &quot; does not match any active section
+                                    of the selected class. Select a valid
+                                    section.
                                 </p>
                             )}
+
                             {selectedClassId &&
                                 !sectionsLoading &&
-                                sectionsLoadedForClassId === selectedClassId &&
+                                sectionsLoadedForClassId ===
+                                    selectedClassId &&
                                 sections.length === 0 &&
                                 !form.sectionName && (
                                     <p className="mt-1 text-xs text-red-600">
-                                        No active sections exist for the selected class. Add one on
-                                        the Classes &amp; Sections page first.
+                                        No active sections exist for the
+                                        selected class. Add one on the
+                                        Classes &amp; Sections page first.
                                     </p>
                                 )}
                         </FormField>
 
-                        <FormField icon={Hash} label="Roll Number" required>
+                        <FormField
+                            icon={Hash}
+                            label="Roll Number"
+                            required
+                        >
                             <input
                                 type="text"
                                 value={form.rollNumber}
@@ -722,7 +936,10 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={Lock} label="Student ID (cannot be changed)">
+                        <FormField
+                            icon={Lock}
+                            label="Student ID (cannot be changed)"
+                        >
                             <input
                                 type="text"
                                 value={student.studentId || ""}
@@ -732,7 +949,10 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={CalendarDays} label="Admission Date (cannot be changed)">
+                        <FormField
+                            icon={CalendarDays}
+                            label="Admission Date (cannot be changed)"
+                        >
                             <input
                                 type="text"
                                 value={formatDate(student.admissionDate)}
@@ -745,9 +965,16 @@ export default function EditStudentClient() {
                 </SectionCard>
 
                 {/* Guardian Information */}
-                <SectionCard title="Guardian Information" subtitle="Guardian contact information.">
+                <SectionCard
+                    title="Guardian Information"
+                    subtitle="Guardian contact information."
+                >
                     <div className="grid gap-5 sm:grid-cols-2">
-                        <FormField icon={Users} label="Guardian Name" required>
+                        <FormField
+                            icon={Users}
+                            label="Guardian Name"
+                            required
+                        >
                             <input
                                 type="text"
                                 value={form.guardianName}
@@ -758,18 +985,28 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={User} label="Relationship" required>
+                        <FormField
+                            icon={User}
+                            label="Relationship"
+                            required
+                        >
                             <input
                                 type="text"
                                 value={form.guardianRelationship}
-                                onChange={handleChange("guardianRelationship")}
+                                onChange={handleChange(
+                                    "guardianRelationship"
+                                )}
                                 placeholder="Example: Father, Mother"
                                 required
                                 className={inputClassName}
                             />
                         </FormField>
 
-                        <FormField icon={Phone} label="Guardian Phone" required>
+                        <FormField
+                            icon={Phone}
+                            label="Guardian Phone"
+                            required
+                        >
                             <input
                                 type="tel"
                                 value={form.guardianPhone}
@@ -781,7 +1018,10 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={ShieldCheck} label="Login Email (cannot be changed)">
+                        <FormField
+                            icon={ShieldCheck}
+                            label="Login Email (cannot be changed)"
+                        >
                             <input
                                 type="text"
                                 value={student.loginEmail || "Not provided"}
@@ -791,7 +1031,11 @@ export default function EditStudentClient() {
                             />
                         </FormField>
 
-                        <FormField icon={MapPin} label="Guardian Address" className="sm:col-span-2">
+                        <FormField
+                            icon={MapPin}
+                            label="Guardian Address"
+                            className="sm:col-span-2"
+                        >
                             <textarea
                                 value={form.guardianAddress}
                                 onChange={handleChange("guardianAddress")}
@@ -804,9 +1048,16 @@ export default function EditStudentClient() {
                 </SectionCard>
 
                 {/* Account Information */}
-                <SectionCard title="Account Information" subtitle="Student account status.">
+                <SectionCard
+                    title="Account Information"
+                    subtitle="Student account status."
+                >
                     <div className="grid gap-5 sm:grid-cols-2">
-                        <FormField icon={ShieldCheck} label="Account Status" required>
+                        <FormField
+                            icon={ShieldCheck}
+                            label="Account Status"
+                            required
+                        >
                             <select
                                 value={form.accountStatus}
                                 onChange={handleChange("accountStatus")}
@@ -818,9 +1069,10 @@ export default function EditStudentClient() {
                             </select>
                         </FormField>
                     </div>
+
                     <p className="mt-4 text-xs text-gray-400">
-                        Payment information and history are not editable here — use Payment
-                        Collection to record payments.
+                        Payment information and history are not editable
+                        here. Use Payment Collection to record payments.
                     </p>
                 </SectionCard>
 
@@ -844,6 +1096,7 @@ export default function EditStudentClient() {
                         ) : (
                             <Save className="h-4 w-4" />
                         )}
+
                         {isSaving ? "Saving..." : "Save Changes"}
                     </button>
                 </div>

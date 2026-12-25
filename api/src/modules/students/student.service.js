@@ -2,6 +2,10 @@
 import { randomUUID } from "node:crypto";
 import { auth } from "../../config/auth.js";
 import {
+    getClassById,
+    getSectionById,
+} from "../academics/academic.model.js";
+import {
     createStudent,
     generateStudentCredentials,
     getStudentByUserId,
@@ -15,8 +19,6 @@ import {
 } from "./student.model.js";
 
 // Register New Student
-// adminUserId is the authenticated admin (req.user.id) recorded as
-// receivedBy on the initial payment history entry.
 export const registerStudent = async (studentData, adminUserId = null) => {
     const {
         name,
@@ -28,6 +30,8 @@ export const registerStudent = async (studentData, adminUserId = null) => {
         address,
         admissionDate,
         academicYear,
+        classId,
+        sectionId,
         className,
         sectionName,
         rollNumber,
@@ -64,6 +68,32 @@ export const registerStudent = async (studentData, adminUserId = null) => {
         }
     }
 
+    // Validate Class and Section IDs
+    if (
+        typeof classId !== "string" ||
+        !classId.trim() ||
+        typeof sectionId !== "string" ||
+        !sectionId.trim()
+    ) {
+        throw new Error("Class and section are required.");
+    }
+
+    const selectedClass = await getClassById(classId.trim());
+
+    if (!selectedClass || selectedClass.status !== "ACTIVE") {
+        throw new Error("Selected class is not active.");
+    }
+
+    const selectedSection = await getSectionById(sectionId.trim());
+
+    if (
+        !selectedSection ||
+        selectedSection.status !== "ACTIVE" ||
+        selectedSection.classId !== selectedClass.classId
+    ) {
+        throw new Error("Invalid section for the selected class.");
+    }
+
     // Validate Gender
     if (!["Male", "Female", "Other"].includes(gender)) {
         throw new Error("Invalid gender.");
@@ -95,10 +125,7 @@ export const registerStudent = async (studentData, adminUserId = null) => {
         throw new Error("Academic year must be in YYYY-YYYY format.");
     }
 
-    // Validate Payment (before generating credentials or creating the
-    // login account, so invalid payments leave no partial records).
-    // dueAmount and paymentStatus are always calculated here on the
-    // server; any client-provided values are ignored.
+    // Validate Payment
     if (
         typeof totalFee !== "number" ||
         !Number.isFinite(totalFee) ||
@@ -197,8 +224,13 @@ export const registerStudent = async (studentData, adminUserId = null) => {
 
             admissionDate: admission,
             academicYear,
-            className: className.trim(),
-            sectionName: sectionName.trim(),
+
+            // Save verified Academic IDs and canonical names
+            classId: selectedClass.classId,
+            className: selectedClass.name,
+            sectionId: selectedSection.sectionId,
+            sectionName: selectedSection.name,
+
             rollNumber: rollNumber.trim(),
 
             guardian: {
@@ -216,8 +248,6 @@ export const registerStudent = async (studentData, adminUserId = null) => {
                 paymentDate: paymentDateValue,
             },
 
-            // Initial payment collected at registration becomes the
-            // first history entry; nothing paid means an empty history.
             paymentHistory:
                 paidAmountRounded > 0
                     ? [
@@ -257,10 +287,6 @@ export const registerStudent = async (studentData, adminUserId = null) => {
 };
 
 // Get My Student Payments
-// The student is identified only by the authenticated user's id —
-// a studentId/userId from the client is never accepted here.
-// Students registered before paymentHistory existed simply have
-// no payment/paymentHistory fields, normalized to safe defaults.
 export const getMyStudentPayments = async (userId) => {
     const student = await getStudentPaymentByUserId(userId);
 
@@ -282,11 +308,6 @@ export const getMyStudentPayments = async (userId) => {
 };
 
 // Record Admin Payment Collection
-// Only amount and paymentDate are read from the client. receivedBy is
-// always the authenticated admin's id, and all totals/status are
-// recalculated here from the stored payment values — client-supplied
-// totals, status, or receivedBy are never trusted.
-// Returns null when the student does not exist.
 export const recordAdminPayment = async (
     studentId,
     paymentData,
@@ -300,9 +321,6 @@ export const recordAdminPayment = async (
 
     const { amount, paymentDate } = paymentData || {};
 
-    // Normalize older records missing payment fields (same defaults
-    // as getMyStudentPayments) and recalculate the remaining due from
-    // the stored totals instead of trusting the stored dueAmount.
     const existingPayment = student.payment || {};
     const totalFee =
         Math.round(Number(existingPayment.totalFee ?? 0) * 100) / 100;
@@ -407,10 +425,7 @@ export const getAdminStudentsPage = async (query = {}) => {
 
     const accountStatus = String(query.accountStatus || "").trim();
 
-    if (
-        accountStatus &&
-        !["ACTIVE", "INACTIVE"].includes(accountStatus)
-    ) {
+    if (accountStatus && !["ACTIVE", "INACTIVE"].includes(accountStatus)) {
         throw new Error("Invalid account status.");
     }
 
@@ -424,8 +439,7 @@ export const getAdminStudentsPage = async (query = {}) => {
     });
 };
 
-// Get Student Details (Admin) — full profile + login email
-// Returns null when the student does not exist.
+// Get Student Details (Admin)
 export const getAdminStudentDetails = async (studentId) => {
     const student = await getStudentById(studentId);
 
@@ -441,12 +455,8 @@ export const getAdminStudentDetails = async (studentId) => {
     };
 };
 
-// Update Student (Admin edit)
-// Updates the MongoDB student document only — never the Better Auth
-// user, login email, or password. Only allowlisted fields may change;
-// anything else (studentId, userId, email, payment, paymentHistory,
-// credentials, ...) is rejected. Fields not provided are preserved.
-// Returns null when the student does not exist.
+
+// Update Student By Admin
 export const updateStudentByAdmin = async (studentId, patchData = {}) => {
     const allowedFields = new Set([
         "name",
@@ -457,7 +467,9 @@ export const updateStudentByAdmin = async (studentId, patchData = {}) => {
         "image",
         "address",
         "academicYear",
+        "classId",
         "className",
+        "sectionId",
         "sectionName",
         "rollNumber",
         "guardianName",
@@ -544,9 +556,54 @@ export const updateStudentByAdmin = async (studentId, patchData = {}) => {
         updateData.gender = patchData.gender;
     }
 
-    // Academic Information (class promotion edits land here)
-    applyStringField("className", { required: true });
-    applyStringField("sectionName", { required: true });
+    // Academic Information
+    const academicFields = [
+        "classId",
+        "className",
+        "sectionId",
+        "sectionName",
+    ];
+
+    const academicInfoProvided = academicFields.some(
+        (field) => patchData[field] !== undefined
+    );
+
+    if (academicInfoProvided) {
+        const { classId, sectionId } = patchData;
+
+        if (
+            typeof classId !== "string" ||
+            !classId.trim() ||
+            typeof sectionId !== "string" ||
+            !sectionId.trim()
+        ) {
+            throw new Error("Class and section are required.");
+        }
+
+        const selectedClass = await getClassById(classId.trim());
+
+        if (!selectedClass || selectedClass.status !== "ACTIVE") {
+            throw new Error("Selected class is not active.");
+        }
+
+        const selectedSection = await getSectionById(sectionId.trim());
+
+        if (
+            !selectedSection ||
+            selectedSection.status !== "ACTIVE" ||
+            selectedSection.classId !== selectedClass.classId
+        ) {
+            throw new Error(
+                "Invalid section for the selected class."
+            );
+        }
+
+        updateData.classId = selectedClass.classId;
+        updateData.className = selectedClass.name;
+        updateData.sectionId = selectedSection.sectionId;
+        updateData.sectionName = selectedSection.name;
+    }
+
     applyStringField("rollNumber", { required: true });
 
     if (patchData.academicYear !== undefined) {
@@ -559,19 +616,22 @@ export const updateStudentByAdmin = async (studentId, patchData = {}) => {
         }
     }
 
-    // Guardian Information (stored nested, like registration)
+    // Guardian Information
     applyStringField("guardianName", {
         required: true,
         target: "guardian.name",
     });
+
     applyStringField("guardianRelationship", {
         required: true,
         target: "guardian.relationship",
     });
+
     applyStringField("guardianPhone", {
         required: true,
         target: "guardian.phone",
     });
+
     applyStringField("guardianAddress", {
         target: "guardian.address",
     });

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
@@ -38,18 +39,23 @@ const initialForm = {
     image: "",
     address: "",
     temporaryPassword: "",
+
     // Academic Information
     admissionDate: "",
     academicYear: "",
+    classId: "",
     className: "",
+    sectionId: "",
     sectionName: "",
     rollNumber: "",
+
     // Guardian Information
     guardianName: "",
     guardianRelationship: "",
     guardianPhone: "",
     guardianAddress: "",
-    // Payment Information (manual payment only)
+
+    // Payment Information
     totalFee: "",
     paidAmount: "",
     paymentDate: "",
@@ -85,16 +91,17 @@ export default function AdminStudentRegistrationPage() {
     const [showPassword, setShowPassword] = useState(false);
     const [successInfo, setSuccessInfo] = useState(null);
 
-    // Academic structure options (active records only, from Academics APIs)
+    // Academic structure options
     const [academicYears, setAcademicYears] = useState([]);
     const [classes, setClasses] = useState([]);
     const [sections, setSections] = useState([]);
+
     const [selectedClassId, setSelectedClassId] = useState("");
     const [yearsLoading, setYearsLoading] = useState(true);
     const [classesLoading, setClassesLoading] = useState(true);
     const [sectionsLoading, setSectionsLoading] = useState(false);
 
-    // Load academic years (defaulting to the current year) and classes
+    // Load academic years and classes
     useEffect(() => {
         let cancelled = false;
 
@@ -104,27 +111,37 @@ export default function AdminStudentRegistrationPage() {
                 setClassesLoading(true);
 
                 const [yearsResponse, classesResponse] = await Promise.all([
-                    fetch(`${API_URL}/api/academics/years`, { credentials: "include" }),
-                    fetch(`${API_URL}/api/academics/classes`, { credentials: "include" }),
+                    fetch(`${API_URL}/api/academics/years`, {
+                        credentials: "include",
+                    }),
+                    fetch(`${API_URL}/api/academics/classes`, {
+                        credentials: "include",
+                    }),
                 ]);
 
                 const yearsResult = await yearsResponse.json();
                 const classesResult = await classesResponse.json();
 
                 if (!yearsResponse.ok) {
-                    throw new Error(yearsResult.message || "Failed to fetch academic years.");
+                    throw new Error(
+                        yearsResult.message || "Failed to fetch academic years."
+                    );
                 }
 
                 if (!classesResponse.ok) {
-                    throw new Error(classesResult.message || "Failed to fetch classes.");
+                    throw new Error(
+                        classesResult.message || "Failed to fetch classes."
+                    );
                 }
 
                 if (cancelled) return;
 
                 const yearsData = yearsResult.data || [];
+
                 setAcademicYears(yearsData);
 
                 const currentYear = yearsData.find((year) => year.isCurrent);
+
                 if (currentYear) {
                     setForm((prev) =>
                         prev.academicYear
@@ -154,6 +171,7 @@ export default function AdminStudentRegistrationPage() {
     // Load sections for the selected class
     useEffect(() => {
         if (!selectedClassId) {
+            setSections([]);
             return;
         }
 
@@ -171,10 +189,14 @@ export default function AdminStudentRegistrationPage() {
                 const result = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(result.message || "Failed to fetch sections.");
+                    throw new Error(
+                        result.message || "Failed to fetch sections."
+                    );
                 }
 
-                if (!cancelled) setSections(result.data || []);
+                if (!cancelled) {
+                    setSections(result.data || []);
+                }
             } catch (error) {
                 if (!cancelled) {
                     setSections([]);
@@ -192,10 +214,10 @@ export default function AdminStudentRegistrationPage() {
         };
     }, [selectedClassId]);
 
-    // Live payment preview — mirrors the backend calculation.
-    // The backend never trusts these values; it recalculates them.
+    // Payment preview
     const parsedTotalFee =
         form.totalFee.trim() === "" ? NaN : Number(form.totalFee);
+
     const parsedPaidAmount =
         form.paidAmount.trim() === "" ? 0 : Number(form.paidAmount);
 
@@ -212,50 +234,97 @@ export default function AdminStudentRegistrationPage() {
         ) {
             return "";
         }
+
         return (parsedTotalFee - parsedPaidAmount).toFixed(2);
     }, [parsedTotalFee, parsedPaidAmount, exceedsTotalFee]);
 
     const paymentStatusPreview = useMemo(() => {
-        if (!Number.isFinite(parsedTotalFee) || !Number.isFinite(parsedPaidAmount) || exceedsTotalFee) {
+        if (
+            !Number.isFinite(parsedTotalFee) ||
+            !Number.isFinite(parsedPaidAmount) ||
+            exceedsTotalFee
+        ) {
             return "";
         }
-        if (parsedTotalFee === 0 || parsedPaidAmount === 0) return "UNPAID";
-        if (parsedPaidAmount < parsedTotalFee) return "PARTIAL";
-        if (parsedPaidAmount === parsedTotalFee && parsedTotalFee > 0) return "PAID";
+
+        if (parsedTotalFee === 0 || parsedPaidAmount === 0) {
+            return "UNPAID";
+        }
+
+        if (parsedPaidAmount < parsedTotalFee) {
+            return "PARTIAL";
+        }
+
+        if (
+            parsedPaidAmount === parsedTotalFee &&
+            parsedTotalFee > 0
+        ) {
+            return "PAID";
+        }
+
         return "";
     }, [parsedTotalFee, parsedPaidAmount, exceedsTotalFee]);
 
-    // Handle Form Input Changes (editing after a success starts a new registration)
+    // Handle Form Input Changes
     const handleChange = (field) => (e) => {
-        setForm((prev) => ({ ...prev, [field]: e.target.value }));
+        setForm((prev) => ({
+            ...prev,
+            [field]: e.target.value,
+        }));
+
         if (successInfo) setSuccessInfo(null);
     };
 
-    // Handle Class Selection (selection is by class ID; the canonical
-    // class name is saved into className, and Section is cleared so
-    // sections reload for the newly selected class)
+    // Handle Class Selection
     const handleClassSelect = (e) => {
         const classId = e.target.value;
-        const selectedClass = classes.find((cls) => cls.classId === classId);
+
+        const selectedClass = classes.find(
+            (cls) => cls.classId === classId
+        );
 
         setSelectedClassId(classId);
         setSections([]);
+
         setForm((prev) => ({
             ...prev,
+            classId,
             className: selectedClass?.name || "",
+            sectionId: "",
             sectionName: "",
         }));
+
+        if (successInfo) setSuccessInfo(null);
+    };
+
+    // Handle Section Selection
+    const handleSectionSelect = (e) => {
+        const sectionId = e.target.value;
+
+        const selectedSection = sections.find(
+            (section) => section.sectionId === sectionId
+        );
+
+        setForm((prev) => ({
+            ...prev,
+            sectionId,
+            sectionName: selectedSection?.name || "",
+        }));
+
         if (successInfo) setSuccessInfo(null);
     };
 
     // Reset Form
     const handleReset = () => {
-        const currentYear = academicYears.find((year) => year.isCurrent);
+        const currentYear = academicYears.find(
+            (year) => year.isCurrent
+        );
 
         setForm({
             ...initialForm,
             academicYear: currentYear?.name || "",
         });
+
         setSelectedClassId("");
         setSections([]);
         setSuccessInfo(null);
@@ -265,24 +334,40 @@ export default function AdminStudentRegistrationPage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!form.academicYear || !form.className || !form.sectionName) {
-            return toast.error("Please select the academic year, class, and section.");
+        if (
+            !form.academicYear ||
+            !form.classId ||
+            !form.className ||
+            !form.sectionId ||
+            !form.sectionName
+        ) {
+            return toast.error(
+                "Please select the academic year, class, and section."
+            );
         }
 
         if (form.temporaryPassword.length < 8) {
-            return toast.error("Temporary password must be at least 8 characters.");
+            return toast.error(
+                "Temporary password must be at least 8 characters."
+            );
         }
 
         if (!/^\d{4}-\d{4}$/.test(form.academicYear.trim())) {
-            return toast.error("Academic year must be in YYYY-YYYY format.");
+            return toast.error(
+                "Academic year must be in YYYY-YYYY format."
+            );
         }
 
         if (!Number.isFinite(parsedTotalFee)) {
-            return toast.error("Total fee is required and must be a number greater than or equal to 0.");
+            return toast.error(
+                "Total fee is required and must be a number greater than or equal to 0."
+            );
         }
 
         if (exceedsTotalFee) {
-            return toast.error("Paid amount cannot exceed total fee.");
+            return toast.error(
+                "Paid amount cannot exceed total fee."
+            );
         }
 
         try {
@@ -302,20 +387,30 @@ export default function AdminStudentRegistrationPage() {
                     image: form.image,
                     phone: form.phone,
                     address: form.address,
+
                     admissionDate: form.admissionDate,
                     academicYear: form.academicYear,
+
+                    // Academic IDs and names
+                    classId: form.classId,
                     className: form.className,
+                    sectionId: form.sectionId,
                     sectionName: form.sectionName,
+
                     rollNumber: form.rollNumber,
+
                     guardianName: form.guardianName,
                     guardianRelationship: form.guardianRelationship,
                     guardianPhone: form.guardianPhone,
                     guardianAddress: form.guardianAddress,
+
                     temporaryPassword: form.temporaryPassword,
-                    // Manual payment: only these three fields are sent.
-                    // dueAmount and paymentStatus are calculated by the backend.
+
+                    // Payment Information
                     totalFee: parsedTotalFee,
-                    paidAmount: Number.isFinite(parsedPaidAmount) ? parsedPaidAmount : 0,
+                    paidAmount: Number.isFinite(parsedPaidAmount)
+                        ? parsedPaidAmount
+                        : 0,
                     paymentDate: form.paymentDate || null,
                 }),
             });
@@ -323,12 +418,12 @@ export default function AdminStudentRegistrationPage() {
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || "Failed to register student.");
+                throw new Error(
+                    result.message || "Failed to register student."
+                );
             }
 
-            // Keep the login credentials visible until the admin starts
-            // another registration or leaves the page. The password is
-            // the one entered above — it is never fetched from the backend.
+            // Keep login credentials visible
             setSuccessInfo({
                 studentId: result.data?.studentId,
                 loginEmail: result.data?.loginEmail,
@@ -340,8 +435,10 @@ export default function AdminStudentRegistrationPage() {
                 academicYear:
                     academicYears.find((year) => year.isCurrent)?.name || "",
             });
+
             setSelectedClassId("");
             setSections([]);
+
             toast.success("Student registered successfully.");
         } catch (error) {
             toast.error(error.message);
@@ -357,6 +454,7 @@ export default function AdminStudentRegistrationPage() {
                 <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
                     Register New Student
                 </h2>
+
                 <p className="mt-2 text-sm text-gray-500 sm:text-base">
                     Create a student login account and record the initial payment information.
                 </p>
@@ -369,24 +467,34 @@ export default function AdminStudentRegistrationPage() {
                         <CircleCheck className="h-5 w-5" />
                         Student Registered Successfully
                     </h3>
+
                     <p className="mt-1 text-sm text-emerald-700">
                         Share these login credentials with the student or guardian.
                     </p>
+
                     <div className="mt-5 grid gap-4 sm:grid-cols-3">
                         <div>
-                            <p className="text-xs font-medium text-emerald-600">Student ID</p>
+                            <p className="text-xs font-medium text-emerald-600">
+                                Student ID
+                            </p>
                             <p className="mt-1 break-all text-sm font-semibold text-emerald-900">
                                 {successInfo.studentId || "Not provided"}
                             </p>
                         </div>
+
                         <div>
-                            <p className="text-xs font-medium text-emerald-600">Login Email</p>
+                            <p className="text-xs font-medium text-emerald-600">
+                                Login Email
+                            </p>
                             <p className="mt-1 break-all text-sm font-semibold text-emerald-900">
                                 {successInfo.loginEmail || "Not provided"}
                             </p>
                         </div>
+
                         <div>
-                            <p className="text-xs font-medium text-emerald-600">Temporary Password</p>
+                            <p className="text-xs font-medium text-emerald-600">
+                                Temporary Password
+                            </p>
                             <p className="mt-1 break-all text-sm font-semibold text-emerald-900">
                                 {successInfo.temporaryPassword}
                             </p>
@@ -471,7 +579,12 @@ export default function AdminStudentRegistrationPage() {
                             />
                         </FormField>
 
-                        <FormField icon={MapPin} label="Address" required className="sm:col-span-2">
+                        <FormField
+                            icon={MapPin}
+                            label="Address"
+                            required
+                            className="sm:col-span-2"
+                        >
                             <textarea
                                 value={form.address}
                                 onChange={handleChange("address")}
@@ -483,7 +596,12 @@ export default function AdminStudentRegistrationPage() {
                             />
                         </FormField>
 
-                        <FormField icon={LockKeyhole} label="Temporary Password" required className="sm:col-span-2">
+                        <FormField
+                            icon={LockKeyhole}
+                            label="Temporary Password"
+                            required
+                            className="sm:col-span-2"
+                        >
                             <div className="relative">
                                 <input
                                     type={showPassword ? "text" : "password"}
@@ -495,17 +613,25 @@ export default function AdminStudentRegistrationPage() {
                                     minLength={8}
                                     className={`${inputClassName} pr-12`}
                                 />
+
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
                                     className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-[#3730A3]"
-                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                    aria-label={
+                                        showPassword ? "Hide password" : "Show password"
+                                    }
                                 >
-                                    {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                                    {showPassword ? (
+                                        <EyeOff className="h-5 w-5" />
+                                    ) : (
+                                        <Eye className="h-5 w-5" />
+                                    )}
                                 </button>
                             </div>
+
                             <p className="mt-1 text-xs text-gray-500">
-                                Password must be at least 8 characters. This will be the student&apos;s login password.
+                                Password must be at least 8 characters. This will be the student's login password.
                             </p>
                         </FormField>
                     </div>
@@ -536,8 +662,11 @@ export default function AdminStudentRegistrationPage() {
                                 className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
                             >
                                 <option value="" disabled>
-                                    {yearsLoading ? "Loading academic years..." : "Select academic year"}
+                                    {yearsLoading
+                                        ? "Loading academic years..."
+                                        : "Select academic year"}
                                 </option>
+
                                 {academicYears.map((year) => (
                                     <option key={year.yearId} value={year.name}>
                                         {year.name}
@@ -545,10 +674,10 @@ export default function AdminStudentRegistrationPage() {
                                     </option>
                                 ))}
                             </select>
+
                             {!yearsLoading && academicYears.length === 0 && (
                                 <p className="mt-1 text-xs text-red-600">
-                                    No active academic years found. Create one on the Academic
-                                    Years page first.
+                                    No active academic years found. Create one on the Academic Years page first.
                                 </p>
                             )}
                         </FormField>
@@ -562,26 +691,29 @@ export default function AdminStudentRegistrationPage() {
                                 className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
                             >
                                 <option value="" disabled>
-                                    {classesLoading ? "Loading classes..." : "Select class"}
+                                    {classesLoading
+                                        ? "Loading classes..."
+                                        : "Select class"}
                                 </option>
+
                                 {classes.map((cls) => (
                                     <option key={cls.classId} value={cls.classId}>
                                         {cls.name}
                                     </option>
                                 ))}
                             </select>
+
                             {!classesLoading && classes.length === 0 && (
                                 <p className="mt-1 text-xs text-red-600">
-                                    No active classes found. Create one on the Classes &amp;
-                                    Sections page first.
+                                    No active classes found. Create one on the Classes &amp; Sections page first.
                                 </p>
                             )}
                         </FormField>
 
                         <FormField icon={School} label="Section" required>
                             <select
-                                value={form.sectionName}
-                                onChange={handleChange("sectionName")}
+                                value={form.sectionId}
+                                onChange={handleSectionSelect}
                                 required
                                 disabled={!selectedClassId || sectionsLoading}
                                 className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
@@ -595,18 +727,24 @@ export default function AdminStudentRegistrationPage() {
                                             ? "Select section"
                                             : "No active sections for this class"}
                                 </option>
+
                                 {sections.map((section) => (
-                                    <option key={section.sectionId} value={section.name}>
+                                    <option
+                                        key={section.sectionId}
+                                        value={section.sectionId}
+                                    >
                                         {section.name}
                                     </option>
                                 ))}
                             </select>
-                            {selectedClassId && !sectionsLoading && sections.length === 0 && (
-                                <p className="mt-1 text-xs text-red-600">
-                                    No active sections exist for the selected class. Add one on
-                                    the Classes &amp; Sections page first.
-                                </p>
-                            )}
+
+                            {selectedClassId &&
+                                !sectionsLoading &&
+                                sections.length === 0 && (
+                                    <p className="mt-1 text-xs text-red-600">
+                                        No active sections exist for the selected class. Add one on the Classes &amp; Sections page first.
+                                    </p>
+                                )}
                         </FormField>
 
                         <FormField icon={Hash} label="Roll Number" required>
@@ -662,7 +800,11 @@ export default function AdminStudentRegistrationPage() {
                             />
                         </FormField>
 
-                        <FormField icon={MapPin} label="Guardian Address" className="sm:col-span-2">
+                        <FormField
+                            icon={MapPin}
+                            label="Guardian Address"
+                            className="sm:col-span-2"
+                        >
                             <textarea
                                 value={form.guardianAddress}
                                 onChange={handleChange("guardianAddress")}
@@ -730,7 +872,9 @@ export default function AdminStudentRegistrationPage() {
                         <FormField icon={CircleCheck} label="Payment Status">
                             <div className="flex h-[46px] items-center rounded-lg border border-gray-200 bg-gray-50 px-4">
                                 {paymentStatusPreview ? (
-                                    <Badge className={paymentStatusStyles[paymentStatusPreview]}>
+                                    <Badge
+                                        className={paymentStatusStyles[paymentStatusPreview]}
+                                    >
                                         {paymentStatusPreview}
                                     </Badge>
                                 ) : (
@@ -772,7 +916,10 @@ export default function AdminStudentRegistrationPage() {
                         ) : (
                             <GraduationCap className="h-4 w-4" />
                         )}
-                        {isSubmitting ? "Registering..." : "Register Student"}
+
+                        {isSubmitting
+                            ? "Registering..."
+                            : "Register Student"}
                     </button>
                 </div>
             </form>

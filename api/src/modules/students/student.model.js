@@ -174,7 +174,7 @@ export const getLoginEmailByUserId = async (userId) => {
 
 // Update Student By Student ID (Admin edit — student document only)
 export const updateStudentByStudentId = async (studentId, updateData) => {
-    await studentsCollection.updateOne(
+    const result = await studentsCollection.updateOne(
         { studentId },
         {
             $set: {
@@ -183,6 +183,10 @@ export const updateStudentByStudentId = async (studentId, updateData) => {
             },
         }
     );
+
+    if (!result.matchedCount) {
+        return null;
+    }
 
     return await getStudentById(studentId);
 };

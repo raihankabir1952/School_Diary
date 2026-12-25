@@ -1,4 +1,3 @@
-
 import { auth } from "../../config/auth.js";
 import {
     createTeacher,
@@ -11,10 +10,16 @@ import {
     updateTeacherByTeacherId,
 } from "./teacher.model.js";
 
+import {
+    getClassById,
+    getSectionById,
+    getSubjectById,
+    getClassSubjects,
+} from "../academics/academic.model.js";
+
 const EMPLOYMENT_TYPES = ["Full-time", "Part-time", "Contract"];
 
-// Normalize an assigned subjects/classes/sections value into a clean
-// de-duplicated string array. Returns undefined when not provided.
+// Normalize legacy assignment arrays
 const normalizeAssignedArray = (field, value) => {
     if (value === undefined) return undefined;
 
@@ -39,7 +44,130 @@ const normalizeAssignedArray = (field, value) => {
     return normalized;
 };
 
-// Validate an employment type value (empty means not provided)
+// Validate new Class + Section + Subject assignments
+const validateAssignedAssignments = async (value) => {
+    if (!Array.isArray(value)) {
+        throw new Error("assignedAssignments must be an array.");
+    }
+
+    const normalized = [];
+    const usedCombinations = new Set();
+
+    for (const assignment of value) {
+        if (!assignment || typeof assignment !== "object" || Array.isArray(assignment)) {
+            throw new Error("Invalid teacher assignment.");
+        }
+
+        const { classId, sectionId, subjectIds } = assignment;
+
+        if (
+            typeof classId !== "string" ||
+            !classId.trim() ||
+            typeof sectionId !== "string" ||
+            !sectionId.trim() ||
+            !Array.isArray(subjectIds) ||
+            subjectIds.length === 0
+        ) {
+            throw new Error(
+                "Each assignment requires classId, sectionId and at least one subject."
+            );
+        }
+
+        const cleanClassId = classId.trim();
+        const cleanSectionId = sectionId.trim();
+
+        const combinationKey = `${cleanClassId}_${cleanSectionId}`;
+
+        if (usedCombinations.has(combinationKey)) {
+            throw new Error(
+                "Duplicate Class and Section assignment found."
+            );
+        }
+
+        usedCombinations.add(combinationKey);
+
+        const cleanSubjectIds = [];
+
+        for (const subjectId of subjectIds) {
+            if (typeof subjectId !== "string" || !subjectId.trim()) {
+                throw new Error("Invalid subject ID.");
+            }
+
+            const cleanSubjectId = subjectId.trim();
+
+            if (!cleanSubjectIds.includes(cleanSubjectId)) {
+                cleanSubjectIds.push(cleanSubjectId);
+            }
+        }
+
+        if (cleanSubjectIds.length === 0) {
+            throw new Error("At least one subject is required.");
+        }
+
+        // Verify active class
+        const classData = await getClassById(cleanClassId);
+
+        if (!classData || classData.status !== "ACTIVE") {
+            throw new Error(`Invalid or inactive class: ${cleanClassId}`);
+        }
+
+        // Verify section
+        const sectionData = await getSectionById(cleanSectionId);
+
+        if (
+            !sectionData ||
+            sectionData.status !== "ACTIVE" ||
+            sectionData.classId !== cleanClassId
+        ) {
+            throw new Error(
+                `Section ${cleanSectionId} does not belong to class ${cleanClassId}.`
+            );
+        }
+
+        // Verify all subjects are active
+        const subjectResults = await Promise.all(
+            cleanSubjectIds.map((id) => getSubjectById(id))
+        );
+
+        for (let i = 0; i < subjectResults.length; i++) {
+            const subject = subjectResults[i];
+
+            if (!subject || subject.status !== "ACTIVE") {
+                throw new Error(
+                    `Invalid or inactive subject: ${cleanSubjectIds[i]}`
+                );
+            }
+        }
+
+        // Verify subjects are assigned to this class
+        const classSubjects = await getClassSubjects(
+            cleanClassId,
+            "ACTIVE"
+        );
+
+        const availableSubjectIds = new Set(
+            classSubjects.map((item) => item.subjectId)
+        );
+
+        for (const subjectId of cleanSubjectIds) {
+            if (!availableSubjectIds.has(subjectId)) {
+                throw new Error(
+                    `Subject ${subjectId} is not assigned to class ${cleanClassId}.`
+                );
+            }
+        }
+
+        normalized.push({
+            classId: cleanClassId,
+            sectionId: cleanSectionId,
+            subjectIds: cleanSubjectIds,
+        });
+    }
+
+    return normalized;
+};
+
+// Validate employment type
 const validateEmploymentType = (value) => {
     if (value === undefined) return undefined;
 
@@ -73,10 +201,10 @@ export const registerTeacher = async (teacherData) => {
         assignedSubjects,
         assignedClasses,
         assignedSections,
+        assignedAssignments,
         temporaryPassword,
     } = teacherData || {};
 
-    // Required Fields
     const requiredFields = {
         name,
         dateOfBirth,
@@ -95,17 +223,16 @@ export const registerTeacher = async (teacherData) => {
         }
     }
 
-    // Validate Gender
     if (!["Male", "Female", "Other"].includes(gender)) {
         throw new Error("Invalid gender.");
     }
 
-    // Validate Password
     if (temporaryPassword.length < 8) {
-        throw new Error("Temporary password must be at least 8 characters.");
+        throw new Error(
+            "Temporary password must be at least 8 characters."
+        );
     }
 
-    // Validate Dates
     const birthDate = new Date(dateOfBirth);
     const joining = new Date(joiningDate);
 
@@ -118,25 +245,34 @@ export const registerTeacher = async (teacherData) => {
     }
 
     if (birthDate >= joining) {
-        throw new Error("Date of birth must be before joining date.");
+        throw new Error(
+            "Date of birth must be before joining date."
+        );
     }
 
-    // Validate Professional Information (before generating IDs or
-    // creating the login account, so invalid data leaves no records)
-    const employmentTypeValue = validateEmploymentType(employmentType) ?? "";
+    // Validate professional information before creating account
+    const employmentTypeValue =
+        validateEmploymentType(employmentType) ?? "";
 
     const assignedSubjectsValue =
         normalizeAssignedArray("assignedSubjects", assignedSubjects) ?? [];
+
     const assignedClassesValue =
         normalizeAssignedArray("assignedClasses", assignedClasses) ?? [];
+
     const assignedSectionsValue =
         normalizeAssignedArray("assignedSections", assignedSections) ?? [];
 
-    // Generate Teacher ID and Login Email
-    const { teacherId, loginEmail } = await generateTeacherCredentials();
+    const assignedAssignmentsValue =
+        assignedAssignments === undefined
+            ? []
+            : await validateAssignedAssignments(assignedAssignments);
 
-    // Create Better Auth User (same mechanism as student registration:
-    // built-in role stays "user", custom userRole is "TEACHER")
+    // Generate Teacher ID and Login Email
+    const { teacherId, loginEmail } =
+        await generateTeacherCredentials();
+
+    // Create Better Auth User
     const newUser = await auth.api.createUser({
         body: {
             name: name.trim(),
@@ -152,10 +288,11 @@ export const registerTeacher = async (teacherData) => {
     const createdUser = newUser?.user;
 
     if (!createdUser?.id) {
-        throw new Error("Teacher login account could not be created.");
+        throw new Error(
+            "Teacher login account could not be created."
+        );
     }
 
-    // Create Teacher Profile
     try {
         const teacher = await createTeacher({
             userId: createdUser.id,
@@ -163,7 +300,8 @@ export const registerTeacher = async (teacherData) => {
             name: name.trim(),
             dateOfBirth: birthDate,
             gender,
-            bloodGroup: typeof bloodGroup === "string" ? bloodGroup.trim() : "",
+            bloodGroup:
+                typeof bloodGroup === "string" ? bloodGroup.trim() : "",
             phone: phone.trim(),
             address: address.trim(),
             image: typeof image === "string" ? image.trim() : "",
@@ -171,9 +309,15 @@ export const registerTeacher = async (teacherData) => {
             designation: designation.trim(),
             joiningDate: joining,
             employmentType: employmentTypeValue,
+
+            // Legacy fields retained temporarily
             assignedSubjects: assignedSubjectsValue,
             assignedClasses: assignedClassesValue,
             assignedSections: assignedSectionsValue,
+
+            // New assignment structure
+            assignedAssignments: assignedAssignmentsValue,
+
             accountStatus: "ACTIVE",
         });
 
@@ -183,7 +327,6 @@ export const registerTeacher = async (teacherData) => {
             teacherId,
         };
     } catch (error) {
-        // Remove the newly created account if profile creation fails
         try {
             await auth.api.removeUser({
                 body: { userId: createdUser.id },
@@ -199,7 +342,7 @@ export const registerTeacher = async (teacherData) => {
     }
 };
 
-// Get Teachers Page (Admin All Teachers list)
+// Get Teachers Page
 export const getAdminTeachersPage = async (query = {}) => {
     const page = Number(query.page ?? 1);
     const limit = Number(query.limit ?? 20);
@@ -214,7 +357,9 @@ export const getAdminTeachersPage = async (query = {}) => {
         throw new Error("Invalid pagination parameters.");
     }
 
-    const accountStatus = String(query.accountStatus || "").trim();
+    const accountStatus = String(
+        query.accountStatus || ""
+    ).trim();
 
     if (
         accountStatus &&
@@ -234,8 +379,7 @@ export const getAdminTeachersPage = async (query = {}) => {
     });
 };
 
-// Get Teacher Details (Admin) — full profile + login email
-// Returns null when the teacher does not exist.
+// Get Teacher Details (Admin)
 export const getAdminTeacherDetails = async (teacherId) => {
     const teacher = await getTeacherById(teacherId);
 
@@ -243,7 +387,9 @@ export const getAdminTeacherDetails = async (teacherId) => {
         return null;
     }
 
-    const loginEmail = await getLoginEmailByUserId(teacher.userId);
+    const loginEmail = await getLoginEmailByUserId(
+        teacher.userId
+    );
 
     return {
         ...teacher,
@@ -251,12 +397,11 @@ export const getAdminTeacherDetails = async (teacherId) => {
     };
 };
 
-// Update Teacher (Admin edit)
-// Updates the MongoDB teacher document only — never the Better Auth
-// user, login email, password, or userRole. Account status is managed
-// through updateTeacherStatus, not this function. Fields not provided
-// are preserved. Returns null when the teacher does not exist.
-export const updateTeacherByAdmin = async (teacherId, patchData = {}) => {
+// Update Teacher (Admin)
+export const updateTeacherByAdmin = async (
+    teacherId,
+    patchData = {}
+) => {
     const allowedFields = new Set([
         "name",
         "dateOfBirth",
@@ -269,9 +414,14 @@ export const updateTeacherByAdmin = async (teacherId, patchData = {}) => {
         "designation",
         "joiningDate",
         "employmentType",
+
+        // Legacy fields
         "assignedSubjects",
         "assignedClasses",
         "assignedSections",
+
+        // New field
+        "assignedAssignments",
     ]);
 
     const providedFields = Object.keys(patchData || {});
@@ -323,6 +473,7 @@ export const updateTeacherByAdmin = async (teacherId, patchData = {}) => {
     let effectiveBirthDate = teacher.dateOfBirth
         ? new Date(teacher.dateOfBirth)
         : null;
+
     let effectiveJoiningDate = teacher.joiningDate
         ? new Date(teacher.joiningDate)
         : null;
@@ -372,7 +523,9 @@ export const updateTeacherByAdmin = async (teacherId, patchData = {}) => {
         effectiveJoiningDate &&
         effectiveBirthDate >= effectiveJoiningDate
     ) {
-        throw new Error("Date of birth must be before joining date.");
+        throw new Error(
+            "Date of birth must be before joining date."
+        );
     }
 
     const employmentTypeValue = validateEmploymentType(
@@ -383,6 +536,7 @@ export const updateTeacherByAdmin = async (teacherId, patchData = {}) => {
         updateData.employmentType = employmentTypeValue;
     }
 
+    // Legacy assignment fields
     const assignedSubjectsValue = normalizeAssignedArray(
         "assignedSubjects",
         patchData.assignedSubjects
@@ -410,23 +564,31 @@ export const updateTeacherByAdmin = async (teacherId, patchData = {}) => {
         updateData.assignedSections = assignedSectionsValue;
     }
 
-    if (Object.keys(updateData).length === 0) {
-        throw new Error("No valid teacher information provided.");
+    // New assignment structure
+    if (patchData.assignedAssignments !== undefined) {
+        updateData.assignedAssignments =
+            await validateAssignedAssignments(
+                patchData.assignedAssignments
+            );
     }
 
-    return await updateTeacherByTeacherId(teacherId, updateData);
+    if (Object.keys(updateData).length === 0) {
+        throw new Error(
+            "No valid teacher information provided."
+        );
+    }
+
+    return await updateTeacherByTeacherId(
+        teacherId,
+        updateData
+    );
 };
 
 // Update Teacher Account Status (Admin)
-// Keeps the profile accountStatus and the Better Auth banned state in
-// sync: INACTIVE teachers are banned (cannot sign in), ACTIVE teachers
-// are unbanned. The banned flag lives on the same Better Auth user
-// document the adapter reads at sign-in; it is set directly because
-// Better Auth's banUser/unbanUser admin endpoints require an admin
-// session (auth.api calls without headers are rejected). The banned
-// flag is written first; the profile status only after it succeeds.
-// Returns null when the teacher does not exist.
-export const updateTeacherStatus = async (teacherId, statusData = {}) => {
+export const updateTeacherStatus = async (
+    teacherId,
+    statusData = {}
+) => {
     const teacher = await getTeacherById(teacherId);
 
     if (!teacher) {
@@ -439,14 +601,18 @@ export const updateTeacherStatus = async (teacherId, statusData = {}) => {
         throw new Error("Invalid account status.");
     }
 
-    await setUserBanned(teacher.userId, accountStatus === "INACTIVE");
+    await setUserBanned(
+        teacher.userId,
+        accountStatus === "INACTIVE"
+    );
 
-    return await updateTeacherByTeacherId(teacherId, { accountStatus });
+    return await updateTeacherByTeacherId(
+        teacherId,
+        { accountStatus }
+    );
 };
 
 // Get My Teacher Profile
-// Identified only by the authenticated user's id — never by a
-// client-supplied userId or teacherId.
 export const getMyTeacherProfile = async (userId) => {
     const teacher = await getTeacherByUserId(userId);
 
