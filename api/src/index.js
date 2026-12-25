@@ -10,6 +10,7 @@ import teacherRoutes from "./modules/teachers/teacher.routes.js";
 import academicRoutes from "./modules/academics/academic.routes.js";
 import routineRoutes from "./modules/routines/routine.routes.js";
 import noticeRoutes from "./modules/notices/notice.routes.js";
+import leaveRoutes from "./modules/leaves/leave.routes.js";
 
 dotenv.config();
 
@@ -36,6 +37,7 @@ app.use("/api/teachers", teacherRoutes);
 app.use("/api/academics", academicRoutes);
 app.use("/api/routines", routineRoutes);
 app.use("/api/notices", noticeRoutes);
+app.use("/api/leaves", leaveRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
