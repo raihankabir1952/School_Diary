@@ -17,6 +17,7 @@ import routineRoutes from "./modules/routines/routine.routes.js";
 import noticeRoutes from "./modules/notices/notice.routes.js";
 import leaveRoutes from "./modules/leaves/leave.routes.js";
 import activityRoutes from "./modules/activities/activity.routes.js";
+import statisticsRoutes from "./modules/statistics/statistics.routes.js";
 
 dotenv.config();
 
@@ -45,6 +46,7 @@ app.use("/api/routines", routineRoutes);
 app.use("/api/notices", noticeRoutes);
 app.use("/api/leaves", leaveRoutes);
 app.use("/api/activities", activityRoutes);
+app.use("/api/statistics", statisticsRoutes);
 
 // Test Route
 app.get("/", (req, res) => {

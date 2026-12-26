@@ -1,42 +1,83 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import CountUp from "react-countup";
 import { GraduationCap, Users, CalendarDays } from "lucide-react";
 import { useInView } from "react-intersection-observer";
 
-const statistics = [
-  {
-    id: 1,
-    label: "Total Students",
-    value: 1250,
-    suffix: "+",
-    icon: GraduationCap,
-    color: "bg-indigo-50 text-[#3730A3]",
-  },
-  {
-    id: 2,
-    label: "Total Teachers",
-    value: 85,
-    suffix: "+",
-    icon: Users,
-    color: "bg-sky-50 text-sky-600",
-  },
-  {
-    id: 3,
-    label: "School Activities",
-    value: 120,
-    suffix: "+",
-    icon: CalendarDays,
-    color: "bg-amber-50 text-amber-600",
-  },
-];
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const Statistics = () => {
   const { ref, inView } = useInView({
     triggerOnce: true,
     threshold: 0.3,
   });
+
+  const [statistics, setStatistics] = useState([
+    {
+      id: 1,
+      label: "Total Students",
+      value: 0,
+      suffix: "+",
+      icon: GraduationCap,
+      color: "bg-indigo-50 text-[#3730A3]",
+    },
+    {
+      id: 2,
+      label: "Total Teachers",
+      value: 0,
+      suffix: "+",
+      icon: Users,
+      color: "bg-sky-50 text-sky-600",
+    },
+    {
+      id: 3,
+      label: "School Activities",
+      value: 0,
+      suffix: "+",
+      icon: CalendarDays,
+      color: "bg-amber-50 text-amber-600",
+    },
+  ]);
+
+  useEffect(() => {
+    const fetchStatistics = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/statistics`);
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch statistics");
+        }
+
+        const result = await response.json();
+
+        if (result.success) {
+          setStatistics((prev) =>
+            prev.map((item) => {
+              if (item.id === 1) {
+                return { ...item, value: result.data.totalStudents };
+              }
+
+              if (item.id === 2) {
+                return { ...item, value: result.data.totalTeachers };
+              }
+
+              if (item.id === 3) {
+                return { ...item, value: result.data.totalActivities };
+              }
+
+              return item;
+            })
+          );
+        }
+      } catch (error) {
+        console.error("Statistics fetch error:", error);
+      }
+    };
+
+    fetchStatistics();
+  }, []);
 
   return (
     <section ref={ref} className="bg-white px-5 py-16 sm:px-8 lg:px-12">
