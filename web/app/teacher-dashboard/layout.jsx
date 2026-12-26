@@ -4,6 +4,7 @@ import { useState } from "react";
 import {
   LayoutDashboard,
   School,
+  BookOpen,
   NotebookPen,
   ClipboardCheck,
   CalendarDays,
@@ -21,6 +22,7 @@ const menuItems = [
   { title: "My Classes", href: "/teacher-dashboard/classes", icon: School },
   { title: "Results", href: "/teacher-dashboard/results", icon: Award },
   { title: "Diary Entries", href: "/teacher-dashboard/diary", icon: NotebookPen },
+  { title: "Homework", href: "/teacher-dashboard/homework", icon: BookOpen },
   { title: "Attendance", href: "/teacher-dashboard/attendance", icon: ClipboardCheck },
   { title: "My Schedule", href: "/teacher-dashboard/schedule", icon: CalendarClock },
   { title: "Leave Applications", href: "/teacher-dashboard/leaves", icon: CalendarDays },
@@ -35,6 +37,7 @@ const pageTitles = {
   "/teacher-dashboard/results/marks-entry": "Marks Entry",
   "/teacher-dashboard/results/edit-requests": "Edit Requests",
   "/teacher-dashboard/diary": "Diary Entries",
+  "/teacher-dashboard/homework": "Homework",
   "/teacher-dashboard/attendance": "Attendance",
   "/teacher-dashboard/schedule": "My Schedule",
   "/teacher-dashboard/leaves": "Leave Applications",

@@ -22,6 +22,7 @@ import parentRoutes from "./modules/parents/parent.routes.js";
 import { ensureParentStudentIndexes } from "./modules/parents/parent.service.js";
 import examRoutes from "./modules/exams/exam.routes.js";
 import { ensureExamIndexes, seedExamTypesIfEmpty } from "./modules/exams/exam.model.js";
+import homeworkRoutes from "./modules/homework/homework.routes.js";
 
 dotenv.config();
 
@@ -51,6 +52,13 @@ app.use("/api/academics", academicRoutes);
 app.use("/api/routines", routineRoutes);
 app.use("/api/notices", noticeRoutes);
 app.use("/api/leaves", leaveRoutes);
+app.use("/api/homework", homeworkRoutes);
+app.get("/api/homework/test", (req, res) => {
+  res.json({
+    success: true,
+    message: "Homework route is registered!",
+  });
+});
 app.use("/api/activities", activityRoutes);
 app.use("/api/statistics", statisticsRoutes);
 app.use("/api/parents", parentRoutes);
