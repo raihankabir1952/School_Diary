@@ -23,7 +23,8 @@ import {
     getSections,
     getClassById,
     getSectionById,
-    getSubjects
+    getSubjects,
+    getSubjectById,
 } from "../academics/academic.model.js";
 
 const fail = (message, status = 400) => {
@@ -332,6 +333,7 @@ export const getStudentHomework = async (req, res) => {
 };
 
 // Parent: Get Linked Child Homework
+
 export const getParentHomework = async (req, res) => {
     try {
         const studentId = req.query.studentId;
@@ -345,11 +347,13 @@ export const getParentHomework = async (req, res) => {
 
         const cleanStudentId = studentId.trim();
 
+        // Verify parent-child relationship
         await assertParentCanAccessStudent(
             req.user.id,
             cleanStudentId
         );
 
+        // Get student
         const student = await getStudentForParent(
             cleanStudentId
         );
@@ -358,17 +362,42 @@ export const getParentHomework = async (req, res) => {
             fail("Student not found.", 404);
         }
 
+        // Resolve student's class and section
         const { classId, sectionId } =
             await resolveStudentClass(student);
 
+        // Get published homework
         const homework = await getHomeworkForClass(
             classId,
             sectionId
         );
 
+        // Get class and section names
+        const [classData, sectionData] = await Promise.all([
+            getClassById(classId),
+            getSectionById(sectionId),
+        ]);
+
+        // Add display names to homework
+        const homeworkWithNames = await Promise.all(
+            homework.map(async (item) => {
+                const subject = await getSubjectById(
+                    item.subjectId
+                );
+
+                return {
+                    ...item,
+                    className: classData?.name || classId,
+                    sectionName: sectionData?.name || sectionId,
+                    subjectName:
+                        subject?.name || item.subjectId,
+                };
+            })
+        );
+
         return res.status(200).json({
             success: true,
-            data: homework,
+            data: homeworkWithNames,
         });
     } catch (error) {
         return sendError(res, error);

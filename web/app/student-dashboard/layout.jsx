@@ -30,7 +30,7 @@ const menuItems = [
   { title: "Payment History", href: "/student-dashboard/payments", icon: Banknote },
   { title: "Attendance", href: "/student-dashboard/attendance", icon: ClipboardCheck, comingSoon: true },
   { title: "Diary", href: "/student-dashboard/diary", icon: NotebookPen, comingSoon: true },
-  { title: "Homework", href: "/student-dashboard/homework", icon: ListTodo, comingSoon: true },
+  { title: "Homework", href: "/student-dashboard/homework", icon: ListTodo },
   { title: "Activities", href: "/student-dashboard/activities", icon: Trophy, comingSoon: true },
   { title: "Notices", href: "/student-dashboard/notices", icon: Bell, comingSoon: true },
   { title: "Leave Application", href: "/student-dashboard/leaves", icon: CalendarDays, comingSoon: true },
