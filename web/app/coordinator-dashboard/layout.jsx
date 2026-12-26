@@ -1,28 +1,26 @@
+
 "use client";
 
 import { useState } from "react";
 import {
   LayoutDashboard,
   Trophy,
-  CalendarPlus,
-  ListChecks,
-  Megaphone,
-  Users,
-  ClipboardCheck,
-  Settings,
 } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
+import { authClient } from "@/lib/auth-client";
 
 const menuItems = [
-  { title: "Dashboard", href: "/coordinator-dashboard", icon: LayoutDashboard },
-  { title: "Activities", href: "/coordinator-dashboard/activities", icon: Trophy },
-  { title: "Create Activity", href: "/coordinator-dashboard/activities/create", icon: CalendarPlus },
-  { title: "Manage Activities", href: "/coordinator-dashboard/activities/manage", icon: ListChecks },
-  { title: "Notice Board", href: "/coordinator-dashboard/notices", icon: Megaphone },
-  { title: "Participants", href: "/coordinator-dashboard/participants", icon: Users },
-  { title: "Attendance", href: "/coordinator-dashboard/attendance", icon: ClipboardCheck },
-  { title: "Settings", href: "/coordinator-dashboard/settings", icon: Settings },
+  {
+    title: "Dashboard",
+    href: "/coordinator-dashboard",
+    icon: LayoutDashboard,
+  },
+  {
+    title: "Activities",
+    href: "/coordinator-dashboard/activities",
+    icon: Trophy,
+  },
 ];
 
 const pageTitles = {
@@ -30,14 +28,15 @@ const pageTitles = {
   "/coordinator-dashboard/activities": "Activities",
   "/coordinator-dashboard/activities/create": "Create Activity",
   "/coordinator-dashboard/activities/manage": "Manage Activities",
-  "/coordinator-dashboard/notices": "Notice Board",
-  "/coordinator-dashboard/participants": "Participants",
-  "/coordinator-dashboard/attendance": "Attendance",
-  "/coordinator-dashboard/settings": "Settings",
 };
 
 const CoordinatorDashboardLayout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const { data: session } = authClient.useSession();
+
+  const userName = session?.user?.name || "Activity Coordinator";
+  const userInitial = userName.trim().charAt(0).toUpperCase() || "A";
 
   return (
     <div className="min-h-screen bg-[#F8F7FF]">
@@ -47,15 +46,17 @@ const CoordinatorDashboardLayout = ({ children }) => {
         menuItems={menuItems}
         homeHref="/coordinator-dashboard"
       />
+
       <div className="lg:pl-72">
         <Header
           onMenuClick={() => setIsSidebarOpen(true)}
           pageTitles={pageTitles}
           subtitle="Welcome to School Diary Coordinator Panel"
-          userName="Tanvir Hasan"
+          userName={userName}
           userRole="Activity Coordinator"
-          userInitial="T"
+          userInitial={userInitial}
         />
+
         <main className="p-5 sm:p-8">{children}</main>
       </div>
     </div>

@@ -2,6 +2,7 @@ import { ObjectId } from "mongodb";
 import { db } from "../../config/db.js";
 
 const usersCollection = db.collection("user");
+const countersCollection = db.collection("counters");
 
 // Get User By ID
 export const getUserById = async (userId) => {
@@ -46,4 +47,20 @@ export const updateUserById = async (userId, updateData) => {
   );
 
   return await getUserById(userId);
+};
+
+// Generate Activity Coordinator Login Email
+export const generateCoordinatorCredentials = async () => {
+  const result = await countersCollection.findOneAndUpdate(
+    { _id: "activityCoordinator" },
+    { $inc: { sequence: 1 } },
+    { upsert: true, returnDocument: "after" }
+  );
+
+  const counter = result.value || result;
+  const serial = String(counter.sequence).padStart(3, "0");
+
+  return {
+    loginEmail: `coordinator${serial}@schooldiary.com`,
+  };
 };

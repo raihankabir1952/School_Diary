@@ -7,6 +7,7 @@ import { useState } from "react";
 import {
   LayoutDashboard,
   Users,
+  UserPlus,
   GraduationCap,
   BookOpen,
   School,
@@ -26,6 +27,7 @@ import { toast } from "sonner";
 const defaultMenuItems = [
   { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { title: "User Management", href: "/dashboard/users", icon: Users },
+  {title: "Activity Coordinators",href: "/dashboard/coordinators",icon: UserPlus,},
   { title: "Students", href: "/dashboard/students", icon: GraduationCap },
   { title: "Payment Collection", href: "/dashboard/payments", icon: Banknote },
   { title: "Teachers", href: "/dashboard/teachers", icon: School },

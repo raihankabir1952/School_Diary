@@ -1,6 +1,9 @@
+import { auth } from "../../config/auth.js";
+
 import {
   getUserById,
   updateUserById,
+  generateCoordinatorCredentials,
 } from "./user.model.js";
 
 // Get My Profile
@@ -92,4 +95,52 @@ export const updateMyProfile = async (userId, profileData) => {
   }
 
   return updatedUser;
+};
+
+// Register Activity Coordinator
+export const registerCoordinator = async (coordinatorData) => {
+  const { name, temporaryPassword } = coordinatorData || {};
+
+  if (typeof name !== "string" || !name.trim()) {
+    throw new Error("Name is required.");
+  }
+
+  if (
+    typeof temporaryPassword !== "string" ||
+    temporaryPassword.length < 8
+  ) {
+    throw new Error(
+      "Temporary password must be at least 8 characters."
+    );
+  }
+
+  // Generate Coordinator Login Email
+  const { loginEmail } = await generateCoordinatorCredentials();
+
+  // Create Better Auth User
+  const newUser = await auth.api.createUser({
+    body: {
+      name: name.trim(),
+      email: loginEmail,
+      password: temporaryPassword,
+      role: "user",
+      data: {
+        userRole: "ACTIVITY_COORDINATOR",
+      },
+    },
+  });
+
+  const createdUser = newUser?.user;
+
+  if (!createdUser?.id) {
+    throw new Error(
+      "Coordinator login account could not be created."
+    );
+  }
+
+  return {
+    name: name.trim(),
+    loginEmail,
+    userId: createdUser.id,
+  };
 };

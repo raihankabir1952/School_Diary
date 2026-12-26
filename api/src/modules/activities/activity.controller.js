@@ -1,0 +1,362 @@
+
+import { ObjectId } from "mongodb";
+import {
+  ACTIVITY_CATEGORIES,
+  ACTIVITY_STATUS,
+} from "./activity.model.js";
+
+import {
+  createActivity,
+  getAllActivities,
+  getActivityById,
+  updateActivity,
+  cancelActivity,
+  deleteActivity,
+} from "./activity.service.js";
+
+const isValidObjectId = (id) => ObjectId.isValid(id);
+
+// Create Activity
+export const createActivityController = async (req, res) => {
+  try {
+    const {
+      title,
+      category,
+      description,
+      activityDate,
+      startTime,
+      endTime,
+      venue,
+    } = req.body;
+
+    if (
+      !title ||
+      !category ||
+      !description ||
+      !activityDate ||
+      !startTime ||
+      !endTime ||
+      !venue
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide all required fields.",
+      });
+    }
+
+    if (!Object.values(ACTIVITY_CATEGORIES).includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid activity category.",
+      });
+    }
+
+    if (endTime <= startTime) {
+      return res.status(400).json({
+        success: false,
+        message: "End time must be later than start time.",
+      });
+    }
+
+    const activity = await createActivity({
+      title: title.trim(),
+      category,
+      description: description.trim(),
+      activityDate,
+      startTime,
+      endTime,
+      venue: venue.trim(),
+      createdBy: req.user.id,
+      coordinatorName: req.user.name,
+    });
+
+    return res.status(201).json({
+      success: true,
+      message: "Activity created successfully.",
+      data: activity,
+    });
+  } catch (error) {
+    console.error("Create activity error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to create activity.",
+    });
+  }
+};
+
+// Get All Activities
+export const getAllActivitiesController = async (req, res) => {
+  try {
+    const { status, category } = req.query;
+
+    if (
+      status &&
+      !Object.values(ACTIVITY_STATUS).includes(status)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid activity status.",
+      });
+    }
+
+    if (
+      category &&
+      !Object.values(ACTIVITY_CATEGORIES).includes(category)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid activity category.",
+      });
+    }
+
+    const activities = await getAllActivities({ status, category });
+
+    return res.status(200).json({
+      success: true,
+      message: "Activities retrieved successfully.",
+      data: activities,
+    });
+  } catch (error) {
+    console.error("Get activities error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve activities.",
+    });
+  }
+};
+
+// Get Published Activities (Public)
+export const getPublishedActivitiesController = async (req, res) => {
+  try {
+    const activities = await getAllActivities({
+      status: ACTIVITY_STATUS.PUBLISHED,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Published activities retrieved successfully.",
+      data: activities,
+    });
+  } catch (error) {
+    console.error("Get published activities error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve activities.",
+    });
+  }
+};
+
+// Get Single Activity
+export const getActivityByIdController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid activity ID.",
+      });
+    }
+
+    const activity = await getActivityById(new ObjectId(id));
+
+    if (!activity) {
+      return res.status(404).json({
+        success: false,
+        message: "Activity not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: activity,
+    });
+  } catch (error) {
+    console.error("Get activity error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve activity.",
+    });
+  }
+};
+
+// Update Activity
+export const updateActivityController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid activity ID.",
+      });
+    }
+
+    const {
+      title,
+      category,
+      description,
+      activityDate,
+      startTime,
+      endTime,
+      venue,
+      status,
+    } = req.body;
+
+    // Status-only update (e.g. Publish button sends { status: "PUBLISHED" })
+    if (status !== undefined && !title) {
+      if (!Object.values(ACTIVITY_STATUS).includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid activity status.",
+        });
+      }
+
+      const statusResult = await updateActivity(new ObjectId(id), { status });
+
+      if (!statusResult.matchedCount) {
+        return res.status(404).json({
+          success: false,
+          message: "Activity not found.",
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: "Activity status updated successfully.",
+      });
+    }
+
+    if (
+      !title ||
+      !category ||
+      !description ||
+      !activityDate ||
+      !startTime ||
+      !endTime ||
+      !venue
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide all required fields.",
+      });
+    }
+
+    if (!Object.values(ACTIVITY_CATEGORIES).includes(category)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid activity category.",
+      });
+    }
+
+    if (endTime <= startTime) {
+      return res.status(400).json({
+        success: false,
+        message: "End time must be later than start time.",
+      });
+    }
+
+    const result = await updateActivity(new ObjectId(id), {
+      title: title.trim(),
+      category,
+      description: description.trim(),
+      activityDate,
+      startTime,
+      endTime,
+      venue: venue.trim(),
+    });
+
+    if (!result.matchedCount) {
+      return res.status(404).json({
+        success: false,
+        message: "Activity not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Activity updated successfully.",
+    });
+  } catch (error) {
+    console.error("Update activity error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update activity.",
+    });
+  }
+};
+
+// Cancel Activity
+export const cancelActivityController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid activity ID.",
+      });
+    }
+
+    const result = await cancelActivity(new ObjectId(id));
+
+    if (!result.matchedCount) {
+      return res.status(404).json({
+        success: false,
+        message: "Activity not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Activity cancelled successfully.",
+    });
+  } catch (error) {
+    console.error("Cancel activity error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to cancel activity.",
+    });
+  }
+};
+
+//Delete Activity
+export const deleteActivityController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid activity ID.",
+      });
+    }
+
+    const result = await deleteActivity(new ObjectId(id));
+
+    if (!result.deletedCount) {
+      return res.status(404).json({
+        success: false,
+        message: "Activity not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Activity deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Delete activity error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete activity.",
+    });
+  }
+};
