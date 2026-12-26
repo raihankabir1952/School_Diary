@@ -18,6 +18,8 @@ import noticeRoutes from "./modules/notices/notice.routes.js";
 import leaveRoutes from "./modules/leaves/leave.routes.js";
 import activityRoutes from "./modules/activities/activity.routes.js";
 import statisticsRoutes from "./modules/statistics/statistics.routes.js";
+import parentRoutes from "./modules/parents/parent.routes.js";
+import { ensureParentStudentIndexes } from "./modules/parents/parent.service.js";
 
 dotenv.config();
 
@@ -47,6 +49,7 @@ app.use("/api/notices", noticeRoutes);
 app.use("/api/leaves", leaveRoutes);
 app.use("/api/activities", activityRoutes);
 app.use("/api/statistics", statisticsRoutes);
+app.use("/api/parents", parentRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
@@ -60,6 +63,7 @@ const startServer = async () => {
   try {
     await connectDB();
     await createActivityIndexes();
+    await ensureParentStudentIndexes();
 
     app.listen(PORT, () => {
       console.log(`School Diary API running on port ${PORT}`);

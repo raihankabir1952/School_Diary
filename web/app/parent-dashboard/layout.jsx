@@ -14,33 +14,38 @@ import {
 } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
+import { authClient } from "@/lib/auth-client";
 
+// Dashboard, My Children, and Leave Applications are functional routes.
+// Notice Board links to the public notices page. The remaining pages do
+// not exist yet, so they are marked comingSoon: the sidebar renders them
+// as non-navigable "Coming Soon" items (Logout is rendered by the Sidebar
+// footer). Remove comingSoon when each page is created.
 const menuItems = [
   { title: "Dashboard", href: "/parent-dashboard", icon: LayoutDashboard },
   { title: "My Children", href: "/parent-dashboard/children", icon: Baby },
-  { title: "Child's Diary", href: "/parent-dashboard/diary", icon: NotebookPen },
-  { title: "Attendance", href: "/parent-dashboard/attendance", icon: ClipboardCheck },
-  { title: "Homework", href: "/parent-dashboard/homework", icon: ListTodo },
-  { title: "Activities", href: "/parent-dashboard/activities", icon: Trophy },
+  { title: "Child's Diary", href: "/parent-dashboard/diary", icon: NotebookPen, comingSoon: true },
+  { title: "Attendance", href: "/parent-dashboard/attendance", icon: ClipboardCheck, comingSoon: true },
+  { title: "Homework", href: "/parent-dashboard/homework", icon: ListTodo, comingSoon: true },
+  { title: "Activities", href: "/parent-dashboard/activities", icon: Trophy, comingSoon: true },
   { title: "Leave Applications", href: "/parent-dashboard/leaves", icon: CalendarDays },
-  { title: "Notice Board", href: "/parent-dashboard/notices", icon: Bell },
-  { title: "Settings", href: "/parent-dashboard/settings", icon: Settings },
+  { title: "Notice Board", href: "/notices", icon: Bell },
+  { title: "Settings", href: "/parent-dashboard/settings", icon: Settings, comingSoon: true },
 ];
 
 const pageTitles = {
   "/parent-dashboard": "Parent Dashboard",
   "/parent-dashboard/children": "My Children",
-  "/parent-dashboard/diary": "Child's Diary",
-  "/parent-dashboard/attendance": "Attendance",
-  "/parent-dashboard/homework": "Homework",
-  "/parent-dashboard/activities": "Activities",
   "/parent-dashboard/leaves": "Leave Applications",
-  "/parent-dashboard/notices": "Notice Board",
-  "/parent-dashboard/settings": "Settings",
 };
 
 const ParentDashboardLayout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  // Logged-in parent identity from the Better Auth session (no hardcoded names)
+  const { data: session } = authClient.useSession();
+  const userName = session?.user?.name || "Parent";
+  const userInitial = userName.trim().charAt(0).toUpperCase() || "P";
 
   return (
     <div className="min-h-screen bg-[#F8F7FF]">
@@ -55,9 +60,9 @@ const ParentDashboardLayout = ({ children }) => {
           onMenuClick={() => setIsSidebarOpen(true)}
           pageTitles={pageTitles}
           subtitle="Welcome to School Diary Parent Panel"
-          userName="Farhana Khan"
+          userName={userName}
           userRole="Parent"
-          userInitial="F"
+          userInitial={userInitial}
         />
         <main className="p-5 sm:p-8">{children}</main>
       </div>

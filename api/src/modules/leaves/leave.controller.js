@@ -11,35 +11,51 @@ import {
   LEAVE_TYPES,
 } from "./leave.model.js";
 
+import { assertParentCanAccessStudent } from "../parents/parent.service.js";
+import { getStudentForParent } from "../parents/parent.model.js";
+
+// Shared leave input validation (returns either an error or parsed values)
+const parseLeaveInput = (body) => {
+  const { leaveType, startDate, endDate, reason, studentId } = body || {};
+
+  if (!leaveType || !startDate || !endDate || !reason?.trim()) {
+    return { error: "All fields are required." };
+  }
+
+  if (!Object.values(LEAVE_TYPES).includes(leaveType)) {
+    return { error: "Invalid leave type." };
+  }
+
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(startDate) ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(endDate) ||
+    !Number.isFinite(Date.parse(startDate)) ||
+    !Number.isFinite(Date.parse(endDate)) ||
+    startDate > endDate
+  ) {
+    return { error: "Invalid leave dates." };
+  }
+
+  return {
+    values: {
+      leaveType,
+      startDate,
+      endDate,
+      reason: reason.trim(),
+      studentId,
+    },
+  };
+};
+
 // Teacher: Submit leave application
 export const createLeaveApplication = async (req, res) => {
   try {
-    const { leaveType, startDate, endDate, reason } = req.body;
+    const { error, values } = parseLeaveInput(req.body);
 
-    if (!leaveType || !startDate || !endDate || !reason?.trim()) {
+    if (error) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required.",
-      });
-    }
-
-    if (!Object.values(LEAVE_TYPES).includes(leaveType)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid leave type.",
-      });
-    }
-
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(startDate) ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(endDate) ||
-      !Number.isFinite(Date.parse(startDate)) ||
-      !Number.isFinite(Date.parse(endDate)) ||
-      startDate > endDate
-    ) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid leave dates.",
+        message: error,
       });
     }
 
@@ -47,10 +63,10 @@ export const createLeaveApplication = async (req, res) => {
       applicantId: req.user.id,
       applicantName: req.user.name,
       applicantRole: req.user.userRole,
-      leaveType,
-      startDate,
-      endDate,
-      reason: reason.trim(),
+      leaveType: values.leaveType,
+      startDate: values.startDate,
+      endDate: values.endDate,
+      reason: values.reason,
     });
 
     res.status(201).json({
@@ -66,10 +82,86 @@ export const createLeaveApplication = async (req, res) => {
   }
 };
 
+// Parent: Submit a leave application for a linked child
+export const createParentLeaveApplication = async (req, res) => {
+  try {
+    const { error, values } = parseLeaveInput(req.body);
+
+    if (error) {
+      return res.status(400).json({
+        success: false,
+        message: error,
+      });
+    }
+
+    if (typeof values.studentId !== "string" || !values.studentId.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Student ID is required.",
+      });
+    }
+
+    // Relationship check — the child must be linked to this parent
+    await assertParentCanAccessStudent(req.user.id, values.studentId);
+
+    const student = await getStudentForParent(values.studentId);
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found.",
+      });
+    }
+
+    const leave = await createLeave({
+      applicantId: req.user.id,
+      applicantName: req.user.name,
+      applicantRole: req.user.userRole,
+      childStudentId: student.studentId,
+      childName: student.name,
+      leaveType: values.leaveType,
+      startDate: values.startDate,
+      endDate: values.endDate,
+      reason: values.reason,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: "Leave application submitted successfully.",
+      data: leave,
+    });
+  } catch (error) {
+    res.status(error.status || 500).json({
+      success: false,
+      message: error.status ? error.message : "Failed to submit leave application.",
+    });
+  }
+};
+
 // Teacher: Get own applications
 export const getMyLeaveApplications = async (req, res) => {
   try {
     const leaves = await getMyLeaves(req.user.id);
+
+    res.status(200).json({
+      success: true,
+      message: "Your leave applications retrieved successfully.",
+      data: leaves,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to retrieve leave applications.",
+    });
+  }
+};
+
+// Parent: Get own applications (submitted for linked children)
+export const getMyParentLeaveApplications = async (req, res) => {
+  try {
+    const leaves = (await getMyLeaves(req.user.id)).filter(
+      (leave) => leave.applicantRole === "PARENT"
+    );
 
     res.status(200).json({
       success: true,

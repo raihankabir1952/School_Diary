@@ -96,6 +96,8 @@ export default function AdminLeavesPage() {
         leave.applicantName,
         leave.applicantRole,
         leave.leaveType,
+        leave.childName,
+        leave.childStudentId,
       ].some((value) => String(value || "").toLowerCase().includes(searchText));
 
       return matchesStatus && matchesSearch;
@@ -179,7 +181,7 @@ export default function AdminLeavesPage() {
             </h1>
 
             <p className="mt-1 text-sm text-gray-500">
-              Manage and review teacher leave applications.
+              Manage and review teacher and parent leave applications.
             </p>
           </div>
 
@@ -341,6 +343,14 @@ export default function AdminLeavesPage() {
                         <p className="mt-1 text-xs text-gray-500">
                           {leave.applicantRole || "TEACHER"}
                         </p>
+                        {leave.childName && (
+                          <p className="mt-1 text-xs font-medium text-[#3730A3]">
+                            For {leave.childName}
+                            {leave.childStudentId
+                              ? ` (${leave.childStudentId})`
+                              : ""}
+                          </p>
+                        )}
                       </td>
 
                       <td className="px-5 py-4">
@@ -459,6 +469,23 @@ export default function AdminLeavesPage() {
                   </p>
                 </div>
               </div>
+
+              {selectedLeave.childName && (
+                <div className="flex items-center gap-3">
+                  <div className="rounded-xl bg-indigo-50 p-3 text-[#3730A3]">
+                    <User size={21} />
+                  </div>
+                  <div>
+                    <p className="text-xs text-gray-500">Leave for Student</p>
+                    <p className="font-semibold text-gray-800">
+                      {selectedLeave.childName}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {selectedLeave.childStudentId}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="rounded-xl bg-gray-50 p-3">

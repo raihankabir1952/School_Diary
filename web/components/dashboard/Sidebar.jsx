@@ -29,6 +29,7 @@ const defaultMenuItems = [
   { title: "User Management", href: "/dashboard/users", icon: Users },
   {title: "Activity Coordinators",href: "/dashboard/coordinators",icon: UserPlus,},
   { title: "Students", href: "/dashboard/students", icon: GraduationCap },
+  { title: "Parent – Student Links", href: "/dashboard/parent-students", icon: Link2 },
   { title: "Payment Collection", href: "/dashboard/payments", icon: Banknote },
   { title: "Teachers", href: "/dashboard/teachers", icon: School },
   { title: "Classes & Sections", href: "/dashboard/classes", icon: BookOpen },

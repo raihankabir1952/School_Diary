@@ -8,6 +8,7 @@ const defaultPageTitles = {
   "/dashboard": "Dashboard Overview",
   "/dashboard/users": "User Management",
   "/dashboard/students": "Students",
+  "/dashboard/parent-students": "Parent – Student Links",
   "/dashboard/payments": "Payment Collection",
   "/dashboard/teachers": "Teachers",
   "/dashboard/teachers/add": "Add Teacher",

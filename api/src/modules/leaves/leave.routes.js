@@ -3,7 +3,9 @@ import express from "express";
 import { verifyAuth } from "../../middlewares/auth.middleware.js";
 import {
   createLeaveApplication,
+  createParentLeaveApplication,
   getMyLeaveApplications,
+  getMyParentLeaveApplications,
   getAllLeaveApplications,
   reviewLeaveApplication,
 } from "./leave.controller.js";
@@ -37,6 +39,21 @@ router.get(
   verifyAuth,
   allowRoles("TEACHER"),
   getMyLeaveApplications
+);
+
+// Parent routes (leave for a linked child — relationship verified server-side)
+router.post(
+  "/parent",
+  verifyAuth,
+  allowRoles("PARENT"),
+  createParentLeaveApplication
+);
+
+router.get(
+  "/parent/my",
+  verifyAuth,
+  allowRoles("PARENT"),
+  getMyParentLeaveApplications
 );
 
 // Admin routes
