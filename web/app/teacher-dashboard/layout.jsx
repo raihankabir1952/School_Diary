@@ -10,6 +10,7 @@ import {
   CalendarClock,
   Bell,
   Settings,
+  Award,
 } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
@@ -18,6 +19,7 @@ import { authClient } from "@/lib/auth-client";
 const menuItems = [
   { title: "Dashboard", href: "/teacher-dashboard", icon: LayoutDashboard },
   { title: "My Classes", href: "/teacher-dashboard/classes", icon: School },
+  { title: "Results", href: "/teacher-dashboard/results", icon: Award },
   { title: "Diary Entries", href: "/teacher-dashboard/diary", icon: NotebookPen },
   { title: "Attendance", href: "/teacher-dashboard/attendance", icon: ClipboardCheck },
   { title: "My Schedule", href: "/teacher-dashboard/schedule", icon: CalendarClock },
@@ -29,6 +31,9 @@ const menuItems = [
 const pageTitles = {
   "/teacher-dashboard": "Teacher Dashboard",
   "/teacher-dashboard/classes": "My Classes",
+  "/teacher-dashboard/results": "My Results",
+  "/teacher-dashboard/results/marks-entry": "Marks Entry",
+  "/teacher-dashboard/results/edit-requests": "Edit Requests",
   "/teacher-dashboard/diary": "Diary Entries",
   "/teacher-dashboard/attendance": "Attendance",
   "/teacher-dashboard/schedule": "My Schedule",

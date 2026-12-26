@@ -11,6 +11,7 @@ import {
   CalendarDays,
   Bell,
   Settings,
+  Award,
 } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
@@ -24,6 +25,7 @@ import { authClient } from "@/lib/auth-client";
 const menuItems = [
   { title: "Dashboard", href: "/parent-dashboard", icon: LayoutDashboard },
   { title: "My Children", href: "/parent-dashboard/children", icon: Baby },
+  { title: "Results", href: "/parent-dashboard/results", icon: Award },
   { title: "Child's Diary", href: "/parent-dashboard/diary", icon: NotebookPen, comingSoon: true },
   { title: "Attendance", href: "/parent-dashboard/attendance", icon: ClipboardCheck, comingSoon: true },
   { title: "Homework", href: "/parent-dashboard/homework", icon: ListTodo, comingSoon: true },
@@ -36,6 +38,7 @@ const menuItems = [
 const pageTitles = {
   "/parent-dashboard": "Parent Dashboard",
   "/parent-dashboard/children": "My Children",
+  "/parent-dashboard/results": "Child Results",
   "/parent-dashboard/leaves": "Leave Applications",
 };
 

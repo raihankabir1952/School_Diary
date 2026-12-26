@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { SectionCard } from "@/components/dashboard/widgets";
+import SubjectMultiSelect from "@/components/dashboard/SubjectMultiSelect";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -79,6 +80,7 @@ export default function AddTeacherPage() {
 
     const [isLoadingClasses, setIsLoadingClasses] = useState(true);
     const [isLoadingDetails, setIsLoadingDetails] = useState(false);
+    const [subjectsError, setSubjectsError] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [successInfo, setSuccessInfo] = useState(null);
@@ -111,16 +113,18 @@ export default function AddTeacherPage() {
 
     // Load sections and assigned subjects when class changes
     useEffect(() => {
-        if (!draftAssignment.classId) {
-            setSections([]);
-            setSubjects([]);
-            return;
-        }
-
         const loadClassDetails = async () => {
+            if (!draftAssignment.classId) {
+                setSections([]);
+                setSubjects([]);
+                setSubjectsError(null);
+                return;
+            }
+
             setIsLoadingDetails(true);
             setSections([]);
             setSubjects([]);
+            setSubjectsError(null);
 
             try {
                 const [sectionResponse, subjectResponse] = await Promise.all([
@@ -150,9 +154,11 @@ export default function AddTeacherPage() {
                 }
 
                 if (!subjectResponse.ok || !subjectResult.success) {
-                    throw new Error(
-                        subjectResult.message || "Failed to load subjects."
-                    );
+                    const message =
+                        subjectResult.message || "Failed to load subjects.";
+
+                    setSubjectsError(message);
+                    throw new Error(message);
                 }
 
                 setSections(sectionResult.data || []);
@@ -191,15 +197,6 @@ export default function AddTeacherPage() {
             sectionId: "",
             subjectIds: [],
         });
-    };
-
-    const handleSubjectToggle = (subjectId) => {
-        setDraftAssignment((previous) => ({
-            ...previous,
-            subjectIds: previous.subjectIds.includes(subjectId)
-                ? previous.subjectIds.filter((id) => id !== subjectId)
-                : [...previous.subjectIds, subjectId],
-        }));
     };
 
     const addAssignment = () => {
@@ -685,41 +682,22 @@ export default function AddTeacherPage() {
                                         Select a class first to see its assigned
                                         subjects.
                                     </p>
-                                ) : isLoadingDetails ? (
-                                    <div className="flex items-center gap-2 rounded-xl border border-gray-200 p-4 text-sm text-gray-500">
-                                        <Loader2 className="h-4 w-4 animate-spin" />
-                                        Loading class information...
-                                    </div>
-                                ) : subjects.length === 0 ? (
-                                    <p className="rounded-xl border border-dashed border-amber-300 bg-amber-50 p-4 text-sm text-amber-700">
-                                        No active subjects are assigned to this
-                                        class.
-                                    </p>
                                 ) : (
-                                    <div className="grid grid-cols-1 gap-2 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:grid-cols-2">
-                                        {subjects.map((subject) => (
-                                            <label
-                                                key={subject.subjectId}
-                                                className="flex cursor-pointer items-center gap-3 rounded-lg border border-gray-100 bg-white p-3 text-sm transition hover:border-indigo-200"
-                                            >
-                                                <input
-                                                    type="checkbox"
-                                                    checked={draftAssignment.subjectIds.includes(
-                                                        subject.subjectId
-                                                    )}
-                                                    onChange={() =>
-                                                        handleSubjectToggle(
-                                                            subject.subjectId
-                                                        )
-                                                    }
-                                                    className="h-4 w-4 accent-indigo-600"
-                                                />
-                                                <span className="text-gray-700">
-                                                    {subject.subjectName}
-                                                </span>
-                                            </label>
-                                        ))}
-                                    </div>
+                                    <SubjectMultiSelect
+                                        options={subjects}
+                                        value={draftAssignment.subjectIds}
+                                        onChange={(subjectIds) =>
+                                            setDraftAssignment((previous) => ({
+                                                ...previous,
+                                                subjectIds,
+                                            }))
+                                        }
+                                        loading={isLoadingDetails}
+                                        error={subjectsError}
+                                        className={inputClassName}
+                                        placeholder="Select subjects for this class"
+                                        emptyMessage="No active subjects are assigned to this class."
+                                    />
                                 )}
                             </FormField>
                         </div>

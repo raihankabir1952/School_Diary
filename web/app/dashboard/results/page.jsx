@@ -1,0 +1,541 @@
+"use client";
+
+import { Fragment, useEffect, useState } from "react";
+import Link from "next/link";
+import {
+    AlertCircle,
+    Award,
+    ChevronLeft,
+    ChevronRight,
+    Download,
+    Loader2,
+    Search,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import DownloadMarksheetButton from "@/components/dashboard/DownloadMarksheetButton";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const inputClassName =
+    "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
+
+const resultStatusStyles = {
+    PENDING: "bg-gray-100 text-gray-600",
+    SUBMITTED: "bg-sky-100 text-sky-700",
+    UNDER_REVIEW: "bg-amber-100 text-amber-700",
+    FINALIZED: "bg-indigo-100 text-[#3730A3]",
+    PUBLISHED: "bg-emerald-100 text-emerald-700",
+    REOPENED: "bg-red-100 text-red-700",
+};
+
+export default function ResultsPage() {
+    const [exams, setExams] = useState([]);
+    const [resultsByExam, setResultsByExam] = useState({});
+    const [searchInput, setSearchInput] = useState("");
+    const [appliedSearch, setAppliedSearch] = useState("");
+    const [page, setPage] = useState(1);
+    const [limit, setLimit] = useState(10);
+
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    // Inline student-wise marksheet download panel (published exams only).
+    const [downloadExamId, setDownloadExamId] = useState(null);
+    const [downloadStudents, setDownloadStudents] = useState([]);
+    const [downloadStudentId, setDownloadStudentId] = useState("");
+    const [downloadLoading, setDownloadLoading] = useState(false);
+    const [downloadError, setDownloadError] = useState(null);
+
+    const [reloadKey, setReloadKey] = useState(0);
+    const reload = () => setReloadKey((key) => key + 1);
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const fetchExams = async () => {
+            try {
+                setLoading(true);
+                setError(null);
+
+                const params = new URLSearchParams();
+                if (appliedSearch.trim()) params.set("search", appliedSearch.trim());
+
+                const response = await fetch(`${API_URL}/api/exams?${params}`, {
+                    credentials: "include",
+                });
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Failed to fetch exams.");
+                }
+
+                if (cancelled) return;
+
+                const examList = Array.isArray(result.data) ? result.data : [];
+                setExams(examList);
+
+                // Load result statuses for each exam (list is small).
+                const entries = await Promise.all(
+                    examList.map(async (exam) => {
+                        try {
+                            const response = await fetch(
+                                `${API_URL}/api/exams/${exam.examId}/results`,
+                                { credentials: "include" }
+                            );
+                            const payload = await response.json();
+
+                            if (!response.ok || !payload.success) return null;
+
+                            return [exam.examId, payload.data];
+                        } catch {
+                            return null;
+                        }
+                    })
+                );
+
+                if (cancelled) return;
+
+                const map = {};
+                for (const entry of entries) {
+                    if (entry) map[entry[0]] = entry[1];
+                }
+                setResultsByExam(map);
+            } catch (err) {
+                if (cancelled) return;
+                setError(err.message);
+                setExams([]);
+                toast.error(err.message);
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        fetchExams();
+        return () => {
+            cancelled = true;
+        };
+    }, [appliedSearch, reloadKey]);
+
+    const handleSearch = (event) => {
+        event.preventDefault();
+        setAppliedSearch(searchInput);
+        setPage(1);
+    };
+
+    // Load the students of every PUBLISHED class/section of an exam so the
+    // admin can pick one student and download their marksheet.
+    const openDownloadPanel = async (exam, publishedCombos) => {
+        if (downloadExamId === exam.examId) {
+            setDownloadExamId(null);
+            return;
+        }
+
+        setDownloadExamId(exam.examId);
+        setDownloadStudents([]);
+        setDownloadStudentId("");
+        setDownloadError(null);
+        setDownloadLoading(true);
+
+        try {
+            const lists = await Promise.all(
+                publishedCombos.map(async (combo) => {
+                    const response = await fetch(
+                        `${API_URL}/api/exams/${exam.examId}/results/${combo.classId}/${combo.sectionId}`,
+                        { credentials: "include" }
+                    );
+                    const payload = await response.json();
+
+                    if (!response.ok || !payload.success) {
+                        throw new Error(
+                            payload.message || "Failed to load students."
+                        );
+                    }
+
+                    return (payload.data?.rows || [])
+                        .filter((row) => row.result)
+                        .map((row) => ({
+                            studentId: row.studentId,
+                            label: `${row.name} · Roll ${
+                                row.rollNumber || "—"
+                            } · ${combo.className}/${combo.sectionName}`,
+                        }));
+                })
+            );
+
+            const students = lists.flat();
+            setDownloadStudents(students);
+
+            if (students.length > 0) {
+                setDownloadStudentId(students[0].studentId);
+            }
+        } catch (err) {
+            setDownloadError(err.message);
+        } finally {
+            setDownloadLoading(false);
+        }
+    };
+
+    const totalPages = Math.max(1, Math.ceil(exams.length / limit));
+    const currentPage = Math.min(page, totalPages);
+    const visibleExams = exams.slice(
+        (currentPage - 1) * limit,
+        currentPage * limit
+    );
+
+    return (
+        <div className="space-y-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                        Results
+                    </h2>
+                    <p className="mt-1 text-sm text-gray-500">
+                        Review marks, run the result workflow and publish
+                        results per class and section.
+                    </p>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                    <Link
+                        href="/dashboard/results/grading"
+                        className="flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-indigo-50"
+                    >
+                        Grading Configuration
+                    </Link>
+                    <Link
+                        href="/dashboard/results/edit-requests"
+                        className="flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-indigo-50"
+                    >
+                        Edit Requests
+                    </Link>
+                </div>
+            </div>
+
+            <SectionCard title="Exams" subtitle="Select an exam to manage its results.">
+                <form
+                    onSubmit={handleSearch}
+                    className="mb-6 flex flex-wrap items-center gap-3"
+                >
+                    <div className="relative min-w-56 flex-1">
+                        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                        <input
+                            type="text"
+                            value={searchInput}
+                            onChange={(event) => setSearchInput(event.target.value)}
+                            placeholder="Search exams by name..."
+                            className={`${inputClassName} pl-11`}
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        className="rounded-xl bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800"
+                    >
+                        Search
+                    </button>
+                </form>
+
+                {loading ? (
+                    <div className="flex items-center justify-center gap-2 py-10 text-sm text-gray-500">
+                        <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
+                        Loading exams...
+                    </div>
+                ) : error ? (
+                    <div className="flex flex-col items-center px-4 py-10 text-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+                            <AlertCircle size={22} />
+                        </div>
+                        <h4 className="mt-4 text-sm font-semibold text-gray-800">
+                            Failed to load exams
+                        </h4>
+                        <p className="mt-1 max-w-md text-sm text-gray-500">
+                            {error}
+                        </p>
+                        <button
+                            onClick={reload}
+                            className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                        >
+                            Try again
+                        </button>
+                    </div>
+                ) : visibleExams.length === 0 ? (
+                    <div className="flex flex-col items-center px-4 py-10 text-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
+                            <Award size={22} />
+                        </div>
+                        <h4 className="mt-4 text-sm font-semibold text-gray-800">
+                            No exams found
+                        </h4>
+                        <p className="mt-1 max-w-md text-sm text-gray-500">
+                            Create an exam first to manage its results.
+                        </p>
+                        <Link
+                            href="/dashboard/exams/create"
+                            className="mt-4 rounded-lg bg-[#3730A3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-800"
+                        >
+                            Create Exam
+                        </Link>
+                    </div>
+                ) : (
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[760px] text-left">
+                            <thead>
+                                <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
+                                    <th className="pb-3 pr-4">Exam</th>
+                                    <th className="pb-3 pr-4">Type</th>
+                                    <th className="pb-3 pr-4">Academic Year</th>
+                                    <th className="pb-3 pr-4">
+                                        Class / Section Results
+                                    </th>
+                                    <th className="pb-3">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {visibleExams.map((exam) => {
+                                    const resultData =
+                                        resultsByExam[exam.examId];
+                                    const combinations =
+                                        resultData?.combinations || [];
+                                    const publishedCombos =
+                                        combinations.filter(
+                                            (item) =>
+                                                item.status === "PUBLISHED"
+                                        );
+
+                                    return (
+                                        <Fragment key={exam.examId}>
+                                            <tr className="border-b border-indigo-50 last:border-b-0">
+                                            <td className="whitespace-nowrap py-3 pr-4 text-sm font-semibold text-gray-800">
+                                                <Link
+                                                    href={`/dashboard/results/${exam.examId}`}
+                                                    className="text-[#3730A3] hover:underline"
+                                                >
+                                                    {exam.name}
+                                                </Link>
+                                                <span className="block text-xs font-normal text-gray-400">
+                                                    {exam.examId}
+                                                </span>
+                                            </td>
+                                            <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                                {exam.examTypeName}
+                                            </td>
+                                            <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                                {exam.academicYearName}
+                                            </td>
+                                            <td className="py-3 pr-4">
+                                                {combinations.length === 0 ? (
+                                                    <span className="text-xs text-gray-400">
+                                                        {resultData
+                                                            ? "No combinations"
+                                                            : "Loading..."}
+                                                    </span>
+                                                ) : (
+                                                    <div className="flex flex-wrap gap-2">
+                                                        {combinations.map(
+                                                            (item) => (
+                                                                <span
+                                                                    key={`${item.classId}_${item.sectionId}`}
+                                                                    className="inline-flex items-center gap-1.5 rounded-lg bg-gray-50 px-2.5 py-1 text-xs text-gray-600"
+                                                                >
+                                                                    {
+                                                                        item.className
+                                                                    }
+                                                                    -
+                                                                    {
+                                                                        item.sectionName
+                                                                    }
+                                                                    <Badge
+                                                                        className={
+                                                                            resultStatusStyles[
+                                                                                item
+                                                                                    .status
+                                                                            ] ||
+                                                                            resultStatusStyles.PENDING
+                                                                        }
+                                                                    >
+                                                                        {
+                                                                            item.status
+                                                                        }
+                                                                    </Badge>
+                                                                </span>
+                                                            )
+                                                        )}
+                                                    </div>
+                                                )}
+                                            </td>
+                                            <td className="whitespace-nowrap py-3">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <Link
+                                                        href={`/dashboard/results/${exam.examId}`}
+                                                        className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-[#3730A3] transition hover:bg-indigo-50"
+                                                    >
+                                                        Review Results
+                                                    </Link>
+
+                                                    {/* Individual student
+                                                        marksheet download —
+                                                        published results only. */}
+                                                    {publishedCombos.length >
+                                                        0 && (
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                openDownloadPanel(
+                                                                    exam,
+                                                                    publishedCombos
+                                                                )
+                                                            }
+                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-[#3730A3] transition hover:bg-indigo-50"
+                                                        >
+                                                            <Download
+                                                                size={13}
+                                                            />
+                                                            Download
+                                                            Marksheet
+                                                        </button>
+                                                    )}
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        {/* Student picker for the marksheet */}
+                                        {downloadExamId === exam.examId && (
+                                            <tr className="border-b border-indigo-50 bg-gray-50 last:border-b-0">
+                                                <td colSpan={5} className="py-4 pr-4">
+                                                    <div className="flex flex-wrap items-end gap-3">
+                                                        <div>
+                                                            <label className="mb-1.5 block text-xs font-semibold text-gray-600">
+                                                                Student
+                                                            </label>
+                                                            <select
+                                                                value={
+                                                                    downloadStudentId
+                                                                }
+                                                                onChange={(event) =>
+                                                                    setDownloadStudentId(
+                                                                        event
+                                                                            .target
+                                                                            .value
+                                                                    )
+                                                                }
+                                                                disabled={
+                                                                    downloadLoading
+                                                                }
+                                                                className="min-w-72 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-[#3730A3]"
+                                                            >
+                                                                {downloadLoading ? (
+                                                                    <option value="">
+                                                                        Loading
+                                                                        students...
+                                                                    </option>
+                                                                ) : downloadStudents.length ===
+                                                                  0 ? (
+                                                                    <option value="">
+                                                                        No
+                                                                        published
+                                                                        students
+                                                                        found
+                                                                    </option>
+                                                                ) : (
+                                                                    downloadStudents.map(
+                                                                        (
+                                                                            student
+                                                                        ) => (
+                                                                            <option
+                                                                                key={
+                                                                                    student.studentId
+                                                                                }
+                                                                                value={
+                                                                                    student.studentId
+                                                                                }
+                                                                            >
+                                                                                {
+                                                                                    student.label
+                                                                                }
+                                                                            </option>
+                                                                        )
+                                                                    )
+                                                                )}
+                                                            </select>
+                                                        </div>
+
+                                                        <DownloadMarksheetButton
+                                                            examId={
+                                                                exam.examId
+                                                            }
+                                                            studentId={
+                                                                downloadStudentId
+                                                            }
+                                                            disabled={
+                                                                downloadLoading ||
+                                                                !downloadStudentId
+                                                            }
+                                                        />
+
+                                                        {downloadError && (
+                                                            <p className="text-xs font-medium text-red-600">
+                                                                {downloadError}
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        )}
+                                    </Fragment>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+
+                {!loading && !error && exams.length > 0 && (
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                        <p className="text-sm text-gray-500">
+                            Showing{" "}
+                            {(currentPage - 1) * limit + 1}–
+                            {Math.min(currentPage * limit, exams.length)} of{" "}
+                            {exams.length} exams
+                        </p>
+                        <div className="flex items-center gap-3">
+                            <label className="flex items-center gap-2 text-sm text-gray-500">
+                                Per page
+                                <select
+                                    value={limit}
+                                    onChange={(event) => {
+                                        setLimit(Number(event.target.value));
+                                        setPage(1);
+                                    }}
+                                    className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm text-gray-700 outline-none focus:border-[#3730A3]"
+                                >
+                                    <option value={10}>10</option>
+                                    <option value={20}>20</option>
+                                    <option value={50}>50</option>
+                                </select>
+                            </label>
+                            <button
+                                onClick={() => setPage((value) => Math.max(1, value - 1))}
+                                disabled={currentPage <= 1}
+                                className="rounded-lg border border-gray-300 p-2 text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <ChevronLeft size={18} />
+                            </button>
+                            <span className="text-sm text-gray-600">
+                                Page {currentPage} of {totalPages}
+                            </span>
+                            <button
+                                onClick={() =>
+                                    setPage((value) => Math.min(totalPages, value + 1))
+                                }
+                                disabled={currentPage >= totalPages}
+                                className="rounded-lg border border-gray-300 p-2 text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <ChevronRight size={18} />
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </SectionCard>
+        </div>
+    );
+}

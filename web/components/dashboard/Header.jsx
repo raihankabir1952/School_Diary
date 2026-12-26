@@ -15,6 +15,11 @@ const defaultPageTitles = {
   "/dashboard/classes": "Classes & Sections",
   "/dashboard/subjects": "Subjects",
   "/dashboard/class-subjects": "Class Subjects",
+  "/dashboard/exams": "Exams",
+  "/dashboard/exams/create": "Create Exam",
+  "/dashboard/results": "Results",
+  "/dashboard/results/grading": "Grading Configuration",
+  "/dashboard/results/edit-requests": "Edit Requests",
   "/dashboard/academic-years": "Academic Years",
   "/dashboard/attendance": "Attendance",
   "/dashboard/leaves": "Leave Applications",
@@ -44,7 +49,11 @@ const Header = ({
           ? "Edit Student"
           : pathname.startsWith("/dashboard/students/")
             ? "Student Details"
-            : null;
+            : pathname.startsWith("/dashboard/exams/")
+              ? "Exam Details"
+              : pathname.startsWith("/dashboard/results/")
+                ? "Result Review"
+                : null;
   const pageTitle = pageTitles[pathname] || dynamicPageTitle || "Dashboard";
 
   return (

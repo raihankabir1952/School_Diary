@@ -20,6 +20,8 @@ import activityRoutes from "./modules/activities/activity.routes.js";
 import statisticsRoutes from "./modules/statistics/statistics.routes.js";
 import parentRoutes from "./modules/parents/parent.routes.js";
 import { ensureParentStudentIndexes } from "./modules/parents/parent.service.js";
+import examRoutes from "./modules/exams/exam.routes.js";
+import { ensureExamIndexes, seedExamTypesIfEmpty } from "./modules/exams/exam.model.js";
 
 dotenv.config();
 
@@ -30,6 +32,8 @@ app.use(
   cors({
     origin: "http://localhost:3000",
     credentials: true,
+    // Let the browser read the marksheet download filename.
+    exposedHeaders: ["Content-Disposition"],
   })
 );
 
@@ -50,6 +54,7 @@ app.use("/api/leaves", leaveRoutes);
 app.use("/api/activities", activityRoutes);
 app.use("/api/statistics", statisticsRoutes);
 app.use("/api/parents", parentRoutes);
+app.use("/api/exams", examRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
@@ -64,6 +69,8 @@ const startServer = async () => {
     await connectDB();
     await createActivityIndexes();
     await ensureParentStudentIndexes();
+    await ensureExamIndexes();
+    await seedExamTypesIfEmpty();
 
     app.listen(PORT, () => {
       console.log(`School Diary API running on port ${PORT}`);

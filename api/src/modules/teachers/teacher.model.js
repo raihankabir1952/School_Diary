@@ -126,10 +126,12 @@ export const getTeacherByUserId = async (userId) => {
 export const getLoginEmailByUserId = async (userId) => {
     if (!ObjectId.isValid(userId)) return null;
 
-    return await db.collection("user").findOne(
+    const user = await db.collection("user").findOne(
         { _id: new ObjectId(userId) },
-        { projection: { email: 1 } }
+        { projection: { email: 1, _id: 0 } }
     );
+
+    return user?.email || null;
 };
 
 export const updateTeacherByTeacherId = async (

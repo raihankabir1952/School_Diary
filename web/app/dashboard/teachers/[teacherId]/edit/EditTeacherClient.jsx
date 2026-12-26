@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
@@ -23,8 +23,12 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { SectionCard } from "@/components/dashboard/widgets";
+import SubjectMultiSelect from "@/components/dashboard/SubjectMultiSelect";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+// Selection IDs for legacy subject names that no longer match a subject.
+const LEGACY_ID_PREFIX = "legacy:";
 
 const inputClassName =
     "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
@@ -88,8 +92,36 @@ export default function EditTeacherClient() {
     const [isSaving, setIsSaving] = useState(false);
     const [form, setForm] = useState(null);
 
+    // Structured Class / Section / Subject assignments (assignedAssignments)
+    const [assignments, setAssignments] = useState([]);
+    const [classes, setClasses] = useState([]);
+    const [sections, setSections] = useState([]);
+    const [subjectsByClass, setSubjectsByClass] = useState({});
+    const [subjectsError, setSubjectsError] = useState(null);
+    const [reloadKey, setReloadKey] = useState(0);
+
+    // Legacy teachers (no structured rows): one global subject dropdown
+    // backed by GET /api/academics/subjects. The selection is stored as
+    // subject IDs; names that no longer match a subject keep a pseudo ID
+    // so no existing data is lost.
+    const [allSubjects, setAllSubjects] = useState([]);
+    const [allSubjectsLoading, setAllSubjectsLoading] = useState(false);
+    const [allSubjectsError, setAllSubjectsError] = useState(null);
+    const [allSubjectsReloadKey, setAllSubjectsReloadKey] = useState(0);
+    const [legacySelectedIds, setLegacySelectedIds] = useState([]);
+    const legacyInitRef = useRef(false);
+
+    // True when the teacher uses the structured assignment rows
+    // (assignedAssignments) instead of the legacy subject name list.
+    const hasStructuredAssignments =
+        Array.isArray(teacher?.assignedAssignments) &&
+        teacher.assignedAssignments.length > 0;
+
     useEffect(() => {
         if (!teacherId) return;
+
+        // A new teacher id means a fresh legacy selection must be derived.
+        legacyInitRef.current = false;
 
         let cancelled = false;
 
@@ -124,10 +156,15 @@ export default function EditTeacherClient() {
                     designation: data.designation || "",
                     joiningDate: toDateInputValue(data.joiningDate),
                     employmentType: data.employmentType || "",
-                    assignedSubjects: (data.assignedSubjects || []).join(", "),
                     assignedClasses: (data.assignedClasses || []).join(", "),
                     assignedSections: (data.assignedSections || []).join(", "),
                 });
+
+                setAssignments(
+                    Array.isArray(data.assignedAssignments)
+                        ? data.assignedAssignments
+                        : []
+                );
             } catch (err) {
                 if (cancelled) return;
                 setError(err.message);
@@ -144,13 +181,295 @@ export default function EditTeacherClient() {
         };
     }, [teacherId]);
 
+    // Load class and section names so assignment rows can be labelled.
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadReference = async () => {
+            try {
+                const [classResponse, sectionResponse] = await Promise.all([
+                    fetch(`${API_URL}/api/academics/classes?status=ACTIVE`, {
+                        credentials: "include",
+                    }),
+                    fetch(`${API_URL}/api/academics/sections?status=ACTIVE`, {
+                        credentials: "include",
+                    }),
+                ]);
+
+                const [classResult, sectionResult] = await Promise.all([
+                    classResponse.json(),
+                    sectionResponse.json(),
+                ]);
+
+                if (!classResponse.ok || !classResult.success) {
+                    throw new Error(
+                        classResult.message || "Failed to load classes."
+                    );
+                }
+
+                if (!sectionResponse.ok || !sectionResult.success) {
+                    throw new Error(
+                        sectionResult.message || "Failed to load sections."
+                    );
+                }
+
+                if (cancelled) return;
+
+                setClasses(classResult.data || []);
+                setSections(sectionResult.data || []);
+            } catch (err) {
+                if (!cancelled) toast.error(err.message);
+            }
+        };
+
+        loadReference();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    // Load the available subjects for every class used by the assignments.
+    const assignedClassIds = [
+        ...new Set(assignments.map((item) => item.classId)),
+    ]
+        .sort()
+        .join(",");
+
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadSubjects = async () => {
+            const classIds = assignedClassIds
+                ? assignedClassIds.split(",")
+                : [];
+
+            if (classIds.length === 0) {
+                setSubjectsByClass({});
+                setSubjectsError(null);
+                return;
+            }
+
+            try {
+                setSubjectsError(null);
+
+                const responses = await Promise.all(
+                    classIds.map((classId) =>
+                        fetch(
+                            `${API_URL}/api/academics/classes/${encodeURIComponent(
+                                classId
+                            )}/subjects`,
+                            { credentials: "include" }
+                        )
+                    )
+                );
+
+                const payloads = await Promise.all(
+                    responses.map((response) => response.json())
+                );
+
+                const failedIndex = responses.findIndex(
+                    (response, index) =>
+                        !response.ok || !payloads[index]?.success
+                );
+
+                if (failedIndex !== -1) {
+                    throw new Error(
+                        payloads[failedIndex]?.message ||
+                            "Failed to load subjects."
+                    );
+                }
+
+                if (cancelled) return;
+
+                const optionsByClass = {};
+
+                classIds.forEach((classId, index) => {
+                    optionsByClass[classId] = (
+                        payloads[index]?.data?.assignments || []
+                    )
+                        .filter(
+                            (item) =>
+                                item.status === "ACTIVE" &&
+                                item.subjectStatus === "ACTIVE"
+                        )
+                        .map((item) => ({
+                            subjectId: item.subjectId,
+                            subjectName: item.subjectName || item.subjectId,
+                        }));
+                });
+
+                setSubjectsByClass(optionsByClass);
+            } catch (err) {
+                if (!cancelled) {
+                    setSubjectsError(err.message);
+                    toast.error(err.message);
+                }
+            }
+        };
+
+        loadSubjects();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [assignedClassIds, reloadKey]);
+
+    // Legacy teachers: load every active subject for the global dropdown
+    // and pre-select the subjects already assigned by name.
+    useEffect(() => {
+        if (!teacher || hasStructuredAssignments) return;
+
+        let cancelled = false;
+
+        const applyLegacySelection = (options) => {
+            const byName = new Map(
+                options.map((option) => [
+                    option.subjectName.trim().toLowerCase(),
+                    option.subjectId,
+                ])
+            );
+
+            if (legacyInitRef.current) {
+                // On a retry, map already chosen legacy names to their
+                // subject IDs now that the list is known.
+                setLegacySelectedIds((previous) =>
+                    previous.map((id) =>
+                        id.startsWith(LEGACY_ID_PREFIX)
+                            ? byName.get(
+                                  id
+                                      .slice(LEGACY_ID_PREFIX.length)
+                                      .trim()
+                                      .toLowerCase()
+                              ) || id
+                            : id
+                    )
+                );
+                return;
+            }
+
+            legacyInitRef.current = true;
+
+            const names = Array.isArray(teacher.assignedSubjects)
+                ? teacher.assignedSubjects
+                : [];
+
+            setLegacySelectedIds(
+                names.map(
+                    (name) =>
+                        byName.get(String(name).trim().toLowerCase()) ||
+                        `${LEGACY_ID_PREFIX}${name}`
+                )
+            );
+        };
+
+        const loadAllSubjects = async () => {
+            setAllSubjectsLoading(true);
+            setAllSubjectsError(null);
+
+            try {
+                const response = await fetch(
+                    `${API_URL}/api/academics/subjects?status=ACTIVE`,
+                    { credentials: "include" }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(
+                        result.message || "Failed to load subjects."
+                    );
+                }
+
+                if (cancelled) return;
+
+                const options = (result.data || []).map((subject) => ({
+                    subjectId: subject.subjectId,
+                    subjectName: subject.name || subject.subjectId,
+                }));
+
+                setAllSubjects(options);
+                applyLegacySelection(options);
+            } catch (err) {
+                if (!cancelled) {
+                    setAllSubjectsError(err.message);
+                    // Keep the existing names visible as pseudo options.
+                    applyLegacySelection([]);
+                    toast.error(err.message);
+                }
+            } finally {
+                if (!cancelled) setAllSubjectsLoading(false);
+            }
+        };
+
+        loadAllSubjects();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [teacher, hasStructuredAssignments, allSubjectsReloadKey]);
+
     const handleChange = (field) => (e) => {
         setForm((prev) => ({ ...prev, [field]: e.target.value }));
     };
 
+    const getClassName = (classId) =>
+        classes.find((item) => item.classId === classId)?.name || classId;
+
+    const getSectionName = (sectionId) =>
+        sections.find((item) => item.sectionId === sectionId)?.name ||
+        sectionId;
+
+    // Update the selected subject IDs of a single assignment row.
+    const handleAssignmentSubjects = (index, subjectIds) => {
+        setAssignments((previous) =>
+            previous.map((item, itemIndex) =>
+                itemIndex === index ? { ...item, subjectIds } : item
+            )
+        );
+    };
+
+    const allSubjectsLoaded = assignments.every((item) =>
+        Array.isArray(subjectsByClass[item.classId])
+    );
+
+    // Legacy dropdown options: every active subject plus any previously
+    // assigned name that no longer matches an existing subject.
+    const legacyOptions = [
+        ...allSubjects,
+        ...legacySelectedIds
+            .filter((id) => id.startsWith(LEGACY_ID_PREFIX))
+            .map((id) => ({
+                subjectId: id,
+                subjectName: id.slice(LEGACY_ID_PREFIX.length),
+            })),
+    ];
+
+    // Legacy teachers keep saving subject names, exactly as before.
+    const legacySelectedNames = legacySelectedIds.map(
+        (id) =>
+            legacyOptions.find((option) => option.subjectId === id)
+                ?.subjectName || id
+    );
+
     // Save Teacher Changes
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (hasStructuredAssignments) {
+            const incomplete = assignments.some(
+                (item) =>
+                    !Array.isArray(item.subjectIds) ||
+                    item.subjectIds.length === 0
+            );
+
+            if (incomplete) {
+                toast.error(
+                    "Select at least one subject for every class and section."
+                );
+                return;
+            }
+        }
 
         try {
             setIsSaving(true);
@@ -176,9 +495,16 @@ export default function EditTeacherClient() {
                     designation: form.designation,
                     joiningDate: form.joiningDate,
                     employmentType: form.employmentType,
-                    assignedSubjects: parseListInput(form.assignedSubjects),
+                    // Class / section assignment fields are untouched.
                     assignedClasses: parseListInput(form.assignedClasses),
                     assignedSections: parseListInput(form.assignedSections),
+                    // Subjects are saved as IDs through the structured
+                    // assignment rows. Teachers without those rows keep
+                    // the legacy name list, so existing data is never
+                    // overwritten by this form.
+                    ...(hasStructuredAssignments
+                        ? { assignedAssignments: assignments }
+                        : { assignedSubjects: legacySelectedNames }),
                 }),
             });
 
@@ -387,17 +713,109 @@ export default function EditTeacherClient() {
                             </select>
                         </FormField>
 
-                        <FormField icon={BookOpen} label="Assigned Subjects">
-                            <input
-                                type="text"
-                                value={form.assignedSubjects}
-                                onChange={handleChange("assignedSubjects")}
-                                placeholder="Example: Mathematics, English"
-                                className={inputClassName}
-                            />
-                            <p className="mt-1 text-xs text-gray-500">
-                                Separate multiple subjects with commas.
-                            </p>
+                        <FormField
+                            icon={BookOpen}
+                            label="Assigned Subjects"
+                            className="sm:col-span-2"
+                        >
+                            {hasStructuredAssignments ? (
+                                subjectsError ? (
+                                    <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                                        <p>{subjectsError}</p>
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setReloadKey((key) => key + 1)
+                                            }
+                                            className="mt-2 font-semibold text-[#3730A3] transition hover:underline"
+                                        >
+                                            Retry
+                                        </button>
+                                    </div>
+                                ) : !allSubjectsLoaded ? (
+                                    <div className="flex items-center gap-2 rounded-xl border border-gray-200 bg-white p-4 text-sm text-gray-500">
+                                        <Loader2 className="h-4 w-4 animate-spin text-[#3730A3]" />
+                                        Loading subjects...
+                                    </div>
+                                ) : assignments.length === 0 ? (
+                                    <p className="rounded-xl border border-dashed border-gray-300 bg-white p-4 text-sm text-gray-500">
+                                        No class and section assignments found
+                                        for this teacher.
+                                    </p>
+                                ) : (
+                                    <div className="space-y-4">
+                                        {assignments.map((assignment, index) => (
+                                            <div
+                                                key={`${assignment.classId}-${assignment.sectionId}`}
+                                                className="rounded-xl border border-gray-200 bg-gray-50 p-4"
+                                            >
+                                                <p className="mb-2.5 flex items-center gap-2 text-sm font-semibold text-gray-800">
+                                                    <School className="h-4 w-4 text-[#3730A3]" />
+                                                    {getClassName(
+                                                        assignment.classId
+                                                    )}{" "}
+                                                    <span className="text-gray-400">
+                                                      —
+                                                    </span>{" "}
+                                                    {getSectionName(
+                                                        assignment.sectionId
+                                                    )}
+                                                </p>
+
+                                                <SubjectMultiSelect
+                                                    options={
+                                                        subjectsByClass[
+                                                            assignment
+                                                                .classId
+                                                        ] || []
+                                                    }
+                                                    value={assignment.subjectIds}
+                                                    onChange={(subjectIds) =>
+                                                        handleAssignmentSubjects(
+                                                            index,
+                                                            subjectIds
+                                                        )
+                                                    }
+                                                    className={inputClassName}
+                                                    placeholder="Select subjects"
+                                                    emptyMessage="No active subjects are assigned to this class."
+                                                />
+                                            </div>
+                                        ))}
+                                    </div>
+                                )
+                            ) : allSubjectsError ? (
+                                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                                    <p>{allSubjectsError}</p>
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setAllSubjectsReloadKey(
+                                                (key) => key + 1
+                                            )
+                                        }
+                                        className="mt-2 font-semibold text-[#3730A3] transition hover:underline"
+                                    >
+                                        Retry
+                                    </button>
+                                </div>
+                            ) : (
+                                <>
+                                    <SubjectMultiSelect
+                                        options={legacyOptions}
+                                        value={legacySelectedIds}
+                                        onChange={setLegacySelectedIds}
+                                        loading={allSubjectsLoading}
+                                        className={inputClassName}
+                                        placeholder="Select subjects"
+                                        emptyMessage="No active subjects available."
+                                    />
+                                    <p className="mt-1 text-xs text-gray-500">
+                                        Currently assigned subjects are shown
+                                        as selected. Save to update them.
+                                    </p>
+                                </>
+                            )}
                         </FormField>
 
                         <FormField icon={School} label="Assigned Classes">

@@ -20,6 +20,8 @@ import {
   X,
   Banknote,
   Link2,
+  ClipboardList,
+  Award,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
@@ -36,6 +38,8 @@ const defaultMenuItems = [
   { title: "Subjects", href: "/dashboard/subjects", icon: BookOpen },
   { title: "Class Subjects", href: "/dashboard/class-subjects", icon: Link2 },
   { title: "Class Routine", href: "/dashboard/routines", icon: CalendarDays },
+  { title: "Exams", href: "/dashboard/exams", icon: ClipboardList },
+  { title: "Results", href: "/dashboard/results", icon: Award },
   { title: "Academic Years", href: "/dashboard/academic-years", icon: CalendarDays },
   { title: "Attendance", href: "/dashboard/attendance", icon: ClipboardCheck },
   { title: "Leave Applications", href: "/dashboard/leaves", icon: CalendarDays },
