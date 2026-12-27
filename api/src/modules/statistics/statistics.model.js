@@ -1,10 +1,9 @@
-
 import { db } from "../../config/db.js";
 import { ACTIVITY_STATUS } from "../activities/activity.model.js";
 import { ATTENDANCE_STATUS } from "../attendance/attendance.model.js";
 import { LEAVE_STATUS } from "../leaves/leave.model.js";
 
-// Get today's date in Bangladesh timezone as YYYY-MM-DD.
+// Today's date in Bangladesh timezone
 const getTodayDate = () => {
     const parts = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Dhaka",
@@ -20,6 +19,32 @@ const getTodayDate = () => {
     return `${values.year}-${values.month}-${values.day}`;
 };
 
+// Public Homepage Statistics
+export const getPublicStatistics = async () => {
+    const studentsCollection = db.collection("students");
+    const teachersCollection = db.collection("teachers");
+    const activitiesCollection = db.collection("activities");
+
+    const [
+        totalStudents,
+        totalTeachers,
+        totalActivities,
+    ] = await Promise.all([
+        studentsCollection.countDocuments({}),
+        teachersCollection.countDocuments({}),
+        activitiesCollection.countDocuments({
+            status: ACTIVITY_STATUS.PUBLISHED,
+        }),
+    ]);
+
+    return {
+        totalStudents,
+        totalTeachers,
+        totalActivities,
+    };
+};
+
+// Admin Dashboard Statistics
 export const getStatistics = async () => {
     const studentsCollection = db.collection("students");
     const teachersCollection = db.collection("teachers");
@@ -60,11 +85,18 @@ export const getStatistics = async () => {
             {
                 $group: {
                     _id: null,
-                    total: { $sum: 1 },
+                    total: {
+                        $sum: 1,
+                    },
                     present: {
                         $sum: {
                             $cond: [
-                                { $eq: ["$status", ATTENDANCE_STATUS.PRESENT] },
+                                {
+                                    $eq: [
+                                        "$status",
+                                        ATTENDANCE_STATUS.PRESENT,
+                                    ],
+                                },
                                 1,
                                 0,
                             ],
@@ -73,7 +105,12 @@ export const getStatistics = async () => {
                     absent: {
                         $sum: {
                             $cond: [
-                                { $eq: ["$status", ATTENDANCE_STATUS.ABSENT] },
+                                {
+                                    $eq: [
+                                        "$status",
+                                        ATTENDANCE_STATUS.ABSENT,
+                                    ],
+                                },
                                 1,
                                 0,
                             ],
@@ -113,7 +150,9 @@ export const getStatistics = async () => {
                     },
                 }
             )
-            .sort({ createdAt: -1 })
+            .sort({
+                createdAt: -1,
+            })
             .limit(5)
             .toArray(),
     ]);
@@ -126,7 +165,12 @@ export const getStatistics = async () => {
 
     const attendancePercentage =
         attendance.total > 0
-            ? Number(((attendance.present / attendance.total) * 100).toFixed(1))
+            ? Number(
+                  (
+                      (attendance.present / attendance.total) *
+                      100
+                  ).toFixed(1)
+              )
             : 0;
 
     return {
