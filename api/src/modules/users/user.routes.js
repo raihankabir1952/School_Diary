@@ -3,6 +3,7 @@ import express from "express";
 import {
   getProfile,
   updateProfile,
+  removeProfileImage,
   createCoordinator,
 } from "./user.controller.js";
 
@@ -18,6 +19,9 @@ router.get("/profile", verifyAuth, getProfile);
 
 // Update My Profile
 router.patch("/profile", verifyAuth, updateProfile);
+
+// Remove Profile Image
+router.delete("/profile-image", verifyAuth, removeProfileImage);
 
 // Create Activity Coordinator (Admin Only)
 router.post(

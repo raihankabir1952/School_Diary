@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -41,11 +42,13 @@ const dashboardRoutes = {
   PARENT: "/parent-dashboard",
   ACTIVITY_COORDINATOR: "/coordinator-dashboard",
 };
+
 // Profile Routes
 const profileRoutes = {
   ADMIN: "/profile",
   TEACHER: "/teacher-profile",
   STUDENT: "/student-profile",
+  PARENT: "/parent-dashboard/profile",
   ACTIVITY_COORDINATOR: "/coordinator-profile",
 };
 
@@ -70,8 +73,9 @@ const Navbar = () => {
   const { data: session, isPending } = authClient.useSession();
 
   const user = session?.user;
+
   const dashboardRoute = dashboardRoutes[user?.userRole];
-  const profileRoute = profileRoutes[user?.userRole] || "/profile";
+  const profileRoute = profileRoutes[user?.userRole] || "/";
 
   const navLinks = user ? userNavLinks : guestNavLinks;
 
@@ -113,6 +117,23 @@ const Navbar = () => {
     }
   };
 
+  // Profile Avatar
+  const renderAvatar = () => (
+    <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#3730A3] to-[#6366F1] text-sm font-bold text-white shadow-md">
+      {user?.image ? (
+        <img
+          src={user.image}
+          alt={user?.name || "Profile"}
+          className="h-full w-full object-cover"
+        />
+      ) : (
+        avatarLetter
+      )}
+
+      <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
+    </div>
+  );
+
   // Profile Dropdown
   const renderUserDropdown = (mobile = false) => (
     <div className={`relative ${mobile ? "w-full" : ""}`}>
@@ -123,11 +144,7 @@ const Navbar = () => {
         }`}
       >
         <div className="flex items-center gap-2">
-          <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#3730A3] to-[#6366F1] text-sm font-bold text-white shadow-md">
-            {avatarLetter}
-
-            <span className="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-500" />
-          </div>
+          {renderAvatar()}
 
           <div className="max-w-[105px] text-left">
             <p className="truncate text-sm font-bold text-gray-800">
@@ -156,14 +173,32 @@ const Navbar = () => {
         >
           {/* Account Information */}
           <div className="bg-gradient-to-br from-[#3730A3] to-[#4F46E5] px-5 py-5 text-white">
-            <div className="mb-2 flex items-center gap-2 text-indigo-100">
-              <Sparkles size={15} />
-              <span className="text-xs">Your Account</span>
+            <div className="mb-3 flex items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-white/20 text-lg font-bold text-white">
+                {user?.image ? (
+                  <img
+                    src={user.image}
+                    alt={user?.name || "Profile"}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  avatarLetter
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <div className="mb-1 flex items-center gap-2 text-indigo-100">
+                  <Sparkles size={15} />
+                  <span className="text-xs">Your Account</span>
+                </div>
+
+                <h3 className="truncate text-base font-bold">
+                  {user?.name}
+                </h3>
+              </div>
             </div>
 
-            <h3 className="text-lg font-bold">{user?.name}</h3>
-
-            <p className="mt-1 truncate text-xs text-indigo-100">
+            <p className="truncate text-xs text-indigo-100">
               {user?.email}
             </p>
           </div>
@@ -281,7 +316,9 @@ const Navbar = () => {
             <div className="hidden lg:block">
               {isPending ? (
                 <div className="h-10 w-28 animate-pulse rounded-full bg-indigo-50" />
-              ) : user ? renderUserDropdown() : (
+              ) : user ? (
+                renderUserDropdown()
+              ) : (
                 <Link
                   href="/login"
                   className="group flex items-center gap-2 rounded-full bg-[#3730A3] px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-200 transition hover:bg-[#312E81]"
@@ -295,7 +332,7 @@ const Navbar = () => {
               )}
             </div>
 
-            {/* Menu Toggle: Desktop & Mobile */}
+            {/* Menu Toggle */}
             <button
               onClick={() => {
                 setIsOpen(!isOpen);

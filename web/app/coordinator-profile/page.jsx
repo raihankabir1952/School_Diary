@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   User,
   Mail,
@@ -14,9 +14,14 @@ import {
   Save,
   X,
   KeyRound,
+  Camera,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { uploadImage } from "@/lib/uploadImage";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 function FieldLabel({ icon: Icon, label }) {
   return (
@@ -61,6 +66,7 @@ export default function CoordinatorProfilePage() {
   const { data: session, isPending } = authClient.useSession();
 
   const user = session?.user;
+  const fileInputRef = useRef(null);
 
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -73,11 +79,160 @@ export default function CoordinatorProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [changingPassword, setChangingPassword] = useState(false);
 
+  // Profile Image States
+  const [profileImage, setProfileImage] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewImage, setPreviewImage] = useState("");
+  const [savingImage, setSavingImage] = useState(false);
+  const [removingImage, setRemovingImage] = useState(false);
+
+  // Load profile image from backend
   useEffect(() => {
-    if (user) {
-      setName(user.name || "");
-    }
+    if (!user) return;
+
+    setName(user.name || "");
+
+    const fetchProfile = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/users/profile`, {
+          credentials: "include",
+        });
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || "Failed to load profile.");
+        }
+
+        setProfileImage(result.data?.image || "");
+      } catch (error) {
+        console.error("Profile loading error:", error);
+        setProfileImage(user.image || "");
+      }
+    };
+
+    fetchProfile();
   }, [user]);
+
+  // Cleanup preview URL
+  useEffect(() => {
+    return () => {
+      if (previewImage) {
+        URL.revokeObjectURL(previewImage);
+      }
+    };
+  }, [previewImage]);
+
+  const handleImageSelect = (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Only JPG, PNG, and WEBP images are allowed.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size cannot exceed 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    setSelectedFile(file);
+    setPreviewImage(URL.createObjectURL(file));
+  };
+
+  const handleCancelImage = () => {
+    setSelectedFile(null);
+    setPreviewImage("");
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleSaveImage = async () => {
+    if (!selectedFile) {
+      return toast.error("Please select an image first.");
+    }
+
+    try {
+      setSavingImage(true);
+
+      // Upload image to ImgBB
+      const imageUrl = await uploadImage(selectedFile);
+
+      // Save image URL to logged-in user's profile
+      const response = await fetch(`${API_URL}/api/users/profile`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          image: imageUrl,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to save profile image.");
+      }
+
+      setProfileImage(imageUrl);
+      setSelectedFile(null);
+      setPreviewImage("");
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      toast.success("Profile photo updated successfully.");
+    } catch (error) {
+      toast.error(error.message || "Failed to update profile photo.");
+    } finally {
+      setSavingImage(false);
+    }
+  };
+
+  const handleRemoveImage = async () => {
+    try {
+      setRemovingImage(true);
+
+      const response = await fetch(
+        `${API_URL}/api/users/profile-image`,
+        {
+          method: "DELETE",
+          credentials: "include",
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Failed to remove profile image.");
+      }
+
+      setProfileImage("");
+      setSelectedFile(null);
+      setPreviewImage("");
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      toast.success("Profile photo removed successfully.");
+    } catch (error) {
+      toast.error(error.message || "Failed to remove profile photo.");
+    } finally {
+      setRemovingImage(false);
+    }
+  };
 
   const handleCancelEdit = () => {
     setName(user?.name || "");
@@ -168,6 +323,8 @@ export default function CoordinatorProfilePage() {
     );
   }
 
+  const displayedImage = previewImage || profileImage;
+
   return (
     <div className="space-y-8">
       {/* Page Heading */}
@@ -184,8 +341,37 @@ export default function CoordinatorProfilePage() {
       <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
         <div className="bg-gradient-to-r from-red-900 to-red-700 px-6 py-8 sm:px-8">
           <div className="flex flex-col items-center gap-4 sm:flex-row">
-            <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-white/30 bg-white text-3xl font-bold text-red-800">
-              {user.name?.charAt(0)?.toUpperCase() || "C"}
+            {/* Profile Image */}
+            <div className="relative">
+              <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/30 bg-white text-3xl font-bold text-red-800">
+                {displayedImage ? (
+                  <img
+                    src={displayedImage}
+                    alt="Coordinator Profile"
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  user.name?.charAt(0)?.toUpperCase() || "C"
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={savingImage || removingImage}
+                title="Change profile photo"
+                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-red-700 text-white shadow-md transition hover:bg-red-800 disabled:opacity-50"
+              >
+                <Camera size={15} />
+              </button>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImageSelect}
+                className="hidden"
+              />
             </div>
 
             <div className="text-center text-white sm:text-left">
@@ -200,6 +386,83 @@ export default function CoordinatorProfilePage() {
         </div>
 
         <div className="p-6 sm:p-8">
+          {/* Profile Image Actions */}
+          <div className="mb-8 rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-800">
+                  Profile Photo
+                </h3>
+                <p className="mt-1 text-xs text-gray-500">
+                  JPG, PNG or WEBP. Maximum size 5 MB.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                {selectedFile ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleSaveImage}
+                      disabled={savingImage}
+                      className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 disabled:opacity-60"
+                    >
+                      {savingImage ? (
+                        <Loader2 size={15} className="animate-spin" />
+                      ) : (
+                        <Save size={15} />
+                      )}
+                      Save Photo
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCancelImage}
+                      disabled={savingImage}
+                      className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-600 transition hover:bg-gray-100 disabled:opacity-60"
+                    >
+                      <X size={15} />
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800"
+                    >
+                      <Camera size={15} />
+                      Upload Photo
+                    </button>
+
+                    {profileImage && (
+                      <button
+                        type="button"
+                        onClick={handleRemoveImage}
+                        disabled={removingImage}
+                        className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-50 disabled:opacity-60"
+                      >
+                        {removingImage ? (
+                          <Loader2 size={15} className="animate-spin" />
+                        ) : (
+                          <Trash2 size={15} />
+                        )}
+                        Remove
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+
+            {selectedFile && (
+              <p className="mt-3 break-all text-xs text-gray-500">
+                Selected: {selectedFile.name}
+              </p>
+            )}
+          </div>
+
           <div className="mb-6 flex items-center justify-between gap-3">
             <div>
               <h3 className="text-lg font-bold text-gray-900">

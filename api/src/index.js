@@ -30,6 +30,7 @@ import { ensureAttendanceIndexes } from "./modules/attendance/attendance.model.j
 import { createPaymentIndexes } from "./modules/payments/payment.model.js";
 import paymentRoutes from "./modules/payments/payment.routes.js";
 import receiptRoutes from "./modules/payments/receipt.routes.js";
+import uploadRoutes from "./modules/uploads/upload.routes.js";
 
 dotenv.config();
 
@@ -75,6 +76,7 @@ app.use("/api/diary", diaryRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/receipts", receiptRoutes);
+app.use("/api/uploads", uploadRoutes);
 
 // Test Route
 app.get("/", (req, res) => {

@@ -1,10 +1,11 @@
 
 import { activityCollection, ACTIVITY_STATUS } from "./activity.model.js";
 
+// Create Activity
 export const createActivity = async (activityData) => {
   const activity = {
     ...activityData,
-    image: "",
+    image: activityData.image || "",
     status: ACTIVITY_STATUS.DRAFT,
     createdAt: new Date(),
     updatedAt: new Date(),
@@ -18,6 +19,7 @@ export const createActivity = async (activityData) => {
   };
 };
 
+// Get All Activities
 export const getAllActivities = async (filters = {}) => {
   const query = {};
 
@@ -35,10 +37,12 @@ export const getAllActivities = async (filters = {}) => {
     .toArray();
 };
 
+// Get Single Activity
 export const getActivityById = async (id) => {
   return await activityCollection().findOne({ _id: id });
 };
 
+// Update Activity
 export const updateActivity = async (id, updateData) => {
   return await activityCollection().updateOne(
     { _id: id },
@@ -51,6 +55,7 @@ export const updateActivity = async (id, updateData) => {
   );
 };
 
+// Cancel Activity
 export const cancelActivity = async (id) => {
   return await activityCollection().updateOne(
     { _id: id },
@@ -62,6 +67,7 @@ export const cancelActivity = async (id) => {
     }
   );
 };
+
 // Delete Activity
 export const deleteActivity = async (id) => {
   return await activityCollection().deleteOne({

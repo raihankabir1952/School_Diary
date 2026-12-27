@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     User,
     Mail,
@@ -22,9 +22,12 @@ import {
     Pencil,
     Save,
     X,
+    Upload,
+    Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
+import { uploadImage } from "@/lib/uploadImage";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -111,6 +114,14 @@ export default function StudentProfilePage() {
     const [student, setStudent] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    // Profile Image States
+    const imageInputRef = useRef(null);
+    const [profileImage, setProfileImage] = useState("");
+    const [previewImage, setPreviewImage] = useState("");
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [uploadingImage, setUploadingImage] = useState(false);
+    const [removingImage, setRemovingImage] = useState(false);
+
     // Edit Profile States
     const [isEditing, setIsEditing] = useState(false);
     const [savingProfile, setSavingProfile] = useState(false);
@@ -152,6 +163,31 @@ export default function StudentProfilePage() {
                 }
 
                 setStudent(result.data);
+
+                // Fetch Better Auth User Profile
+                const userResponse = await fetch(
+                    `${API_URL}/api/users/profile`,
+                    {
+                        credentials: "include",
+                    }
+                );
+
+                const userResult = await userResponse.json();
+
+                if (!userResponse.ok) {
+                    throw new Error(
+                        userResult.message || "Failed to fetch user profile."
+                    );
+                }
+
+                const image = userResult.data?.image || "";
+
+                setProfileImage(image);
+
+                setStudent((prev) => ({
+                    ...prev,
+                    image,
+                }));
             } catch (error) {
                 toast.error(error.message);
             } finally {
@@ -161,6 +197,143 @@ export default function StudentProfilePage() {
 
         fetchStudentProfile();
     }, []);
+
+    // Select Profile Image
+    const handleImageSelect = (e) => {
+        const file = e.target.files?.[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+            toast.error("Only JPG, PNG, and WEBP images are allowed.");
+            e.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error("Image size cannot exceed 5 MB.");
+            e.target.value = "";
+            return;
+        }
+
+        setSelectedImage(file);
+        setPreviewImage(URL.createObjectURL(file));
+    };
+
+    // Upload Profile Image
+    const handleUploadProfileImage = async () => {
+        if (!selectedImage) {
+            return toast.error("Please select an image.");
+        }
+
+        try {
+            setUploadingImage(true);
+
+            const imageUrl = await uploadImage(selectedImage);
+
+            const response = await fetch(
+                `${API_URL}/api/users/profile`,
+                {
+                    method: "PATCH",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        image: imageUrl,
+                    }),
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Failed to update profile image."
+                );
+            }
+
+            setProfileImage(imageUrl);
+
+            setStudent((prev) => ({
+                ...prev,
+                image: imageUrl,
+            }));
+
+            setSelectedImage(null);
+            setPreviewImage("");
+
+            if (imageInputRef.current) {
+                imageInputRef.current.value = "";
+            }
+
+            toast.success("Profile image updated successfully.");
+        } catch (error) {
+            toast.error(error.message);
+        } finally {
+            setUploadingImage(false);
+        }
+    };
+
+    // Cancel Selected Image
+    const handleCancelImage = () => {
+        if (previewImage) {
+            URL.revokeObjectURL(previewImage);
+        }
+
+        setSelectedImage(null);
+        setPreviewImage("");
+
+        if (imageInputRef.current) {
+            imageInputRef.current.value = "";
+        }
+    };
+
+    // Remove Profile Image
+    const handleRemoveProfileImage = async () => {
+        if (!profileImage) return;
+
+        try {
+            setRemovingImage(true);
+
+            const response = await fetch(
+                `${API_URL}/api/users/profile-image`,
+                {
+                    method: "DELETE",
+                    credentials: "include",
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(
+                    result.message || "Failed to remove profile image."
+                );
+            }
+
+            setProfileImage("");
+            setPreviewImage("");
+            setSelectedImage(null);
+
+            setStudent((prev) => ({
+                ...prev,
+                image: "",
+            }));
+
+            toast.success("Profile image removed successfully.");
+        } catch (error) {
+            toast.error(error.message);
+        } finally {
+            setRemovingImage(false);
+        }
+    };
 
     // Set Edit Form Data
     const handleEditProfile = () => {
@@ -253,7 +426,12 @@ export default function StudentProfilePage() {
                 );
             }
 
-            setStudent(result.data);
+            setStudent((prev) => ({
+                ...prev,
+                ...result.data,
+                image: profileImage,
+            }));
+
             setIsEditing(false);
 
             toast.success("Profile updated successfully.");
@@ -361,17 +539,88 @@ export default function StudentProfilePage() {
                 <div className="bg-gradient-to-r from-red-950 to-red-800 px-6 py-8 sm:px-8">
                     <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
                         <div className="flex flex-col items-center gap-5 sm:flex-row">
+
                             {/* Profile Image */}
-                            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/20 bg-white text-red-900">
-                                {student.image ? (
-                                    <img
-                                        src={student.image}
-                                        alt={student.name}
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    <User className="h-12 w-12" />
+                            <div className="flex flex-col items-center gap-3">
+                                <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/20 bg-white text-red-900">
+                                    {previewImage || profileImage ? (
+                                        <img
+                                            src={previewImage || profileImage}
+                                            alt={student.name}
+                                            className="h-full w-full object-cover"
+                                        />
+                                    ) : (
+                                        <User className="h-12 w-12" />
+                                    )}
+                                </div>
+
+                                <input
+                                    ref={imageInputRef}
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    onChange={handleImageSelect}
+                                    className="hidden"
+                                />
+
+                                <div className="flex flex-wrap items-center justify-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            imageInputRef.current?.click()
+                                        }
+                                        disabled={
+                                            uploadingImage || removingImage
+                                        }
+                                        className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-medium text-red-900 transition hover:bg-red-50 disabled:opacity-60"
+                                    >
+                                        <Upload className="h-3.5 w-3.5" />
+                                        Change Photo
+                                    </button>
+
+                                    {profileImage && !selectedImage && (
+                                        <button
+                                            type="button"
+                                            onClick={handleRemoveProfileImage}
+                                            disabled={
+                                                uploadingImage || removingImage
+                                            }
+                                            className="flex items-center gap-1.5 rounded-lg border border-white/40 px-3 py-2 text-xs font-medium text-white transition hover:bg-white/10 disabled:opacity-60"
+                                        >
+                                            <Trash2 className="h-3.5 w-3.5" />
+                                            {removingImage
+                                                ? "Removing..."
+                                                : "Remove"}
+                                        </button>
+                                    )}
+                                </div>
+
+                                {selectedImage && (
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleUploadProfileImage}
+                                            disabled={uploadingImage}
+                                            className="rounded-lg bg-green-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-green-700 disabled:opacity-60"
+                                        >
+                                            {uploadingImage
+                                                ? "Uploading..."
+                                                : "Save Photo"}
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={handleCancelImage}
+                                            disabled={uploadingImage}
+                                            className="rounded-lg bg-white/15 px-3 py-2 text-xs font-medium text-white transition hover:bg-white/25 disabled:opacity-60"
+                                        >
+                                            Cancel
+                                        </button>
+                                    </div>
                                 )}
+
+                                <p className="text-xs text-red-100">
+                                    JPG, PNG or WEBP. Maximum 5 MB.
+                                </p>
                             </div>
 
                             {/* Student Information */}
@@ -406,6 +655,7 @@ export default function StudentProfilePage() {
                 </div>
 
                 <div className="space-y-8 p-6 sm:p-8">
+
                     {/* Personal Information */}
                     <section>
                         <div className="mb-5">

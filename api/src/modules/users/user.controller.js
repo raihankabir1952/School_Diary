@@ -59,3 +59,22 @@ export const createCoordinator = async (req, res) => {
     });
   }
 };
+// Remove Profile Image
+export const removeProfileImage = async (req, res) => {
+  try {
+    const user = await updateMyProfile(req.user.id, {
+      image: null,
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Profile image removed successfully.",
+      data: user,
+    });
+  } catch (error) {
+    res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};

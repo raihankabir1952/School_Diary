@@ -27,6 +27,7 @@ export const createActivityController = async (req, res) => {
       startTime,
       endTime,
       venue,
+      image,
     } = req.body;
 
     if (
@@ -66,6 +67,7 @@ export const createActivityController = async (req, res) => {
       startTime,
       endTime,
       venue: venue.trim(),
+      image: typeof image === "string" ? image.trim() : "",
       createdBy: req.user.id,
       coordinatorName: req.user.name,
     });
@@ -205,9 +207,10 @@ export const updateActivityController = async (req, res) => {
       endTime,
       venue,
       status,
+      image,
     } = req.body;
 
-    // Status-only update (e.g. Publish button sends { status: "PUBLISHED" })
+    // Status-only update
     if (status !== undefined && !title) {
       if (!Object.values(ACTIVITY_STATUS).includes(status)) {
         return res.status(400).json({
@@ -216,7 +219,9 @@ export const updateActivityController = async (req, res) => {
         });
       }
 
-      const statusResult = await updateActivity(new ObjectId(id), { status });
+      const statusResult = await updateActivity(new ObjectId(id), {
+        status,
+      });
 
       if (!statusResult.matchedCount) {
         return res.status(404).json({
@@ -260,7 +265,7 @@ export const updateActivityController = async (req, res) => {
       });
     }
 
-    const result = await updateActivity(new ObjectId(id), {
+    const updateData = {
       title: title.trim(),
       category,
       description: description.trim(),
@@ -268,7 +273,16 @@ export const updateActivityController = async (req, res) => {
       startTime,
       endTime,
       venue: venue.trim(),
-    });
+    };
+
+    if (typeof image === "string") {
+      updateData.image = image.trim();
+    }
+
+    const result = await updateActivity(
+      new ObjectId(id),
+      updateData
+    );
 
     if (!result.matchedCount) {
       return res.status(404).json({
@@ -326,7 +340,7 @@ export const cancelActivityController = async (req, res) => {
   }
 };
 
-//Delete Activity
+// Delete Activity
 export const deleteActivityController = async (req, res) => {
   try {
     const { id } = req.params;

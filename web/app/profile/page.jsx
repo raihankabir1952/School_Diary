@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
     User,
     Mail,
@@ -15,8 +15,11 @@ import {
     Loader2,
     Camera,
     CircleCheck,
+    Upload,
+    Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { uploadImage } from "@/lib/uploadImage";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -60,6 +63,22 @@ export default function ProfilePage() {
     const [saving, setSaving] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
 
+    // Profile Image States
+    const imageInputRef = useRef(null);
+    const [previewImage, setPreviewImage] = useState("");
+    const [selectedImage, setSelectedImage] = useState(null);
+    const [uploadingImage, setUploadingImage] = useState(false);
+    const [removingImage, setRemovingImage] = useState(false);
+
+    // Preview URL Cleanup
+    useEffect(() => {
+        if (!previewImage) return;
+
+        return () => {
+            URL.revokeObjectURL(previewImage);
+        };
+    }, [previewImage]);
+
     // Set Profile Data
     const setProfileData = (profile) => {
         setUser(profile);
@@ -95,6 +114,116 @@ export default function ProfilePage() {
         fetchProfile();
     }, []);
 
+    // Select Profile Image
+    const handleImageSelect = (e) => {
+        const file = e.target.files?.[0];
+
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+        if (!allowedTypes.includes(file.type)) {
+            toast.error("Only JPG, PNG, and WEBP images are allowed.");
+            e.target.value = "";
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            toast.error("Image size cannot exceed 5 MB.");
+            e.target.value = "";
+            return;
+        }
+
+        setSelectedImage(file);
+        setPreviewImage(URL.createObjectURL(file));
+    };
+
+    // Cancel Image Preview
+    const handleCancelImage = () => {
+        setSelectedImage(null);
+        setPreviewImage("");
+
+        if (imageInputRef.current) {
+            imageInputRef.current.value = "";
+        }
+    };
+
+    // Upload And Save Profile Image
+    const handleUploadImage = async () => {
+        if (!selectedImage) {
+            return toast.error("Please select an image first.");
+        }
+
+        try {
+            setUploadingImage(true);
+
+            // Upload Image To ImgBB
+            const imageUrl = await uploadImage(selectedImage);
+
+            // Save Image URL To User Profile
+            const response = await fetch(`${API_URL}/api/users/profile`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    image: imageUrl,
+                }),
+            });
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Profile image update failed.");
+            }
+
+            setProfileData(result.data);
+            setSelectedImage(null);
+            setPreviewImage("");
+
+            if (imageInputRef.current) {
+                imageInputRef.current.value = "";
+            }
+
+            toast.success("Profile image updated successfully.");
+        } catch (error) {
+            toast.error(error.message);
+        } finally {
+            setUploadingImage(false);
+        }
+    };
+
+    // Remove Profile Image
+    const handleRemoveImage = async () => {
+        try {
+            setRemovingImage(true);
+
+            const response = await fetch(
+                `${API_URL}/api/users/profile-image`,
+                {
+                    method: "DELETE",
+                    credentials: "include",
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(result.message || "Failed to remove profile image.");
+            }
+
+            setProfileData(result.data);
+            handleCancelImage();
+
+            toast.success("Profile image removed successfully.");
+        } catch (error) {
+            toast.error(error.message);
+        } finally {
+            setRemovingImage(false);
+        }
+    };
+
     // Update Profile
     const handleUpdateProfile = async (e) => {
         e.preventDefault();
@@ -106,19 +235,24 @@ export default function ProfilePage() {
         try {
             setSaving(true);
 
+            const profileData = {
+                name: name.trim(),
+                phone: phone.trim(),
+                gender,
+                address: address.trim(),
+            };
+
+            if (dateOfBirth) {
+                profileData.dateOfBirth = dateOfBirth;
+            }
+
             const response = await fetch(`${API_URL}/api/users/profile`, {
                 method: "PATCH",
                 headers: {
                     "Content-Type": "application/json",
                 },
                 credentials: "include",
-                body: JSON.stringify({
-                    name: name.trim(),
-                    phone: phone.trim(),
-                    gender,
-                    dateOfBirth: dateOfBirth || null,
-                    address: address.trim(),
-                }),
+                body: JSON.stringify(profileData),
             });
 
             const result = await response.json();
@@ -189,9 +323,9 @@ export default function ProfilePage() {
                         {/* Profile Image */}
                         <div className="relative">
                             <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/20 bg-white text-red-900">
-                                {user.image ? (
+                                {previewImage || user.image ? (
                                     <img
-                                        src={user.image}
+                                        src={previewImage || user.image}
                                         alt={user.name}
                                         className="h-full w-full object-cover"
                                     />
@@ -200,12 +334,24 @@ export default function ProfilePage() {
                                 )}
                             </div>
 
-                            <div
-                                title="Profile photo upload coming soon"
-                                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-red-900 bg-white text-gray-500"
+                            {/* Camera Button */}
+                            <button
+                                type="button"
+                                onClick={() => imageInputRef.current?.click()}
+                                disabled={uploadingImage || removingImage}
+                                title="Change profile photo"
+                                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-red-900 bg-white text-red-800 transition hover:bg-red-50 disabled:opacity-50"
                             >
                                 <Camera className="h-4 w-4" />
-                            </div>
+                            </button>
+
+                            <input
+                                ref={imageInputRef}
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={handleImageSelect}
+                                className="hidden"
+                            />
                         </div>
 
                         {/* User Information */}
@@ -222,6 +368,56 @@ export default function ProfilePage() {
                                 <ShieldCheck className="h-4 w-4" />
                                 Administrator
                             </div>
+
+                            {/* Image Actions */}
+                            {previewImage && (
+                                <div className="mt-4 flex flex-wrap justify-center gap-2 sm:justify-start">
+                                    <button
+                                        type="button"
+                                        onClick={handleUploadImage}
+                                        disabled={uploadingImage}
+                                        className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-red-800 transition hover:bg-red-50 disabled:opacity-60"
+                                    >
+                                        {uploadingImage ? (
+                                            <Loader2 className="h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <Upload className="h-4 w-4" />
+                                        )}
+                                        {uploadingImage ? "Uploading..." : "Save Photo"}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={handleCancelImage}
+                                        disabled={uploadingImage}
+                                        className="flex items-center gap-2 rounded-lg border border-white/40 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10 disabled:opacity-60"
+                                    >
+                                        <X className="h-4 w-4" />
+                                        Cancel
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Remove Image */}
+                            {!previewImage && user.image && (
+                                <button
+                                    type="button"
+                                    onClick={handleRemoveImage}
+                                    disabled={removingImage || uploadingImage}
+                                    className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-red-100 transition hover:text-white disabled:opacity-50"
+                                >
+                                    {removingImage ? (
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <Trash2 className="h-4 w-4" />
+                                    )}
+                                    {removingImage ? "Removing..." : "Remove Photo"}
+                                </button>
+                            )}
+
+                            <p className="mt-2 text-xs text-red-100">
+                                JPG, PNG or WEBP. Maximum 5 MB.
+                            </p>
                         </div>
                     </div>
                 </div>
@@ -335,32 +531,30 @@ export default function ProfilePage() {
                         </div>
 
                         {isEditing && (
-                            <>
-                                <div className="mt-6 flex justify-end gap-3">
-                                    <button
-                                        type="button"
-                                        onClick={handleCancel}
-                                        disabled={saving}
-                                        className="flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-                                    >
-                                        <X className="h-4 w-4" />
-                                        Cancel
-                                    </button>
+                            <div className="mt-6 flex justify-end gap-3">
+                                <button
+                                    type="button"
+                                    onClick={handleCancel}
+                                    disabled={saving}
+                                    className="flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                                >
+                                    <X className="h-4 w-4" />
+                                    Cancel
+                                </button>
 
-                                    <button
-                                        type="submit"
-                                        disabled={saving}
-                                        className="flex items-center gap-2 rounded-lg bg-red-800 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-900 disabled:opacity-60"
-                                    >
-                                        {saving ? (
-                                            <Loader2 className="h-4 w-4 animate-spin" />
-                                        ) : (
-                                            <Save className="h-4 w-4" />
-                                        )}
-                                        {saving ? "Saving..." : "Save Changes"}
-                                    </button>
-                                </div>
-                            </>
+                                <button
+                                    type="submit"
+                                    disabled={saving}
+                                    className="flex items-center gap-2 rounded-lg bg-red-800 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-900 disabled:opacity-60"
+                                >
+                                    {saving ? (
+                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                    ) : (
+                                        <Save className="h-4 w-4" />
+                                    )}
+                                    {saving ? "Saving..." : "Save Changes"}
+                                </button>
+                            </div>
                         )}
                     </section>
 

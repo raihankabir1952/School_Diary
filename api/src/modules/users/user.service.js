@@ -1,3 +1,4 @@
+
 import { auth } from "../../config/auth.js";
 
 import {
@@ -23,6 +24,10 @@ export const updateMyProfile = async (userId, profileData) => {
 
   // Name
   if (profileData.name !== undefined) {
+    if (typeof profileData.name !== "string") {
+      throw new Error("Invalid name.");
+    }
+
     const name = profileData.name.trim();
 
     if (!name) {
@@ -77,17 +82,22 @@ export const updateMyProfile = async (userId, profileData) => {
 
   // Profile Image
   if (profileData.image !== undefined) {
-    if (typeof profileData.image !== "string") {
+    if (
+      profileData.image !== null &&
+      typeof profileData.image !== "string"
+    ) {
       throw new Error("Invalid profile image.");
     }
 
     updateData.image = profileData.image;
   }
 
+  // Check Empty Update
   if (Object.keys(updateData).length === 0) {
     throw new Error("No valid profile information provided.");
   }
 
+  // Update Database
   const updatedUser = await updateUserById(userId, updateData);
 
   if (!updatedUser) {

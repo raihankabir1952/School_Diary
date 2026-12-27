@@ -14,8 +14,11 @@ import {
   MapPin,
   FileText,
   ImagePlus,
+  X,
+  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
+import { uploadImage } from "@/lib/uploadImage";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -27,12 +30,16 @@ const initialForm = {
   startTime: "",
   endTime: "",
   venue: "",
+  image: "",
 };
 
 const CreateActivityPage = () => {
   const router = useRouter();
+
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [imagePreview, setImagePreview] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -43,8 +50,70 @@ const CreateActivityPage = () => {
     }));
   };
 
+  const handleImageChange = async (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Only JPG, PNG, and WEBP images are allowed.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Image size cannot exceed 5 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(file);
+    setImagePreview(previewUrl);
+    setUploading(true);
+
+    try {
+      const imageUrl = await uploadImage(file);
+
+      setForm((prev) => ({
+        ...prev,
+        image: imageUrl,
+      }));
+
+      toast.success("Image uploaded successfully!");
+    } catch (error) {
+      setImagePreview("");
+      setForm((prev) => ({
+        ...prev,
+        image: "",
+      }));
+
+      toast.error(error.message || "Image upload failed.");
+    } finally {
+      URL.revokeObjectURL(previewUrl);
+      setUploading(false);
+      e.target.value = "";
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImagePreview("");
+
+    setForm((prev) => ({
+      ...prev,
+      image: "",
+    }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (uploading) {
+      toast.error("Please wait until the image upload finishes.");
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -286,15 +355,70 @@ const CreateActivityPage = () => {
             </div>
           </div>
 
-          <div className="flex min-h-36 flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 px-4 py-6 text-center">
-            <ImagePlus size={28} className="mb-2 text-gray-400" />
-            <p className="text-sm font-medium text-gray-600">
-              Image upload coming soon
-            </p>
-            <p className="mt-1 text-xs text-gray-400">
-              You can add an activity image in a future update.
-            </p>
-          </div>
+          {imagePreview ? (
+            <div className="relative overflow-hidden rounded-xl border border-gray-200">
+              <img
+                src={imagePreview}
+                alt="Activity preview"
+                className="h-64 w-full object-cover"
+              />
+
+              <button
+                type="button"
+                onClick={handleRemoveImage}
+                disabled={uploading}
+                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-red-500 shadow-md transition hover:bg-red-50 disabled:opacity-50"
+                aria-label="Remove image"
+              >
+                <X size={18} />
+              </button>
+
+              <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-4 py-3 text-sm text-white">
+                {uploading ? (
+                  <span className="inline-flex items-center gap-2">
+                    <Loader2 size={16} className="animate-spin" />
+                    Uploading image...
+                  </span>
+                ) : (
+                  "Image uploaded successfully"
+                )}
+              </div>
+            </div>
+          ) : (
+            <label className="flex min-h-44 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 px-4 py-7 text-center transition hover:border-indigo-300 hover:bg-indigo-50/50">
+              <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-indigo-600">
+                <Upload size={23} />
+              </div>
+
+              <p className="text-sm font-semibold text-gray-700">
+                Click to upload an image
+              </p>
+              <p className="mt-1 text-xs text-gray-400">
+                JPG, PNG or WEBP (Maximum 5 MB)
+              </p>
+
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImageChange}
+                className="hidden"
+                disabled={uploading}
+              />
+            </label>
+          )}
+
+          {imagePreview && !uploading && (
+            <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700">
+              <ImagePlus size={16} />
+              Change image
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleImageChange}
+                className="hidden"
+              />
+            </label>
+          )}
         </section>
 
         {/* Actions */}
@@ -308,7 +432,7 @@ const CreateActivityPage = () => {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || uploading}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
