@@ -25,9 +25,10 @@ import { authClient } from "@/lib/auth-client";
 const menuItems = [
   { title: "Dashboard", href: "/parent-dashboard", icon: LayoutDashboard },
   { title: "My Children", href: "/parent-dashboard/children", icon: Baby },
+  { title: "Class Routine", href: "/parent-dashboard/routine", icon: CalendarDays },
   { title: "Results", href: "/parent-dashboard/results", icon: Award },
   { title: "Child's Diary", href: "/parent-dashboard/diary", icon: NotebookPen,  },
-  { title: "Attendance", href: "/parent-dashboard/attendance", icon: ClipboardCheck, comingSoon: true },
+  { title: "Attendance", href: "/parent-dashboard/attendance", icon: ClipboardCheck },
   { title: "Homework", href: "/parent-dashboard/homework", icon: ListTodo, },
   { title: "Activities", href: "/parent-dashboard/activities", icon: Trophy, comingSoon: true },
   { title: "Leave Applications", href: "/parent-dashboard/leaves", icon: CalendarDays },
@@ -38,8 +39,10 @@ const menuItems = [
 const pageTitles = {
   "/parent-dashboard": "Parent Dashboard",
   "/parent-dashboard/children": "My Children",
+  "/parent-dashboard/attendance": "Attendance",
   "/parent-dashboard/results": "Child Results",
   "/parent-dashboard/leaves": "Leave Applications",
+  "/parent-dashboard/routine": "Class Routine",
 };
 
 const ParentDashboardLayout = ({ children }) => {

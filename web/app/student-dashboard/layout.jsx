@@ -28,7 +28,7 @@ const menuItems = [
   { title: "My Profile", href: "/student-profile", icon: User },
   { title: "Results", href: "/student-dashboard/results", icon: Award },
   { title: "Payment History", href: "/student-dashboard/payments", icon: Banknote },
-  { title: "Attendance", href: "/student-dashboard/attendance", icon: ClipboardCheck, comingSoon: true },
+  { title: "Attendance", href: "/student-dashboard/attendance", icon: ClipboardCheck },
   { title: "Diary", href: "/student-dashboard/diary", icon: NotebookPen, },
   { title: "Homework", href: "/student-dashboard/homework", icon: ListTodo },
   { title: "Activities", href: "/student-dashboard/activities", icon: Trophy, comingSoon: true },

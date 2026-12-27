@@ -1,3 +1,4 @@
+
 import {
     createRoutineRecord,
     getRoutinesList,
@@ -5,6 +6,8 @@ import {
     updateRoutineRecord,
     deleteRoutineRecord,
     getStudentRoutine,
+    getTeacherRoutine,
+    getParentChildRoutine,
 } from "./routine.service.js";
 
 // Create routine
@@ -116,6 +119,45 @@ export const getStudentRoutineController = async (req, res) => {
         res.status(error.statusCode || 500).json({
             success: false,
             message: error.message || "Failed to retrieve student routine.",
+        });
+    }
+};
+
+// Get logged-in teacher's routine
+export const getTeacherRoutineController = async (req, res) => {
+    try {
+        const result = await getTeacherRoutine(req.user.id);
+
+        res.status(200).json({
+            success: true,
+            message: "Teacher routine retrieved successfully.",
+            data: result,
+        });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Failed to retrieve teacher routine.",
+        });
+    }
+};
+
+// Get linked child's routine for parent
+export const getParentChildRoutineController = async (req, res) => {
+    try {
+        const result = await getParentChildRoutine(
+            req.user.id,
+            req.params.studentId
+        );
+
+        res.status(200).json({
+            success: true,
+            message: "Child routine retrieved successfully.",
+            data: result,
+        });
+    } catch (error) {
+        res.status(error.statusCode || 500).json({
+            success: false,
+            message: error.message || "Failed to retrieve child routine.",
         });
     }
 };

@@ -14,6 +14,7 @@ import studentRoutes from "./modules/students/student.routes.js";
 import teacherRoutes from "./modules/teachers/teacher.routes.js";
 import academicRoutes from "./modules/academics/academic.routes.js";
 import routineRoutes from "./modules/routines/routine.routes.js";
+import { ensureRoutineSchema } from "./modules/routines/routine.model.js";
 import noticeRoutes from "./modules/notices/notice.routes.js";
 import leaveRoutes from "./modules/leaves/leave.routes.js";
 import activityRoutes from "./modules/activities/activity.routes.js";
@@ -24,6 +25,8 @@ import examRoutes from "./modules/exams/exam.routes.js";
 import { ensureExamIndexes, seedExamTypesIfEmpty } from "./modules/exams/exam.model.js";
 import homeworkRoutes from "./modules/homework/homework.routes.js";
 import diaryRoutes from "./modules/diary/diary.routes.js";
+import attendanceRoutes from "./modules/attendance/attendance.routes.js";
+import { ensureAttendanceIndexes } from "./modules/attendance/attendance.model.js";
 
 dotenv.config();
 
@@ -65,6 +68,7 @@ app.use("/api/statistics", statisticsRoutes);
 app.use("/api/parents", parentRoutes);
 app.use("/api/exams", examRoutes);
 app.use("/api/diary", diaryRoutes);
+app.use("/api/attendance", attendanceRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
@@ -77,8 +81,10 @@ const PORT = process.env.PORT || 5000;
 const startServer = async () => {
   try {
     await connectDB();
+    await ensureRoutineSchema();
     await createActivityIndexes();
     await ensureParentStudentIndexes();
+    await ensureAttendanceIndexes();
     await ensureExamIndexes();
     await seedExamTypesIfEmpty();
 

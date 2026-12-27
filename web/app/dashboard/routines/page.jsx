@@ -12,6 +12,7 @@ import {
     Save,
     Trash2,
     X,
+    UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { SectionCard } from "@/components/dashboard/widgets";
@@ -34,7 +35,8 @@ const initialForm = {
     classId: "",
     sectionId: "",
     subjectId: "",
-    dayOfWeek: "Saturday",
+    teacherId: "",
+    day: "Saturday",
     startTime: "",
     endTime: "",
 };
@@ -44,8 +46,14 @@ export default function RoutinesPage() {
     const [classes, setClasses] = useState([]);
     const [sections, setSections] = useState([]);
     const [subjects, setSubjects] = useState([]);
+    const [classSubjects, setClassSubjects] = useState([]);
+    const [teachers, setTeachers] = useState([]);
+
     const [sectionsLoading, setSectionsLoading] = useState(false);
-    const [filterSectionsLoading, setFilterSectionsLoading] = useState(false);
+    const [subjectsLoading, setSubjectsLoading] = useState(false);
+    const [teachersLoading, setTeachersLoading] = useState(false);
+    const [filterSectionsLoading, setFilterSectionsLoading] =
+        useState(false);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
@@ -65,45 +73,73 @@ export default function RoutinesPage() {
 
     const reloadRoutines = () => setReloadKey((prev) => prev + 1);
 
-    // ================= Fetch Academic Data =================
+    // ================= Fetch Academic and Teacher Data =================
 
     useEffect(() => {
         let cancelled = false;
 
-        const fetchAcademicData = async () => {
+        const fetchInitialData = async () => {
             try {
-                const [classResponse, subjectResponse] = await Promise.all([
+                const [
+                    classResponse,
+                    subjectResponse,
+                    teacherResponse,
+                ] = await Promise.all([
                     fetch(`${API_URL}/api/academics/classes`, {
                         credentials: "include",
                     }),
                     fetch(`${API_URL}/api/academics/subjects`, {
                         credentials: "include",
                     }),
+                    fetch(
+                        `${API_URL}/api/teachers?accountStatus=ACTIVE&page=1&limit=100`,
+                        {
+                            credentials: "include",
+                        }
+                    ),
                 ]);
 
-                const [classResult, subjectResult] = await Promise.all([
+                const [
+                    classResult,
+                    subjectResult,
+                    teacherResult,
+                ] = await Promise.all([
                     classResponse.json(),
                     subjectResponse.json(),
+                    teacherResponse.json(),
                 ]);
 
                 if (!classResponse.ok) {
-                    throw new Error(classResult.message || "Failed to fetch classes.");
+                    throw new Error(
+                        classResult.message || "Failed to fetch classes."
+                    );
                 }
 
                 if (!subjectResponse.ok) {
-                    throw new Error(subjectResult.message || "Failed to fetch subjects.");
+                    throw new Error(
+                        subjectResult.message || "Failed to fetch subjects."
+                    );
+                }
+
+                if (!teacherResponse.ok) {
+                    throw new Error(
+                        teacherResult.message || "Failed to fetch teachers."
+                    );
                 }
 
                 if (!cancelled) {
                     setClasses(classResult.data || []);
                     setSubjects(subjectResult.data || []);
+                    setTeachers(teacherResult.data?.teachers || []);
                 }
             } catch (err) {
-                if (!cancelled) toast.error(err.message);
+                if (!cancelled) {
+                    toast.error(err.message);
+                }
             }
         };
 
-        fetchAcademicData();
+        fetchInitialData();
 
         return () => {
             cancelled = true;
@@ -122,30 +158,47 @@ export default function RoutinesPage() {
 
                 const params = new URLSearchParams();
 
-                if (filterClassId) params.set("classId", filterClassId);
-                if (filterSectionId) params.set("sectionId", filterSectionId);
-                if (filterDay) params.set("dayOfWeek", filterDay);
+                if (filterClassId) {
+                    params.set("classId", filterClassId);
+                }
+
+                if (filterSectionId) {
+                    params.set("sectionId", filterSectionId);
+                }
+
+                if (filterDay) {
+                    params.set("day", filterDay);
+                }
 
                 const query = params.toString();
 
                 const response = await fetch(
                     `${API_URL}/api/routines${query ? `?${query}` : ""}`,
-                    { credentials: "include" }
+                    {
+                        credentials: "include",
+                    }
                 );
 
                 const result = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(result.message || "Failed to fetch routines.");
+                    throw new Error(
+                        result.message || "Failed to fetch routines."
+                    );
                 }
 
-                if (!cancelled) setRoutines(result.data || []);
+                if (!cancelled) {
+                    setRoutines(result.data || []);
+                }
             } catch (err) {
                 if (cancelled) return;
+
                 setError(err.message);
                 toast.error(err.message);
             } finally {
-                if (!cancelled) setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         };
 
@@ -169,18 +222,25 @@ export default function RoutinesPage() {
         try {
             const response = await fetch(
                 `${API_URL}/api/academics/sections?classId=${encodeURIComponent(classId)}&status=ACTIVE`,
-                { credentials: "include" }
+                {
+                    credentials: "include",
+                }
             );
 
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || "Failed to fetch sections.");
+                throw new Error(
+                    result.message || "Failed to fetch sections."
+                );
             }
 
             const sectionList = (result.data || []).filter(
-                (section) => section.classId === classId && section.status === "ACTIVE"
+                (section) =>
+                    section.classId === classId &&
+                    section.status === "ACTIVE"
             );
+
             setSections(sectionList);
 
             return sectionList;
@@ -189,6 +249,51 @@ export default function RoutinesPage() {
         }
     };
 
+    // ================= Load Class Subjects =================
+
+    const fetchClassSubjects = async (classId) => {
+        if (!classId) {
+            setClassSubjects([]);
+            return [];
+        }
+
+        setSubjectsLoading(true);
+
+        try {
+            const response = await fetch(
+                `${API_URL}/api/academics/classes/${encodeURIComponent(classId)}/subjects`,
+                {
+                    credentials: "include",
+                }
+            );
+
+            const result = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    result.message || "Failed to fetch class subjects."
+                );
+            }
+
+            const assignments = result.data?.assignments || [];
+
+            const activeAssignments = assignments.filter(
+                (assignment) =>
+                    assignment.status === "ACTIVE" &&
+                    assignment.subjectStatus === "ACTIVE" &&
+                    assignment.subjectId
+            );
+
+            setClassSubjects(activeAssignments);
+
+            return activeAssignments;
+        } finally {
+            setSubjectsLoading(false);
+        }
+    };
+
+    // ================= Class Change =================
+
     const handleClassChange = async (e) => {
         const classId = e.target.value;
 
@@ -196,18 +301,36 @@ export default function RoutinesPage() {
             ...prev,
             classId,
             sectionId: "",
+            subjectId: "",
+            teacherId: "",
         }));
 
         setSections([]);
+        setClassSubjects([]);
 
         if (!classId) return;
 
         try {
-            await fetchSections(classId);
+            await Promise.all([
+                fetchSections(classId),
+                fetchClassSubjects(classId),
+            ]);
         } catch (err) {
             toast.error(err.message);
         }
     };
+
+    // ================= Section Change =================
+
+    const handleSectionChange = (e) => {
+        setForm((prev) => ({
+            ...prev,
+            sectionId: e.target.value,
+            teacherId: "",
+        }));
+    };
+
+    // ================= Filter Class Change =================
 
     const handleFilterClassChange = async (e) => {
         const classId = e.target.value;
@@ -220,21 +343,27 @@ export default function RoutinesPage() {
 
         try {
             setFilterSectionsLoading(true);
+
             const response = await fetch(
                 `${API_URL}/api/academics/sections?classId=${encodeURIComponent(classId)}&status=ACTIVE`,
-                { credentials: "include" }
+                {
+                    credentials: "include",
+                }
             );
 
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || "Failed to fetch sections.");
+                throw new Error(
+                    result.message || "Failed to fetch sections."
+                );
             }
 
             setFilterSections(
                 (result.data || []).filter(
                     (section) =>
-                        section.classId === classId && section.status === "ACTIVE"
+                        section.classId === classId &&
+                        section.status === "ACTIVE"
                 )
             );
         } catch (err) {
@@ -243,6 +372,8 @@ export default function RoutinesPage() {
             setFilterSectionsLoading(false);
         }
     };
+
+    // ================= Form Change =================
 
     const handleChange = (field) => (e) => {
         setForm((prev) => ({
@@ -257,15 +388,42 @@ export default function RoutinesPage() {
         setForm(initialForm);
         setEditingRoutineId(null);
         setSections([]);
+        setClassSubjects([]);
     };
+
+    // ================= Available Teachers =================
+
+    const availableTeachers = teachers.filter((teacher) => {
+        if (teacher.accountStatus !== "ACTIVE") {
+            return false;
+        }
+
+        return (teacher.assignedAssignments || []).some(
+            (assignment) =>
+                assignment.classId === form.classId &&
+                assignment.sectionId === form.sectionId
+        );
+    });
 
     // ================= Create / Update Routine =================
 
     const handleSubmit = async (e) => {
         e.preventDefault();
 
-        if (!form.classId || !form.sectionId || !form.subjectId) {
-            toast.error("Please select Class, Section and Subject.");
+        if (
+            !form.classId ||
+            !form.sectionId ||
+            !form.subjectId ||
+            !form.teacherId
+        ) {
+            toast.error(
+                "Please select Class, Section, Subject and Teacher."
+            );
+            return;
+        }
+
+        if (!form.startTime || !form.endTime) {
+            toast.error("Please select Start Time and End Time.");
             return;
         }
 
@@ -279,6 +437,16 @@ export default function RoutinesPage() {
 
             const isEditing = Boolean(editingRoutineId);
 
+            const payload = {
+                classId: form.classId,
+                sectionId: form.sectionId,
+                subjectId: form.subjectId,
+                teacherId: form.teacherId,
+                day: form.day,
+                startTime: form.startTime,
+                endTime: form.endTime,
+            };
+
             const response = await fetch(
                 isEditing
                     ? `${API_URL}/api/routines/${editingRoutineId}`
@@ -289,14 +457,16 @@ export default function RoutinesPage() {
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    body: JSON.stringify(form),
+                    body: JSON.stringify(payload),
                 }
             );
 
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || "Failed to save routine.");
+                throw new Error(
+                    result.message || "Failed to save routine."
+                );
             }
 
             toast.success(
@@ -318,13 +488,19 @@ export default function RoutinesPage() {
 
     const handleEdit = async (routine) => {
         try {
-            setEditingRoutineId(routine.routineId);
+            const [sectionList, subjectList] = await Promise.all([
+                fetchSections(routine.classId),
+                fetchClassSubjects(routine.classId),
+            ]);
 
-            const sectionList = await fetchSections(routine.classId);
-
-            if (!sectionList.some((section) => section.sectionId === routine.sectionId)) {
-                toast.error("The routine's section is no longer available.");
-                resetForm();
+            if (
+                !sectionList.some(
+                    (section) => section.sectionId === routine.sectionId
+                )
+            ) {
+                toast.error(
+                    "The routine's section is no longer available."
+                );
                 return;
             }
 
@@ -332,12 +508,34 @@ export default function RoutinesPage() {
                 classId: routine.classId,
                 sectionId: routine.sectionId,
                 subjectId: routine.subjectId,
-                dayOfWeek: routine.dayOfWeek,
+                teacherId: routine.teacherId || "",
+                day: routine.day,
                 startTime: routine.startTime,
                 endTime: routine.endTime,
             });
 
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            setEditingRoutineId(routine.routineId);
+
+            if (
+                !subjectList.some(
+                    (item) => item.subjectId === routine.subjectId
+                )
+            ) {
+                toast.warning(
+                    "The routine's subject is no longer active for this class."
+                );
+            }
+
+            if (!routine.teacherId) {
+                toast.info(
+                    "This routine has no assigned teacher. Please select one."
+                );
+            }
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth",
+            });
         } catch (err) {
             toast.error(err.message);
             resetForm();
@@ -348,7 +546,7 @@ export default function RoutinesPage() {
 
     const handleDelete = async (routine) => {
         const confirmed = window.confirm(
-            `Are you sure you want to delete the ${routine.dayOfWeek} routine?`
+            `Are you sure you want to delete the ${routine.day} routine?`
         );
 
         if (!confirmed) return;
@@ -367,7 +565,9 @@ export default function RoutinesPage() {
             const result = await response.json();
 
             if (!response.ok) {
-                throw new Error(result.message || "Failed to delete routine.");
+                throw new Error(
+                    result.message || "Failed to delete routine."
+                );
             }
 
             toast.success("Routine deleted successfully.");
@@ -394,7 +594,10 @@ export default function RoutinesPage() {
     };
 
     const getSubjectName = (subjectId) =>
-        subjects.find((item) => item.subjectId === subjectId)?.name || subjectId;
+        subjects.find((item) => item.subjectId === subjectId)?.name ||
+        subjectId;
+
+    // ================= UI =================
 
     return (
         <div className="space-y-6">
@@ -404,6 +607,7 @@ export default function RoutinesPage() {
                 <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
                     Class Routine
                 </h2>
+
                 <p className="mt-2 text-sm text-gray-500 sm:text-base">
                     Manage weekly class schedules for students.
                 </p>
@@ -413,7 +617,7 @@ export default function RoutinesPage() {
 
             <SectionCard
                 title={editingRoutineId ? "Edit Routine" : "Create Routine"}
-                subtitle="Set a subject, day and time for a class section."
+                subtitle="Set a subject, teacher, day and time for a class section."
             >
                 <form onSubmit={handleSubmit} className="space-y-5">
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -432,8 +636,12 @@ export default function RoutinesPage() {
                                 className={inputClassName}
                             >
                                 <option value="">Select Class</option>
+
                                 {classes.map((cls) => (
-                                    <option key={cls.classId} value={cls.classId}>
+                                    <option
+                                        key={cls.classId}
+                                        value={cls.classId}
+                                    >
                                         {cls.name}
                                     </option>
                                 ))}
@@ -449,7 +657,7 @@ export default function RoutinesPage() {
 
                             <select
                                 value={form.sectionId}
-                                onChange={handleChange("sectionId")}
+                                onChange={handleSectionChange}
                                 required
                                 disabled={!form.classId || sectionsLoading}
                                 className={inputClassName}
@@ -459,6 +667,7 @@ export default function RoutinesPage() {
                                         ? "Loading Sections..."
                                         : "Select Section"}
                                 </option>
+
                                 {sections.map((section) => (
                                     <option
                                         key={section.sectionId}
@@ -482,18 +691,75 @@ export default function RoutinesPage() {
                                 value={form.subjectId}
                                 onChange={handleChange("subjectId")}
                                 required
+                                disabled={!form.classId || subjectsLoading}
                                 className={inputClassName}
                             >
-                                <option value="">Select Subject</option>
-                                {subjects.map((subject) => (
+                                <option value="">
+                                    {subjectsLoading
+                                        ? "Loading Subjects..."
+                                        : "Select Subject"}
+                                </option>
+
+                                {classSubjects.map((assignment) => (
                                     <option
-                                        key={subject.subjectId}
-                                        value={subject.subjectId}
+                                        key={assignment.subjectId}
+                                        value={assignment.subjectId}
                                     >
-                                        {subject.name}
+                                        {assignment.subjectName ||
+                                            getSubjectName(assignment.subjectId)}
                                     </option>
                                 ))}
                             </select>
+                        </div>
+
+                        {/* Teacher */}
+
+                        <div>
+                            <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
+                                <UserRound className="h-4 w-4 text-[#3730A3]" />
+                                Teacher <span className="text-red-600">*</span>
+                            </label>
+
+                            <select
+                                value={form.teacherId}
+                                onChange={handleChange("teacherId")}
+                                required
+                                disabled={
+                                    !form.classId ||
+                                    !form.sectionId ||
+                                    teachersLoading
+                                }
+                                className={inputClassName}
+                            >
+                                <option value="">
+                                    {!form.classId || !form.sectionId
+                                        ? "Select Class and Section first"
+                                        : teachersLoading
+                                          ? "Loading Teachers..."
+                                          : availableTeachers.length === 0
+                                            ? "No Assigned Teacher Available"
+                                            : "Select Teacher"}
+                                </option>
+
+                                {availableTeachers.map((teacher) => (
+                                    <option
+                                        key={teacher.teacherId}
+                                        value={teacher.teacherId}
+                                    >
+                                        {teacher.name} ({teacher.teacherId})
+                                    </option>
+                                ))}
+                            </select>
+
+                            {form.classId &&
+                                form.sectionId &&
+                                !teachersLoading &&
+                                availableTeachers.length === 0 && (
+                                    <p className="mt-1 text-xs text-amber-600">
+                                        No active teacher is assigned to this
+                                        class and section.
+                                    </p>
+                                )}
                         </div>
 
                         {/* Day */}
@@ -505,8 +771,8 @@ export default function RoutinesPage() {
                             </label>
 
                             <select
-                                value={form.dayOfWeek}
-                                onChange={handleChange("dayOfWeek")}
+                                value={form.day}
+                                onChange={handleChange("day")}
                                 required
                                 className={inputClassName}
                             >
@@ -601,6 +867,7 @@ export default function RoutinesPage() {
                         className={inputClassName}
                     >
                         <option value="">All Classes</option>
+
                         {classes.map((cls) => (
                             <option key={cls.classId} value={cls.classId}>
                                 {cls.name}
@@ -610,7 +877,9 @@ export default function RoutinesPage() {
 
                     <select
                         value={filterSectionId}
-                        onChange={(e) => setFilterSectionId(e.target.value)}
+                        onChange={(e) =>
+                            setFilterSectionId(e.target.value)
+                        }
                         disabled={!filterClassId || filterSectionsLoading}
                         className={inputClassName}
                     >
@@ -619,6 +888,7 @@ export default function RoutinesPage() {
                                 ? "Loading Sections..."
                                 : "All Sections"}
                         </option>
+
                         {filterSections.map((section) => (
                             <option
                                 key={section.sectionId}
@@ -635,6 +905,7 @@ export default function RoutinesPage() {
                         className={inputClassName}
                     >
                         <option value="">All Days</option>
+
                         {DAYS.map((day) => (
                             <option key={day} value={day}>
                                 {day}
@@ -693,12 +964,13 @@ export default function RoutinesPage() {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[850px] text-left">
+                        <table className="w-full min-w-[1050px] text-left">
                             <thead>
                                 <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
                                     <th className="pb-3 pr-4">Class</th>
                                     <th className="pb-3 pr-4">Section</th>
                                     <th className="pb-3 pr-4">Subject</th>
+                                    <th className="pb-3 pr-4">Teacher</th>
                                     <th className="pb-3 pr-4">Day</th>
                                     <th className="pb-3 pr-4">Start Time</th>
                                     <th className="pb-3 pr-4">End Time</th>
@@ -724,8 +996,16 @@ export default function RoutinesPage() {
                                             {getSubjectName(routine.subjectId)}
                                         </td>
 
+                                        <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-700">
+                                            {routine.teacherName || (
+                                                <span className="text-amber-600">
+                                                    Not Assigned
+                                                </span>
+                                            )}
+                                        </td>
+
                                         <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
-                                            {routine.dayOfWeek}
+                                            {routine.day}
                                         </td>
 
                                         <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
@@ -740,7 +1020,9 @@ export default function RoutinesPage() {
                                             <div className="flex items-center gap-1">
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleEdit(routine)}
+                                                    onClick={() =>
+                                                        handleEdit(routine)
+                                                    }
                                                     title="Edit"
                                                     aria-label="Edit routine"
                                                     className="rounded-lg p-2 text-[#3730A3] transition hover:bg-indigo-50"
@@ -750,15 +1032,19 @@ export default function RoutinesPage() {
 
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleDelete(routine)}
+                                                    onClick={() =>
+                                                        handleDelete(routine)
+                                                    }
                                                     disabled={
-                                                        deletingRoutineId === routine.routineId
+                                                        deletingRoutineId ===
+                                                        routine.routineId
                                                     }
                                                     title="Delete"
                                                     aria-label="Delete routine"
                                                     className="rounded-lg p-2 text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"
                                                 >
-                                                    {deletingRoutineId === routine.routineId ? (
+                                                    {deletingRoutineId ===
+                                                    routine.routineId ? (
                                                         <Loader2
                                                             size={18}
                                                             className="animate-spin"
