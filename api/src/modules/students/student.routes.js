@@ -10,6 +10,7 @@ import {
     getMyPayments,
     recordStudentPayment,
     updateStudentByAdmin,
+    initiateOnlinePayment,
 } from "./student.controller.js";
 
 import { verifyAuth } from "../../middlewares/auth.middleware.js";
@@ -41,24 +42,66 @@ const verifyStudent = (req, res, next) => {
 };
 
 // Student Profile Routes
-router.get("/my-profile", verifyAuth, verifyStudent, getMyProfile);
+router.get(
+    "/my-profile",
+    verifyAuth,
+    verifyStudent,
+    getMyProfile
+);
 
-router.patch("/my-profile", verifyAuth, verifyStudent, updateMyProfile);
+router.patch(
+    "/my-profile",
+    verifyAuth,
+    verifyStudent,
+    updateMyProfile
+);
 
 // Student Payment Routes
-// Must stay above the admin "/:studentId" route so "my-payments"
-// is not captured as a studentId.
-router.get("/my-payments", verifyAuth, verifyStudent, getMyPayments);
+router.get(
+    "/my-payments",
+    verifyAuth,
+    verifyStudent,
+    getMyPayments
+);
+
+// Student Online Payment Initiation
+router.post(
+    "/online-payment/initiate",
+    verifyAuth,
+    verifyStudent,
+    initiateOnlinePayment
+);
 
 // Admin Student Routes
-router.post("/", verifyAuth, verifyAdmin, createStudentProfile);
+router.post(
+    "/",
+    verifyAuth,
+    verifyAdmin,
+    createStudentProfile
+);
 
-router.get("/", verifyAuth, verifyAdmin, getStudents);
+router.get(
+    "/",
+    verifyAuth,
+    verifyAdmin,
+    getStudents
+);
 
-router.get("/:studentId", verifyAuth, verifyAdmin, getStudentDetails);
+router.get(
+    "/:studentId",
+    verifyAuth,
+    verifyAdmin,
+    getStudentDetails
+);
 
-router.patch("/:studentId", verifyAuth, verifyAdmin, updateStudentByAdmin);
+router.patch(
+    "/:studentId",
+    verifyAuth,
+    verifyAdmin,
+    updateStudentByAdmin
+);
 
+// Admin Manual Payment Collection
 router.post(
     "/:studentId/payments",
     verifyAuth,

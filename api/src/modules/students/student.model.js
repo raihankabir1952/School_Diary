@@ -156,6 +156,14 @@ export const getStudentById = async (studentId) => {
     return await studentsCollection.findOne({ studentId });
 };
 
+// Get Student By MongoDB ObjectId
+export const getStudentByObjectId = async (studentObjectId) => {
+    return await studentsCollection.findOne({
+        _id: studentObjectId,
+    });
+};
+
+
 // Get Login Email By User ID (from the Better Auth user document)
 export const getLoginEmailByUserId = async (userId) => {
     if (!ObjectId.isValid(userId)) {
@@ -260,3 +268,42 @@ export const updateStudentByUserId = async (userId, updateData) => {
 
     return await getStudentByUserId(userId);
 };
+
+// Record Online Student Payment
+// Prevents the same transaction from being recorded twice.
+export const recordOnlineStudentPayment = async (
+    studentObjectId,
+    expectedPaidAmount,
+    payment,
+    paymentEntry,
+    transactionId
+) => {
+    const result = await studentsCollection.findOneAndUpdate(
+        {
+            _id: studentObjectId,
+            "payment.paidAmount": expectedPaidAmount,
+            "paymentHistory.transactionId": {
+                $ne: transactionId,
+            },
+        },
+        {
+            $set: {
+                payment,
+                updatedAt: new Date(),
+            },
+            $push: {
+                paymentHistory: paymentEntry,
+            },
+        },
+        {
+            returnDocument: "after",
+        }
+    );
+
+    if (!result) {
+        return null;
+    }
+
+    return result.value || result;
+};
+

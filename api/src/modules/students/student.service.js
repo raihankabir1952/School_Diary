@@ -1,10 +1,12 @@
 
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { auth } from "../../config/auth.js";
+
 import {
     getClassById,
     getSectionById,
 } from "../academics/academic.model.js";
+
 import {
     createStudent,
     generateStudentCredentials,
@@ -18,8 +20,20 @@ import {
     updateStudentByUserId,
 } from "./student.model.js";
 
-// Register New Student
-export const registerStudent = async (studentData, adminUserId = null) => {
+// Generate Unique Receipt Number
+const generateReceiptNumber = () => {
+    const year = new Date().getFullYear();
+    const random = randomBytes(5).toString("hex").toUpperCase();
+
+    return `SDR-${year}-${random}`;
+};
+
+
+// Register Student
+export const registerStudent = async (
+    studentData,
+    adminUserId = null
+) => {
     const {
         name,
         dateOfBirth,
@@ -40,51 +54,60 @@ export const registerStudent = async (studentData, adminUserId = null) => {
         guardianPhone,
         guardianAddress,
         temporaryPassword,
-        totalFee,
-        paidAmount,
+        totalFee = 0,
+        paidAmount = 0,
         paymentDate,
-    } = studentData;
+    } = studentData || {};
 
-    // Required Fields
-    const requiredFields = {
-        name,
-        dateOfBirth,
-        gender,
-        address,
-        admissionDate,
-        academicYear,
-        className,
-        sectionName,
-        rollNumber,
-        guardianName,
-        guardianRelationship,
-        guardianPhone,
-        temporaryPassword,
-    };
-
-    for (const [field, value] of Object.entries(requiredFields)) {
-        if (typeof value !== "string" || !value.trim()) {
-            throw new Error(`${field} is required.`);
-        }
-    }
-
-    // Validate Class and Section IDs
     if (
-        typeof classId !== "string" ||
-        !classId.trim() ||
-        typeof sectionId !== "string" ||
-        !sectionId.trim()
+        !name?.trim() ||
+        !dateOfBirth ||
+        !gender ||
+        !address?.trim() ||
+        !admissionDate ||
+        !academicYear ||
+        !rollNumber?.trim() ||
+        !guardianName?.trim() ||
+        !guardianRelationship?.trim() ||
+        !guardianPhone?.trim() ||
+        !temporaryPassword
     ) {
-        throw new Error("Class and section are required.");
+        throw new Error("Please provide all required student information.");
     }
 
-    const selectedClass = await getClassById(classId.trim());
+    if (!["Male", "Female", "Other"].includes(gender)) {
+        throw new Error("Invalid gender.");
+    }
+
+    if (temporaryPassword.length < 8) {
+        throw new Error("Password must be at least 8 characters long.");
+    }
+
+    const birthDate = new Date(dateOfBirth);
+    const admissionDateValue = new Date(admissionDate);
+
+    if (
+        Number.isNaN(birthDate.getTime()) ||
+        Number.isNaN(admissionDateValue.getTime())
+    ) {
+        throw new Error("Invalid student date information.");
+    }
+
+    if (birthDate >= admissionDateValue) {
+        throw new Error("Date of birth must be before admission date.");
+    }
+
+    if (!/^\d{4}-\d{4}$/.test(academicYear)) {
+        throw new Error("Academic year must be in YYYY-YYYY format.");
+    }
+
+    const selectedClass = await getClassById(classId);
 
     if (!selectedClass || selectedClass.status !== "ACTIVE") {
         throw new Error("Selected class is not active.");
     }
 
-    const selectedSection = await getSectionById(sectionId.trim());
+    const selectedSection = await getSectionById(sectionId);
 
     if (
         !selectedSection ||
@@ -94,82 +117,34 @@ export const registerStudent = async (studentData, adminUserId = null) => {
         throw new Error("Invalid section for the selected class.");
     }
 
-    // Validate Gender
-    if (!["Male", "Female", "Other"].includes(gender)) {
-        throw new Error("Invalid gender.");
-    }
+    const totalFeeAmount =
+        Math.round(Number(totalFee) * 100) / 100;
 
-    // Validate Password
-    if (temporaryPassword.length < 8) {
-        throw new Error("Temporary password must be at least 8 characters.");
-    }
-
-    // Validate Dates
-    const birthDate = new Date(dateOfBirth);
-    const admission = new Date(admissionDate);
-
-    if (Number.isNaN(birthDate.getTime())) {
-        throw new Error("Invalid date of birth.");
-    }
-
-    if (Number.isNaN(admission.getTime())) {
-        throw new Error("Invalid admission date.");
-    }
-
-    if (birthDate >= admission) {
-        throw new Error("Date of birth must be before admission date.");
-    }
-
-    // Validate Academic Year
-    if (!/^\d{4}-\d{4}$/.test(academicYear)) {
-        throw new Error("Academic year must be in YYYY-YYYY format.");
-    }
-
-    // Validate Payment
-    if (
-        typeof totalFee !== "number" ||
-        !Number.isFinite(totalFee) ||
-        totalFee < 0
-    ) {
-        throw new Error(
-            "Total fee is required and must be a number greater than or equal to 0."
-        );
-    }
-
-    const paidAmountValue =
-        paidAmount === undefined || paidAmount === null ? 0 : paidAmount;
+    const paidAmountRounded =
+        Math.round(Number(paidAmount) * 100) / 100;
 
     if (
-        typeof paidAmountValue !== "number" ||
-        !Number.isFinite(paidAmountValue) ||
-        paidAmountValue < 0
+        !Number.isFinite(totalFeeAmount) ||
+        !Number.isFinite(paidAmountRounded) ||
+        totalFeeAmount < 0 ||
+        paidAmountRounded < 0 ||
+        paidAmountRounded > totalFeeAmount
     ) {
-        throw new Error(
-            "Paid amount must be a number greater than or equal to 0."
-        );
-    }
-
-    const totalFeeAmount = Math.round(totalFee * 100) / 100;
-    const paidAmountRounded = Math.round(paidAmountValue * 100) / 100;
-
-    if (paidAmountRounded > totalFeeAmount) {
-        throw new Error("Paid amount cannot exceed total fee.");
+        throw new Error("Invalid student payment information.");
     }
 
     let paymentDateValue = null;
 
-    if (
-        paymentDate !== undefined &&
-        paymentDate !== null &&
-        paymentDate !== ""
-    ) {
-        const parsedPaymentDate = new Date(paymentDate);
-
-        if (Number.isNaN(parsedPaymentDate.getTime())) {
-            throw new Error("Invalid payment date.");
+    if (paidAmountRounded > 0) {
+        if (!paymentDate) {
+            throw new Error("Payment date is required.");
         }
 
-        paymentDateValue = parsedPaymentDate;
+        paymentDateValue = new Date(paymentDate);
+
+        if (Number.isNaN(paymentDateValue.getTime())) {
+            throw new Error("Invalid payment date.");
+        }
     }
 
     const dueAmount =
@@ -179,67 +154,103 @@ export const registerStudent = async (studentData, adminUserId = null) => {
 
     if (totalFeeAmount > 0 && paidAmountRounded === totalFeeAmount) {
         paymentStatus = "PAID";
-    } else if (
-        paidAmountRounded > 0 &&
-        paidAmountRounded < totalFeeAmount
-    ) {
+    } else if (paidAmountRounded > 0) {
         paymentStatus = "PARTIAL";
     }
 
-    // Generate Student ID and Login Email
-    const { studentId, loginEmail } =
-        await generateStudentCredentials(academicYear);
+    const {
+        loginEmail,
+        studentId,
+    } = await generateStudentCredentials(academicYear);
 
-    // Create Better Auth User
-    const newUser = await auth.api.createUser({
-        body: {
-            name: name.trim(),
-            email: loginEmail,
-            password: temporaryPassword,
-            role: "user",
-            data: {
-                userRole: "STUDENT",
-            },
-        },
-    });
+    let createdUserId = null;
 
-    const createdUser = newUser?.user;
-
-    if (!createdUser?.id) {
-        throw new Error("Student login account could not be created.");
-    }
-
-    // Create Student Profile
     try {
+        const user = await auth.api.createUser({
+            body: {
+                name: name.trim(),
+                email: loginEmail,
+                password: temporaryPassword,
+                role: "user",
+                data: {
+                    userRole: "STUDENT",
+                },
+            },
+        });
+
+        createdUserId = user.user.id;
+
+        // Initial Admission Payment Receipt
+        const paymentId = randomUUID();
+        const receiptNumber =
+            paidAmountRounded > 0 ? generateReceiptNumber() : null;
+
+        const createdAt = new Date();
+
+        const receiptSnapshot = paidAmountRounded > 0
+            ? {
+                receiptNumber,
+                student: {
+                    studentId,
+                    name: name.trim(),
+                    className: selectedClass.name,
+                    sectionName: selectedSection.name,
+                    rollNumber: rollNumber.trim(),
+                },
+                payment: {
+                    paymentDate: paymentDateValue,
+                    paymentMethod: "CASH",
+                    transactionId: paymentId,
+                    feeType: "Admission Fee",
+                    amount: paidAmountRounded,
+                    previousPaid: 0,
+                    currentPaid: paidAmountRounded,
+                    currentDue: dueAmount,
+                    paymentStatus,
+                },
+            }
+            : null;
+
+        const initialPaymentHistory = paidAmountRounded > 0
+            ? [
+                {
+                    paymentId,
+                    amount: paidAmountRounded,
+                    paymentDate: paymentDateValue,
+                    paymentMethod: "CASH",
+                    feeType: "Admission Fee",
+                    receiptNumber,
+                    receiptSnapshot,
+                    receivedBy: adminUserId,
+                    createdAt,
+                },
+            ]
+            : [];
+
         const student = await createStudent({
-            userId: createdUser.id,
+            userId: createdUserId,
             studentId,
             name: name.trim(),
             dateOfBirth: birthDate,
             gender,
-            bloodGroup: bloodGroup || "",
-            image: image || "",
-            phone: phone || "",
+            bloodGroup: bloodGroup?.trim() || "",
+            image: image?.trim() || "",
+            phone: phone?.trim() || "",
             address: address.trim(),
-
-            admissionDate: admission,
+            admissionDate: admissionDateValue,
             academicYear,
-
-            // Save verified Academic IDs and canonical names
             classId: selectedClass.classId,
             className: selectedClass.name,
             sectionId: selectedSection.sectionId,
             sectionName: selectedSection.name,
-
             rollNumber: rollNumber.trim(),
-
             guardian: {
                 name: guardianName.trim(),
                 relationship: guardianRelationship.trim(),
                 phone: guardianPhone.trim(),
                 address: guardianAddress?.trim() || "",
             },
-
+            accountStatus: "ACTIVE",
             payment: {
                 totalFee: totalFeeAmount,
                 paidAmount: paidAmountRounded,
@@ -247,21 +258,7 @@ export const registerStudent = async (studentData, adminUserId = null) => {
                 paymentStatus,
                 paymentDate: paymentDateValue,
             },
-
-            paymentHistory:
-                paidAmountRounded > 0
-                    ? [
-                          {
-                              paymentId: randomUUID(),
-                              amount: paidAmountRounded,
-                              paymentDate: paymentDateValue,
-                              receivedBy: adminUserId,
-                              createdAt: new Date(),
-                          },
-                      ]
-                    : [],
-
-            accountStatus: "ACTIVE",
+            paymentHistory: initialPaymentHistory,
         });
 
         return {
@@ -270,20 +267,129 @@ export const registerStudent = async (studentData, adminUserId = null) => {
             studentId,
         };
     } catch (error) {
-        // Remove the newly created account if profile creation fails
-        try {
-            await auth.api.removeUser({
-                body: { userId: createdUser.id },
-            });
-        } catch (cleanupError) {
-            console.error(
-                "Student account cleanup failed:",
-                cleanupError.message
-            );
+        if (createdUserId) {
+            try {
+                await auth.api.removeUser({
+                    body: {
+                        userId: createdUserId,
+                    },
+                });
+            } catch (cleanupError) {
+                console.error(
+                    "Student account cleanup failed:",
+                    cleanupError.message
+                );
+            }
         }
 
         throw error;
     }
+};
+
+
+// Get My Student Profile
+export const getMyStudentProfile = async (userId) => {
+    const student = await getStudentByUserId(userId);
+
+    if (!student) {
+        throw new Error("Student profile not found.");
+    }
+
+    return student;
+};
+
+// Update My Student Profile
+export const updateMyStudentProfile = async (userId, profileData) => {
+    const updateData = {};
+
+    if (profileData.bloodGroup !== undefined) {
+        if (typeof profileData.bloodGroup !== "string") {
+            throw new Error("Invalid blood group.");
+        }
+
+        updateData.bloodGroup = profileData.bloodGroup.trim();
+    }
+
+    if (profileData.phone !== undefined) {
+        if (typeof profileData.phone !== "string") {
+            throw new Error("Invalid phone number.");
+        }
+
+        updateData.phone = profileData.phone.trim();
+    }
+
+    if (profileData.address !== undefined) {
+        if (
+            typeof profileData.address !== "string" ||
+            !profileData.address.trim()
+        ) {
+            throw new Error("Address is required.");
+        }
+
+        updateData.address = profileData.address.trim();
+    }
+
+    if (
+        profileData.guardian !== undefined &&
+        (
+            !profileData.guardian ||
+            typeof profileData.guardian !== "object" ||
+            Array.isArray(profileData.guardian)
+        )
+    ) {
+        throw new Error("Invalid guardian information.");
+    }
+
+    if (profileData.guardian) {
+        const { name, relationship, phone, address } = profileData.guardian;
+
+        if (name !== undefined) {
+            if (typeof name !== "string" || !name.trim()) {
+                throw new Error("Guardian name is required.");
+            }
+
+            updateData["guardian.name"] = name.trim();
+        }
+
+        if (relationship !== undefined) {
+            if (typeof relationship !== "string" || !relationship.trim()) {
+                throw new Error("Guardian relationship is required.");
+            }
+
+            updateData["guardian.relationship"] = relationship.trim();
+        }
+
+        if (phone !== undefined) {
+            if (typeof phone !== "string" || !phone.trim()) {
+                throw new Error("Guardian phone is required.");
+            }
+
+            updateData["guardian.phone"] = phone.trim();
+        }
+
+        if (address !== undefined) {
+            if (typeof address !== "string") {
+                throw new Error("Invalid guardian address.");
+            }
+
+            updateData["guardian.address"] = address.trim();
+        }
+    }
+
+    if (Object.keys(updateData).length === 0) {
+        throw new Error("No valid profile information provided.");
+    }
+
+    const updatedStudent = await updateStudentByUserId(
+        userId,
+        updateData
+    );
+
+    if (!updatedStudent) {
+        throw new Error("Student profile not found.");
+    }
+
+    return updatedStudent;
 };
 
 // Get My Student Payments
@@ -319,14 +425,23 @@ export const recordAdminPayment = async (
         return null;
     }
 
-    const { amount, paymentDate } = paymentData || {};
+    const {
+        amount,
+        paymentDate,
+        paymentMethod = "CASH",
+        feeType = "School Fee",
+    } = paymentData || {};
 
     const existingPayment = student.payment || {};
+
     const totalFee =
         Math.round(Number(existingPayment.totalFee ?? 0) * 100) / 100;
+
     const previouslyPaid =
         Math.round(Number(existingPayment.paidAmount ?? 0) * 100) / 100;
-    const remainingDue = Math.round((totalFee - previouslyPaid) * 100) / 100;
+
+    const remainingDue =
+        Math.round((totalFee - previouslyPaid) * 100) / 100;
 
     if (typeof amount !== "number" || !Number.isFinite(amount)) {
         throw new Error("Payment amount must be a number greater than 0.");
@@ -342,11 +457,7 @@ export const recordAdminPayment = async (
         throw new Error("Payment amount cannot exceed due amount.");
     }
 
-    if (
-        paymentDate === undefined ||
-        paymentDate === null ||
-        paymentDate === ""
-    ) {
+    if (!paymentDate) {
         throw new Error("Payment date is required.");
     }
 
@@ -356,8 +467,11 @@ export const recordAdminPayment = async (
         throw new Error("Invalid payment date.");
     }
 
-    const newPaidAmount = Math.round((previouslyPaid + paymentAmount) * 100) / 100;
-    const newDueAmount = Math.round((totalFee - newPaidAmount) * 100) / 100;
+    const newPaidAmount =
+        Math.round((previouslyPaid + paymentAmount) * 100) / 100;
+
+    const newDueAmount =
+        Math.round((totalFee - newPaidAmount) * 100) / 100;
 
     let paymentStatus = "UNPAID";
 
@@ -367,10 +481,42 @@ export const recordAdminPayment = async (
         paymentStatus = "PARTIAL";
     }
 
+    const receiptNumber = generateReceiptNumber();
+    const paymentId = randomUUID();
+
+    const normalizedPaymentMethod =
+        String(paymentMethod || "CASH").trim().toUpperCase();
+
+    const receiptSnapshot = {
+        receiptNumber,
+        student: {
+            studentId: student.studentId || "",
+            name: student.name || "",
+            className: student.className || "",
+            sectionName: student.sectionName || "",
+            rollNumber: student.rollNumber ?? "",
+        },
+        payment: {
+            paymentDate: parsedPaymentDate,
+            paymentMethod: normalizedPaymentMethod,
+            transactionId: paymentId,
+            feeType: String(feeType || "School Fee"),
+            amount: paymentAmount,
+            previousPaid: previouslyPaid,
+            currentPaid: newPaidAmount,
+            currentDue: newDueAmount,
+            paymentStatus,
+        },
+    };
+
     const paymentEntry = {
-        paymentId: randomUUID(),
+        paymentId,
         amount: paymentAmount,
         paymentDate: parsedPaymentDate,
+        paymentMethod: normalizedPaymentMethod,
+        feeType: String(feeType || "School Fee"),
+        receiptNumber,
+        receiptSnapshot,
         receivedBy: adminUserId,
         createdAt: new Date(),
     };
@@ -394,7 +540,9 @@ export const recordAdminPayment = async (
         const conflictError = new Error(
             "Payment could not be recorded because the student's balance changed. Please refresh and try again."
         );
+
         conflictError.code = "PAYMENT_CONFLICT";
+
         throw conflictError;
     }
 
@@ -405,6 +553,8 @@ export const recordAdminPayment = async (
         dueAmount: newDueAmount,
         paymentStatus,
         paymentEntry,
+        receiptNumber,
+        receiptSnapshot,
     };
 };
 
@@ -454,7 +604,6 @@ export const getAdminStudentDetails = async (studentId) => {
         loginEmail,
     };
 };
-
 
 // Update Student By Admin
 export const updateStudentByAdmin = async (studentId, patchData = {}) => {
@@ -650,113 +799,4 @@ export const updateStudentByAdmin = async (studentId, patchData = {}) => {
     }
 
     return await updateStudentByStudentId(studentId, updateData);
-};
-
-// Get My Student Profile
-export const getMyStudentProfile = async (userId) => {
-    const student = await getStudentByUserId(userId);
-
-    if (!student) {
-        throw new Error("Student profile not found.");
-    }
-
-    return student;
-};
-
-// Update My Student Profile
-export const updateMyStudentProfile = async (userId, profileData) => {
-    const updateData = {};
-
-    // Blood Group
-    if (profileData.bloodGroup !== undefined) {
-        if (typeof profileData.bloodGroup !== "string") {
-            throw new Error("Invalid blood group.");
-        }
-
-        updateData.bloodGroup = profileData.bloodGroup.trim();
-    }
-
-    // Phone Number
-    if (profileData.phone !== undefined) {
-        if (typeof profileData.phone !== "string") {
-            throw new Error("Invalid phone number.");
-        }
-
-        updateData.phone = profileData.phone.trim();
-    }
-
-    // Address
-    if (profileData.address !== undefined) {
-        if (
-            typeof profileData.address !== "string" ||
-            !profileData.address.trim()
-        ) {
-            throw new Error("Address is required.");
-        }
-
-        updateData.address = profileData.address.trim();
-    }
-
-    // Guardian Information
-    if (
-        profileData.guardian !== undefined &&
-        (
-            !profileData.guardian ||
-            typeof profileData.guardian !== "object" ||
-            Array.isArray(profileData.guardian)
-        )
-    ) {
-        throw new Error("Invalid guardian information.");
-    }
-
-    if (profileData.guardian) {
-        const { name, relationship, phone, address } = profileData.guardian;
-
-        if (name !== undefined) {
-            if (typeof name !== "string" || !name.trim()) {
-                throw new Error("Guardian name is required.");
-            }
-
-            updateData["guardian.name"] = name.trim();
-        }
-
-        if (relationship !== undefined) {
-            if (typeof relationship !== "string" || !relationship.trim()) {
-                throw new Error("Guardian relationship is required.");
-            }
-
-            updateData["guardian.relationship"] = relationship.trim();
-        }
-
-        if (phone !== undefined) {
-            if (typeof phone !== "string" || !phone.trim()) {
-                throw new Error("Guardian phone is required.");
-            }
-
-            updateData["guardian.phone"] = phone.trim();
-        }
-
-        if (address !== undefined) {
-            if (typeof address !== "string") {
-                throw new Error("Invalid guardian address.");
-            }
-
-            updateData["guardian.address"] = address.trim();
-        }
-    }
-
-    if (Object.keys(updateData).length === 0) {
-        throw new Error("No valid profile information provided.");
-    }
-
-    const updatedStudent = await updateStudentByUserId(
-        userId,
-        updateData
-    );
-
-    if (!updatedStudent) {
-        throw new Error("Student profile not found.");
-    }
-
-    return updatedStudent;
 };

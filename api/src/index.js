@@ -27,6 +27,9 @@ import homeworkRoutes from "./modules/homework/homework.routes.js";
 import diaryRoutes from "./modules/diary/diary.routes.js";
 import attendanceRoutes from "./modules/attendance/attendance.routes.js";
 import { ensureAttendanceIndexes } from "./modules/attendance/attendance.model.js";
+import { createPaymentIndexes } from "./modules/payments/payment.model.js";
+import paymentRoutes from "./modules/payments/payment.routes.js";
+import receiptRoutes from "./modules/payments/receipt.routes.js";
 
 dotenv.config();
 
@@ -47,6 +50,7 @@ app.all("/api/auth/*splat", toNodeHandler(auth));
 
 // Middleware
 app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
 
 // API Routes
 app.use("/api/users", userRoutes);
@@ -69,6 +73,8 @@ app.use("/api/parents", parentRoutes);
 app.use("/api/exams", examRoutes);
 app.use("/api/diary", diaryRoutes);
 app.use("/api/attendance", attendanceRoutes);
+app.use("/api/payments", paymentRoutes);
+app.use("/api/receipts", receiptRoutes);
 
 // Test Route
 app.get("/", (req, res) => {
@@ -83,6 +89,7 @@ const startServer = async () => {
     await connectDB();
     await ensureRoutineSchema();
     await createActivityIndexes();
+    await createPaymentIndexes();
     await ensureParentStudentIndexes();
     await ensureAttendanceIndexes();
     await ensureExamIndexes();

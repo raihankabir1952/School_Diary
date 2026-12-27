@@ -33,7 +33,6 @@ const menuItems = [
   { title: "Homework", href: "/student-dashboard/homework", icon: ListTodo },
   { title: "Activities", href: "/student-dashboard/activities", icon: Trophy, comingSoon: true },
   { title: "Notices", href: "/student-dashboard/notices", icon: Bell, comingSoon: true },
-  { title: "Leave Application", href: "/student-dashboard/leaves", icon: CalendarDays, comingSoon: true },
   { title: "Settings", href: "/student-dashboard/settings", icon: Settings, comingSoon: true },
 ];
 

@@ -11,6 +11,7 @@ import {
 } from "./student.service.js";
 
 import { getAllStudents } from "./student.model.js";
+import { initiateStudentOnlinePayment } from "../payments/payment.service.js";
 
 // Register New Student
 export const createStudentProfile = async (req, res) => {
@@ -239,3 +240,28 @@ export const updateMyProfile = async (req, res) => {
         });
     }
 };
+
+export const initiateOnlinePayment = async (req, res) => {
+    try {
+        const result = await initiateStudentOnlinePayment({
+            userId: req.user.id,
+            email: req.user.email,
+            amount: req.body.amount,
+            phone: req.body.phone,
+        });
+
+        res.status(201).json({
+            success: true,
+            message: "Payment session created successfully.",
+            data: result,
+        });
+    } catch (error) {
+        console.error("Online payment initiation error:", error.message);
+
+        res.status(400).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
