@@ -23,6 +23,7 @@ import { ensureParentStudentIndexes } from "./modules/parents/parent.service.js"
 import examRoutes from "./modules/exams/exam.routes.js";
 import { ensureExamIndexes, seedExamTypesIfEmpty } from "./modules/exams/exam.model.js";
 import homeworkRoutes from "./modules/homework/homework.routes.js";
+import diaryRoutes from "./modules/diary/diary.routes.js";
 
 dotenv.config();
 
@@ -63,6 +64,7 @@ app.use("/api/activities", activityRoutes);
 app.use("/api/statistics", statisticsRoutes);
 app.use("/api/parents", parentRoutes);
 app.use("/api/exams", examRoutes);
+app.use("/api/diary", diaryRoutes);
 
 // Test Route
 app.get("/", (req, res) => {

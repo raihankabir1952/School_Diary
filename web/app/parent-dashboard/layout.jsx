@@ -26,7 +26,7 @@ const menuItems = [
   { title: "Dashboard", href: "/parent-dashboard", icon: LayoutDashboard },
   { title: "My Children", href: "/parent-dashboard/children", icon: Baby },
   { title: "Results", href: "/parent-dashboard/results", icon: Award },
-  { title: "Child's Diary", href: "/parent-dashboard/diary", icon: NotebookPen, comingSoon: true },
+  { title: "Child's Diary", href: "/parent-dashboard/diary", icon: NotebookPen,  },
   { title: "Attendance", href: "/parent-dashboard/attendance", icon: ClipboardCheck, comingSoon: true },
   { title: "Homework", href: "/parent-dashboard/homework", icon: ListTodo, },
   { title: "Activities", href: "/parent-dashboard/activities", icon: Trophy, comingSoon: true },

@@ -29,7 +29,7 @@ const menuItems = [
   { title: "Results", href: "/student-dashboard/results", icon: Award },
   { title: "Payment History", href: "/student-dashboard/payments", icon: Banknote },
   { title: "Attendance", href: "/student-dashboard/attendance", icon: ClipboardCheck, comingSoon: true },
-  { title: "Diary", href: "/student-dashboard/diary", icon: NotebookPen, comingSoon: true },
+  { title: "Diary", href: "/student-dashboard/diary", icon: NotebookPen, },
   { title: "Homework", href: "/student-dashboard/homework", icon: ListTodo },
   { title: "Activities", href: "/student-dashboard/activities", icon: Trophy, comingSoon: true },
   { title: "Notices", href: "/student-dashboard/notices", icon: Bell, comingSoon: true },
