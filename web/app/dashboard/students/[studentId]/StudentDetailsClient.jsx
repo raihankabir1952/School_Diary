@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+    AlertCircle,
     ArrowLeft,
     CalendarDays,
     CircleCheck,
@@ -57,8 +58,8 @@ const accountStatusStyles = {
 // Information Field
 function InfoField({ label, value }) {
     return (
-        <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-3">
-            <p className="text-xs font-medium text-gray-500">{label}</p>
+        <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
             <p className="mt-1.5 break-words text-sm font-semibold text-[#1F2937]">
                 {value || "Not provided"}
             </p>
@@ -113,7 +114,7 @@ export default function StudentDetailsClient() {
 
     if (loading) {
         return (
-            <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-gray-500">
+            <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2.5 rounded-2xl border border-indigo-100/70 bg-white p-6 text-sm text-gray-500 shadow-sm">
                 <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
                 Loading student details...
             </div>
@@ -130,16 +131,18 @@ export default function StudentDetailsClient() {
                     <ArrowLeft size={16} />
                     Back to Students
                 </Link>
-                <div className="flex flex-col items-center px-4 py-12 text-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
-                        <User className="h-7 w-7" />
+                <div className="rounded-2xl border border-red-200 bg-red-50 p-5 sm:p-6">
+                    <div className="flex flex-col items-center text-center">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+                            <AlertCircle className="h-7 w-7" />
+                        </div>
+                        <h2 className="mt-4 text-xl font-semibold tracking-tight text-red-800">
+                            Student Not Available
+                        </h2>
+                        <p className="mt-1 max-w-md break-words text-sm text-red-700">
+                            {error || "Student not found."}
+                        </p>
                     </div>
-                    <h2 className="mt-4 text-xl font-semibold text-gray-800">
-                        Student Not Available
-                    </h2>
-                    <p className="mt-1 max-w-md text-sm text-gray-500">
-                        {error || "Student not found."}
-                    </p>
                 </div>
             </div>
         );
@@ -163,24 +166,24 @@ export default function StudentDetailsClient() {
                     Back to Students
                 </Link>
 
-                <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-                    <div className="flex items-center gap-4">
+                <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-4">
                         {student.image ? (
                             <img
                                 src={student.image}
                                 alt={student.name}
-                                className="h-16 w-16 rounded-full border-2 border-indigo-100 object-cover"
+                                className="h-16 w-16 shrink-0 rounded-full border-2 border-indigo-100 object-cover"
                             />
                         ) : (
-                            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
                                 <User className="h-8 w-8" />
                             </div>
                         )}
-                        <div>
-                            <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                        <div className="min-w-0">
+                            <h2 className="break-words text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                                 {student.name || "Not provided"}
                             </h2>
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1.5 break-words text-sm leading-relaxed text-gray-500">
                                 {student.studentId || "Not provided"}
                                 {student.className ? ` · Class ${student.className}` : ""}
                                 {student.sectionName ? ` · Section ${student.sectionName}` : ""}
@@ -191,7 +194,7 @@ export default function StudentDetailsClient() {
 
                     <Link
                         href={`/dashboard/students/${student.studentId}/edit`}
-                        className="flex items-center gap-2 rounded-lg bg-[#3730A3] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-800"
+                        className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 sm:w-auto"
                     >
                         <Pencil className="h-4 w-4" />
                         Edit Student
@@ -241,8 +244,8 @@ export default function StudentDetailsClient() {
             <SectionCard title="Account Information" subtitle="Login account details.">
                 <div className="grid gap-4 sm:grid-cols-2">
                     <InfoField label="Login Email" value={student.loginEmail} />
-                    <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-3">
-                        <p className="flex items-center gap-2 text-xs font-medium text-gray-500">
+                    <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+                        <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500">
                             <ShieldCheck size={14} className="text-[#3730A3]" />
                             Account Status
                         </p>
@@ -272,8 +275,8 @@ export default function StudentDetailsClient() {
                     <InfoField label="Total Fee" value={formatAmount(payment.totalFee)} />
                     <InfoField label="Paid Amount" value={formatAmount(payment.paidAmount)} />
                     <InfoField label="Due Amount" value={formatAmount(payment.dueAmount)} />
-                    <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-3">
-                        <p className="flex items-center gap-2 text-xs font-medium text-gray-500">
+                    <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+                        <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500">
                             <CircleCheck size={14} className="text-[#3730A3]" />
                             Payment Status
                         </p>
@@ -297,37 +300,37 @@ export default function StudentDetailsClient() {
                     </h4>
 
                     {paymentHistory.length === 0 ? (
-                        <p className="mt-3 rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-4 text-sm text-gray-500">
+                        <p className="mt-3 rounded-xl border border-dashed border-indigo-200 bg-white/70 px-4 py-6 text-center text-sm text-gray-500">
                             No payment records yet. Payments recorded for this student will
                             appear here.
                         </p>
                     ) : (
-                        <div className="mt-4 overflow-x-auto">
-                            <table className="w-full min-w-[640px] text-left">
-                                <thead>
-                                    <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                                        <th className="pb-3 pr-4 font-semibold">Payment Date</th>
-                                        <th className="pb-3 pr-4 font-semibold">Payment ID</th>
-                                        <th className="pb-3 pr-4 text-right font-semibold">Amount</th>
-                                        <th className="pb-3 pl-4 font-semibold">Received By</th>
+                        <div className="mt-4 overflow-x-auto rounded-xl border border-indigo-100/70">
+                            <table className="w-full min-w-[640px] text-left text-sm">
+                                <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                                    <tr>
+                                        <th className="px-4 py-3 font-semibold">Payment Date</th>
+                                        <th className="px-4 py-3 font-semibold">Payment ID</th>
+                                        <th className="px-4 py-3 text-right font-semibold">Amount</th>
+                                        <th className="px-4 py-3 font-semibold">Received By</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="divide-y divide-indigo-50">
                                     {paymentHistory.map((entry, index) => (
                                         <tr
                                             key={entry.paymentId || index}
-                                            className="border-b border-indigo-50 last:border-b-0"
+                                            className="transition hover:bg-indigo-50/30"
                                         >
-                                            <td className="whitespace-nowrap py-4 pr-4 text-sm text-gray-600">
+                                            <td className="whitespace-nowrap px-4 py-3 align-middle text-gray-600">
                                                 {formatDate(entry.paymentDate)}
                                             </td>
-                                            <td className="max-w-[220px] break-all pr-4 font-mono text-xs text-gray-500">
+                                            <td className="max-w-[220px] break-all px-4 py-3 align-middle font-mono text-xs text-gray-500">
                                                 {entry.paymentId || "Not provided"}
                                             </td>
-                                            <td className="whitespace-nowrap py-4 text-right text-sm font-semibold text-[#1F2937]">
+                                            <td className="whitespace-nowrap px-4 py-3 text-right align-middle font-semibold text-[#1F2937]">
                                                 {formatAmount(entry.amount)}
                                             </td>
-                                            <td className="max-w-[220px] break-all py-4 pl-4 font-mono text-xs text-gray-500">
+                                            <td className="max-w-[220px] break-all px-4 py-3 align-middle font-mono text-xs text-gray-500">
                                                 {entry.receivedBy || "Not provided"}
                                             </td>
                                         </tr>
@@ -339,8 +342,8 @@ export default function StudentDetailsClient() {
                 </div>
             </SectionCard>
 
-            <p className="flex items-center gap-2 text-xs text-gray-400">
-                <CalendarDays size={14} />
+            <p className="flex flex-wrap items-center gap-2 text-xs text-gray-400">
+                <CalendarDays size={14} className="shrink-0" />
                 Student record last updated: {formatDate(student.updatedAt)}
             </p>
         </div>

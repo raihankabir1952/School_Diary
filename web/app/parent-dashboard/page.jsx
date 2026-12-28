@@ -238,7 +238,7 @@ const ParentDashboardPage = () => {
     : [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <WelcomeSection
         title={`Welcome back, ${parentName}!`}
         subtitle="Follow your children's school day at a glance."
@@ -253,22 +253,22 @@ const ParentDashboardPage = () => {
 
       {/* Loading state */}
       {childrenLoading && (
-        <section className="rounded-2xl border border-indigo-50 bg-white p-10 text-center shadow-sm">
-          <Loader2 className="mx-auto h-8 w-8 animate-spin text-[#3730A3]" />
+        <section className="flex flex-col items-center justify-center rounded-2xl border border-indigo-100/70 bg-white p-10 text-center shadow-sm">
+          <Loader2 className="h-8 w-8 animate-spin text-[#3730A3]" />
           <p className="mt-4 text-sm text-gray-500">Loading your children...</p>
         </section>
       )}
 
       {/* Error state */}
       {!childrenLoading && childrenError && (
-        <section className="rounded-2xl border border-red-200 bg-white p-10 text-center shadow-sm">
+        <section className="rounded-2xl border border-red-200 bg-red-50 p-5 text-center sm:p-6">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
             <AlertCircle size={22} />
           </div>
-          <h3 className="mt-4 text-base font-semibold text-gray-800">
+          <h3 className="mt-4 text-base font-semibold text-red-700">
             Could not load your children
           </h3>
-          <p className="mt-1 text-sm text-gray-500">{childrenError}</p>
+          <p className="mt-1 break-words text-sm text-red-600">{childrenError}</p>
           <button
             type="button"
             onClick={() => {
@@ -276,7 +276,7 @@ const ParentDashboardPage = () => {
               setChildrenError(null);
               fetchChildren();
             }}
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800"
+            className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw size={16} />
             Try Again
@@ -286,14 +286,14 @@ const ParentDashboardPage = () => {
 
       {/* Empty state — no linked children */}
       {!childrenLoading && !childrenError && children.length === 0 && (
-        <section className="rounded-2xl border border-indigo-50 bg-white p-10 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
+        <section className="rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center sm:py-14">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-[#3730A3]">
             <Baby size={30} />
           </div>
-          <h3 className="mt-5 text-lg font-bold text-[#1F2937]">
+          <h3 className="mt-4 text-lg font-bold text-[#1F2937]">
             No children linked yet
           </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm text-gray-500">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-gray-500">
             Your account does not have any linked students yet. Once the school
             administrator links your children to your account, they will appear
             here.
@@ -307,10 +307,12 @@ const ParentDashboardPage = () => {
           {/* Child selector */}
           <section
             aria-label="Select child"
-            className="rounded-2xl border border-indigo-50 bg-white p-5 shadow-sm sm:p-6"
+            className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6"
           >
-            <h3 className="text-lg font-bold text-[#1F2937]">Select a child</h3>
-            <p className="mt-1 text-sm text-gray-500">
+            <h3 className="text-lg font-bold tracking-tight text-[#1F2937]">
+              Select a child
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-gray-500">
               Switch between your children to see their overview.
             </p>
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -321,12 +323,12 @@ const ParentDashboardPage = () => {
                   <button
                     key={child.studentId}
                     type="button"
-    onClick={() => handleSelectChild(child.studentId)}
+                    onClick={() => handleSelectChild(child.studentId)}
                     aria-pressed={isSelected}
-                    className={`flex items-center gap-4 rounded-xl border px-4 py-3 text-left transition ${
+                    className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition sm:gap-4 ${
                       isSelected
                         ? "border-[#3730A3] bg-indigo-50 ring-1 ring-[#3730A3]"
-                        : "border-indigo-100 bg-white hover:bg-indigo-50"
+                        : "border-indigo-100 bg-white hover:border-indigo-200 hover:bg-indigo-50"
                     }`}
                   >
                     <span
@@ -350,7 +352,7 @@ const ParentDashboardPage = () => {
                       <span className="block truncate text-sm font-semibold text-[#1F2937]">
                         {child.name}
                       </span>
-                      <span className="block text-xs text-gray-500">
+                      <span className="mt-0.5 block truncate text-xs text-gray-500">
                         {child.className || "Class not set"}
                         {child.sectionName ? ` · Section ${child.sectionName}` : ""}
                         {child.rollNumber ? ` · Roll ${child.rollNumber}` : ""}
@@ -372,7 +374,7 @@ const ParentDashboardPage = () => {
           </section>
 
           {/* Statistics */}
-          <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {statistics.map((item) => (
               <StatCard key={item.title} {...item} />
             ))}
@@ -397,28 +399,29 @@ const ParentDashboardPage = () => {
                   Loading child profile...
                 </div>
               ) : profileError ? (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-                  {profileError}
+                <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                  <AlertCircle size={18} className="mt-0.5 shrink-0" />
+                  <span className="break-words">{profileError}</span>
                 </div>
               ) : activeProfile ? (
                 <div className="space-y-5">
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-4">
                     {activeProfile.image ? (
                       <img
                         src={activeProfile.image}
                         alt={activeProfile.name}
-                        className="h-16 w-16 rounded-full object-cover"
+                        className="h-16 w-16 shrink-0 rounded-full object-cover"
                       />
                     ) : (
-                      <span className="flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 text-lg font-bold text-[#3730A3]">
+                      <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-lg font-bold text-[#3730A3]">
                         {getInitials(activeProfile.name)}
                       </span>
                     )}
-                    <div>
-                      <h4 className="text-lg font-bold text-[#1F2937]">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="break-words text-lg font-bold text-[#1F2937]">
                         {activeProfile.name}
                       </h4>
-                      <p className="text-sm text-gray-500">
+                      <p className="break-words text-sm text-gray-500">
                         {activeProfile.className}
                         {activeProfile.sectionName
                           ? ` · Section ${activeProfile.sectionName}`
@@ -438,14 +441,16 @@ const ParentDashboardPage = () => {
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {infoFields.map((field) => (
                       <div
                         key={field.label}
-                        className="rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-3"
+                        className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4"
                       >
-                        <p className="text-xs text-gray-500">{field.label}</p>
-                        <p className="mt-1 text-sm font-semibold text-[#1F2937]">
+                        <p className="text-xs font-medium text-gray-500">
+                          {field.label}
+                        </p>
+                        <p className="mt-1 break-words text-sm font-semibold text-[#1F2937]">
                           {field.value || "Not provided"}
                         </p>
                       </div>

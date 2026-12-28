@@ -3,11 +3,11 @@
 
 import { useEffect, useState } from "react";
 import {
+  AlertCircle,
   Banknote,
   CalendarDays,
   Loader2,
   ShieldCheck,
-  User,
   Wallet,
   Receipt,
   Download,
@@ -255,8 +255,9 @@ const StudentPaymentsPage = () => {
   // Loading State
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center">
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 rounded-2xl border border-indigo-100/70 bg-white p-10 text-center shadow-sm">
         <Loader2 className="h-8 w-8 animate-spin text-[#3730A3]" />
+        <p className="text-sm text-gray-500">Loading payment information...</p>
       </div>
     );
   }
@@ -264,16 +265,16 @@ const StudentPaymentsPage = () => {
   // Error State
   if (!payments) {
     return (
-      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-[#3730A3]">
-          <User className="h-7 w-7" />
+      <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 p-5 text-center sm:p-6">
+        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+          <AlertCircle className="h-7 w-7" />
         </div>
 
-        <h2 className="text-xl font-semibold text-gray-800">
+        <h2 className="mt-4 text-xl font-semibold text-red-700">
           Payment Information Not Available
         </h2>
 
-        <p className="text-sm text-gray-500">
+        <p className="mt-1.5 text-sm text-red-600">
           Please login with your student account.
         </p>
       </div>
@@ -319,7 +320,7 @@ const StudentPaymentsPage = () => {
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <WelcomeSection
         title="Payment History"
         subtitle="Your fee payment summary and payment records."
@@ -335,7 +336,7 @@ const StudentPaymentsPage = () => {
       </WelcomeSection>
 
       {/* Payment Statistics */}
-      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statistics.map((item) => (
           <StatCard key={item.title} {...item} />
         ))}
@@ -343,27 +344,27 @@ const StudentPaymentsPage = () => {
 
       {/* Online Payment */}
       {dueAmount >= 10 && (
-        <section className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm sm:p-7">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-100 text-[#3730A3]">
+        <section className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6">
+          <div className="mb-6 flex items-start gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-[#3730A3]">
               <CreditCard className="h-6 w-6" />
             </div>
 
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold tracking-tight text-[#1F2937]">
                 Online Payment
               </h2>
-              <p className="text-sm text-gray-500">
+              <p className="mt-1 text-sm leading-relaxed text-gray-500">
                 Pay your school fees securely through SSLCommerz.
               </p>
             </div>
           </div>
 
-          <div className="mb-6 rounded-xl bg-indigo-50 p-4">
-            <p className="text-sm text-indigo-700">
+          <div className="mb-6 rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+            <p className="text-sm font-medium text-gray-500">
               Outstanding Due Amount
             </p>
-            <p className="mt-1 text-2xl font-bold text-[#3730A3]">
+            <p className="mt-1 text-2xl font-bold tracking-tight text-[#3730A3]">
               {formatAmount(dueAmount)}
             </p>
           </div>
@@ -388,10 +389,10 @@ const StudentPaymentsPage = () => {
                   value={amount}
                   onChange={(event) => setAmount(event.target.value)}
                   placeholder="Enter amount"
-                  className="w-full rounded-xl border border-gray-200 px-4 py-3 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100"
+                  className="w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
                 />
 
-                <p className="mt-1 text-xs text-gray-500">
+                <p className="mt-1.5 text-xs text-gray-500">
                   Minimum ৳10. Maximum {formatAmount(dueAmount)}.
                 </p>
               </div>
@@ -405,7 +406,7 @@ const StudentPaymentsPage = () => {
                 </label>
 
                 <div className="relative">
-                  <Phone className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <Phone className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
 
                   <input
                     id="paymentPhone"
@@ -414,7 +415,7 @@ const StudentPaymentsPage = () => {
                     value={phone}
                     onChange={(event) => setPhone(event.target.value)}
                     placeholder="01XXXXXXXXX"
-                    className="w-full rounded-xl border border-gray-200 py-3 pl-11 pr-4 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100"
+                    className="w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 py-2.5 pl-10 pr-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -423,22 +424,22 @@ const StudentPaymentsPage = () => {
             <button
               type="submit"
               disabled={paymentLoading || dueAmount < 10}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-5 py-3 font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {paymentLoading ? (
                 <>
-                  <Loader2 className="h-5 w-5 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   Connecting to SSLCommerz...
                 </>
               ) : (
                 <>
-                  <CreditCard className="h-5 w-5" />
+                  <CreditCard className="h-4 w-4" />
                   Pay Now
                 </>
               )}
             </button>
 
-            <p className="text-xs text-gray-500">
+            <p className="text-xs leading-relaxed text-gray-500">
               You will be redirected to the SSLCommerz secure payment gateway.
             </p>
           </form>
@@ -446,124 +447,132 @@ const StudentPaymentsPage = () => {
       )}
 
       {/* Payment History */}
-      <section className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
-        <div className="flex items-center gap-3 border-b border-gray-100 p-5 sm:p-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-[#3730A3]">
+      <section className="overflow-hidden rounded-2xl border border-indigo-100/70 bg-white shadow-sm">
+        <div className="flex items-center gap-3 border-b border-indigo-50 p-5 sm:p-6">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-[#3730A3]">
             <Receipt className="h-5 w-5" />
           </div>
 
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold tracking-tight text-[#1F2937]">
               Payment Records
             </h2>
-            <p className="text-sm text-gray-500">
+            <p className="mt-0.5 text-sm text-gray-500">
               View your previous payments and receipts.
             </p>
           </div>
         </div>
 
         {paymentHistory.length === 0 ? (
-          <div className="p-10 text-center">
-            <Receipt className="mx-auto mb-3 h-10 w-10 text-gray-300" />
-            <p className="font-medium text-gray-700">
-              No payment records found.
-            </p>
-            <p className="mt-1 text-sm text-gray-500">
-              Your payment history will appear here.
-            </p>
+          <div className="p-5 sm:p-6">
+            <div className="rounded-xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-400">
+                <Receipt className="h-7 w-7" />
+              </div>
+              <p className="mt-4 font-semibold text-[#1F2937]">
+                No payment records found.
+              </p>
+              <p className="mt-1 text-sm text-gray-500">
+                Your payment history will appear here.
+              </p>
+            </div>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[950px] text-left text-sm">
-              <thead className="bg-gray-50 text-xs uppercase text-gray-500">
-                <tr>
-                  <th className="px-5 py-4 font-semibold">Payment Date</th>
-                  <th className="px-5 py-4 font-semibold">Payment ID</th>
-                  <th className="px-5 py-4 font-semibold">Amount</th>
-                  <th className="px-5 py-4 font-semibold">Method</th>
-                  <th className="px-5 py-4 font-semibold">Receipt Number</th>
-                  <th className="px-5 py-4 font-semibold">Received By</th>
-                  <th className="px-5 py-4 text-center font-semibold">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-
-              <tbody className="divide-y divide-gray-100">
-                {paymentHistory.map((payment, index) => (
-                  <tr
-                    key={payment.paymentId || index}
-                    className="transition hover:bg-gray-50"
-                  >
-                    <td className="whitespace-nowrap px-5 py-4 text-gray-600">
-                      {formatDate(payment.paymentDate)}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      <span className="font-medium text-gray-700">
-                        {payment.paymentId || "Not provided"}
-                      </span>
-                    </td>
-
-                    <td className="whitespace-nowrap px-5 py-4 font-semibold text-gray-900">
-                      {formatAmount(payment.amount)}
-                    </td>
-
-                    <td className="px-5 py-4 text-gray-600">
-                      {payment.paymentMethod || "Not provided"}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      {payment.receiptNumber ? (
-                        <span className="font-medium text-[#3730A3]">
-                          {payment.receiptNumber}
-                        </span>
-                      ) : (
-                        <span className="text-gray-400">
-                          Not available
-                        </span>
-                      )}
-                    </td>
-
-                    <td className="px-5 py-4 text-gray-600">
-                      {payment.receivedBy || "Online Payment"}
-                    </td>
-
-                    <td className="px-5 py-4">
-                      {payment.receiptNumber ? (
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleViewReceipt(payment.receiptNumber)
-                            }
-                            title="View Receipt"
-                            className="rounded-lg bg-indigo-50 p-2 text-[#3730A3] transition hover:bg-indigo-100"
-                          >
-                            <Eye className="h-4 w-4" />
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleDownloadReceipt(payment.receiptNumber)
-                            }
-                            title="Download Receipt"
-                            className="rounded-lg bg-emerald-50 p-2 text-emerald-700 transition hover:bg-emerald-100"
-                          >
-                            <Download className="h-4 w-4" />
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="block text-center text-xs text-gray-400">
-                          No receipt
-                        </span>
-                      )}
-                    </td>
+          <div className="p-5 sm:p-6">
+            <div className="overflow-x-auto rounded-xl border border-indigo-100/70">
+              <table className="w-full min-w-[900px] text-left text-sm">
+                <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                  <tr>
+                    <th className="px-4 py-3 font-semibold">Payment Date</th>
+                    <th className="px-4 py-3 font-semibold">Payment ID</th>
+                    <th className="px-4 py-3 font-semibold">Amount</th>
+                    <th className="px-4 py-3 font-semibold">Method</th>
+                    <th className="px-4 py-3 font-semibold">Receipt Number</th>
+                    <th className="px-4 py-3 font-semibold">Received By</th>
+                    <th className="px-4 py-3 text-center font-semibold">
+                      Actions
+                    </th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+
+                <tbody className="divide-y divide-indigo-50">
+                  {paymentHistory.map((payment, index) => (
+                    <tr
+                      key={payment.paymentId || index}
+                      className="transition hover:bg-indigo-50/30"
+                    >
+                      <td className="whitespace-nowrap px-4 py-3 align-middle text-gray-600">
+                        {formatDate(payment.paymentDate)}
+                      </td>
+
+                      <td className="px-4 py-3 align-middle">
+                        <span className="font-medium text-gray-700">
+                          {payment.paymentId || "Not provided"}
+                        </span>
+                      </td>
+
+                      <td className="whitespace-nowrap px-4 py-3 align-middle font-semibold text-[#1F2937]">
+                        {formatAmount(payment.amount)}
+                      </td>
+
+                      <td className="px-4 py-3 align-middle text-gray-600">
+                        {payment.paymentMethod || "Not provided"}
+                      </td>
+
+                      <td className="px-4 py-3 align-middle">
+                        {payment.receiptNumber ? (
+                          <span className="font-medium text-[#3730A3]">
+                            {payment.receiptNumber}
+                          </span>
+                        ) : (
+                          <span className="text-gray-400">
+                            Not available
+                          </span>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-3 align-middle text-gray-600">
+                        {payment.receivedBy || "Online Payment"}
+                      </td>
+
+                      <td className="px-4 py-3 align-middle">
+                        {payment.receiptNumber ? (
+                          <div className="flex items-center justify-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleViewReceipt(payment.receiptNumber)
+                              }
+                              title="View Receipt"
+                              aria-label="View Receipt"
+                              className="rounded-lg bg-indigo-50 p-2 text-[#3730A3] transition hover:bg-indigo-100"
+                            >
+                              <Eye className="h-4 w-4" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleDownloadReceipt(payment.receiptNumber)
+                              }
+                              title="Download Receipt"
+                              aria-label="Download Receipt"
+                              className="rounded-lg bg-emerald-50 p-2 text-emerald-700 transition hover:bg-emerald-100"
+                            >
+                              <Download className="h-4 w-4" />
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="block text-center text-xs text-gray-400">
+                            No receipt
+                          </span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </section>

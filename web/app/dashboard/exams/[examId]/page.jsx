@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Loader2 } from "lucide-react";
 import ExamDetailsClient from "./ExamDetailsClient";
 
 // This dynamic segment uses runtime data (URL param + authenticated fetch),
@@ -12,8 +13,9 @@ export default function ExamDetailsPage() {
     return (
         <Suspense
             fallback={
-                <div className="flex min-h-[50vh] items-center justify-center text-sm text-gray-500">
-                    Loading exam details...
+                <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-sm text-gray-500">
+                    <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
+                    <span>Loading exam details...</span>
                 </div>
             }
         >

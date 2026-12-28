@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Loader2 } from "lucide-react";
 import EditStudentClient from "./EditStudentClient";
 
 // This dynamic segment uses runtime data (URL param + authenticated
@@ -12,7 +13,8 @@ export default function EditStudentPage() {
     return (
         <Suspense
             fallback={
-                <div className="flex min-h-[50vh] items-center justify-center text-sm text-gray-500">
+                <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2.5 rounded-2xl border border-indigo-100/70 bg-white p-6 text-sm text-gray-500 shadow-sm">
+                    <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
                     Loading student details...
                 </div>
             }

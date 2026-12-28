@@ -25,7 +25,9 @@ const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 const inputClassName =
-  "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:bg-gray-50";
+  "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
+
+const labelClassName = "mb-2 block text-sm font-medium text-gray-700";
 
 const statusStyles = {
   PRESENT: "bg-emerald-100 text-emerald-700",
@@ -778,16 +780,16 @@ export default function TeacherAttendancePage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-indigo-100 p-3 text-[#3730A3]">
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-[#3730A3]">
             <ClipboardCheck size={24} />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
               Attendance
             </h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
               Mark daily attendance for your assigned classes and update the
               records you submitted.
             </p>
@@ -798,7 +800,7 @@ export default function TeacherAttendancePage() {
           type="button"
           onClick={handleRefreshAll}
           disabled={assignmentsLoading || loadingAttendance}
-          className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-medium text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] shadow-sm transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <RefreshCw
             size={16}
@@ -815,9 +817,9 @@ export default function TeacherAttendancePage() {
           title="My Assigned Classes"
           subtitle="Loading your teaching assignments..."
         >
-          <div className="flex items-center justify-center gap-2 py-10 text-sm text-gray-500">
-            <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
-            Loading assigned classes...
+          <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-8">
+            <Loader2 className="h-7 w-7 animate-spin text-[#3730A3]" />
+            <p className="text-sm text-gray-500">Loading assigned classes...</p>
           </div>
         </SectionCard>
       ) : assignmentsError ? (
@@ -825,21 +827,22 @@ export default function TeacherAttendancePage() {
           title="My Assigned Classes"
           subtitle="Unable to load your teaching assignments."
         >
-          <div className="flex flex-col items-center px-4 py-8 text-center">
+          <div className="flex flex-col items-center rounded-2xl border border-red-200 bg-red-50 p-5 text-center sm:p-6">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
               <AlertCircle size={22} />
             </div>
-            <h4 className="mt-4 text-sm font-semibold text-gray-800">
+            <h4 className="mt-4 text-sm font-semibold text-red-700">
               Failed to load assigned classes
             </h4>
-            <p className="mt-1 max-w-md text-sm text-gray-500">
+            <p className="mt-1 max-w-md text-sm text-red-600">
               {assignmentsError}
             </p>
             <button
               type="button"
               onClick={handleAssignmentsRetry}
-              className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800"
             >
+              <RefreshCw size={15} />
               Try again
             </button>
           </div>
@@ -849,14 +852,14 @@ export default function TeacherAttendancePage() {
           title="My Assigned Classes"
           subtitle="No class or section assignments were found for your profile."
         >
-          <div className="flex flex-col items-center px-4 py-10 text-center">
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
               <School size={22} />
             </div>
             <h4 className="mt-4 text-sm font-semibold text-gray-800">
               No Assigned Classes Found
             </h4>
-            <p className="mt-1 max-w-md text-sm text-gray-500">
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-gray-500">
               Please contact the administrator to assign your classes and
               sections before marking attendance.
             </p>
@@ -875,11 +878,11 @@ export default function TeacherAttendancePage() {
                 : "Choose an assigned class and section, then pick a date."
             }
           >
-            <div className="grid gap-4 md:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <label
                   htmlFor="attendance-class"
-                  className="mb-2 block text-sm font-semibold text-gray-700"
+                  className={labelClassName}
                 >
                   Class
                 </label>
@@ -903,7 +906,7 @@ export default function TeacherAttendancePage() {
               <div>
                 <label
                   htmlFor="attendance-section"
-                  className="mb-2 block text-sm font-semibold text-gray-700"
+                  className={labelClassName}
                 >
                   Section
                 </label>
@@ -932,7 +935,7 @@ export default function TeacherAttendancePage() {
               <div>
                 <label
                   htmlFor="attendance-date"
-                  className="mb-2 block text-sm font-semibold text-gray-700"
+                  className={labelClassName}
                 >
                   Date
                 </label>
@@ -958,14 +961,14 @@ export default function TeacherAttendancePage() {
               title="Attendance"
               subtitle="Select class, section and date to continue."
             >
-              <div className="flex flex-col items-center px-4 py-10 text-center">
+              <div className="flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
                   <CalendarDays size={22} />
                 </div>
                 <h4 className="mt-4 text-sm font-semibold text-gray-800">
-                  Select Class, Section & Date
+                  Select Class, Section &amp; Date
                 </h4>
-                <p className="mt-1 max-w-md text-sm text-gray-500">
+                <p className="mt-1 max-w-md text-sm leading-relaxed text-gray-500">
                   Choose an assigned class, section and date to load active
                   students and attendance.
                 </p>
@@ -976,9 +979,11 @@ export default function TeacherAttendancePage() {
               title="Attendance"
               subtitle="Loading students and attendance..."
             >
-              <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500">
-                <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
-                Loading students and attendance...
+              <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-10">
+                <Loader2 className="h-7 w-7 animate-spin text-[#3730A3]" />
+                <p className="text-sm text-gray-500">
+                  Loading students and attendance...
+                </p>
               </div>
             </SectionCard>
           ) : attendanceError ? (
@@ -986,21 +991,22 @@ export default function TeacherAttendancePage() {
               title="Attendance"
               subtitle="Unable to load attendance for the selected class, section and date."
             >
-              <div className="flex flex-col items-center px-4 py-10 text-center">
+              <div className="flex flex-col items-center rounded-2xl border border-red-200 bg-red-50 p-5 text-center sm:p-6">
                 <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
                   <AlertCircle size={22} />
                 </div>
-                <h4 className="mt-4 text-sm font-semibold text-gray-800">
+                <h4 className="mt-4 text-sm font-semibold text-red-700">
                   Failed to load attendance
                 </h4>
-                <p className="mt-1 max-w-md text-sm text-gray-500">
+                <p className="mt-1 max-w-md text-sm text-red-600">
                   {attendanceError}
                 </p>
                 <button
                   type="button"
                   onClick={handleAttendanceRetry}
-                  className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                  className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800"
                 >
+                  <RefreshCw size={15} />
                   Try again
                 </button>
               </div>
@@ -1010,9 +1016,11 @@ export default function TeacherAttendancePage() {
               title="Attendance"
               subtitle="Loading students and attendance..."
             >
-              <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500">
-                <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
-                Loading students and attendance...
+              <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-10">
+                <Loader2 className="h-7 w-7 animate-spin text-[#3730A3]" />
+                <p className="text-sm text-gray-500">
+                  Loading students and attendance...
+                </p>
               </div>
             </SectionCard>
           ) : (
@@ -1026,19 +1034,19 @@ export default function TeacherAttendancePage() {
                     return (
                       <div
                         key={stat.label}
-                        className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm"
+                        className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm"
                       >
                         <div className="flex items-center justify-between gap-3">
-                          <div>
+                          <div className="min-w-0">
                             <p className="text-sm font-medium text-gray-500">
                               {stat.label}
                             </p>
-                            <p className="mt-2 text-2xl font-bold text-gray-900">
+                            <p className="mt-2 text-2xl font-bold tracking-tight text-[#1F2937]">
                               {stat.value}
                             </p>
                           </div>
                           <div
-                            className={`rounded-xl p-3 ${stat.bg} ${stat.color}`}
+                            className={`shrink-0 rounded-xl p-3 ${stat.bg} ${stat.color}`}
                           >
                             <Icon size={22} />
                           </div>
@@ -1060,11 +1068,11 @@ export default function TeacherAttendancePage() {
               {attendance.submitted ? (
                 <>
                   {/* Submitted Banner */}
-                  <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-                    <div className="rounded-xl bg-emerald-100 p-2.5 text-emerald-700">
+                  <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6">
+                    <div className="shrink-0 rounded-xl bg-emerald-100 p-2.5 text-emerald-700">
                       <CheckCircle2 size={22} />
                     </div>
-                    <div>
+                    <div className="min-w-0">
                       <h2 className="font-semibold text-emerald-900">
                         Attendance Already Submitted
                       </h2>
@@ -1096,24 +1104,24 @@ export default function TeacherAttendancePage() {
                     )}.`}
                   >
                     {submittedRecords.length === 0 ? (
-                      <div className="flex flex-col items-center px-4 py-10 text-center">
+                      <div className="flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
                         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
                           <ClipboardCheck size={22} />
                         </div>
                         <h4 className="mt-4 text-sm font-semibold text-gray-800">
                           No Attendance Records Found
                         </h4>
-                        <p className="mt-1 max-w-md text-sm text-gray-500">
+                        <p className="mt-1 max-w-md text-sm leading-relaxed text-gray-500">
                           No submitted attendance records were returned for
                           this selection.
                         </p>
                       </div>
                     ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full min-w-[980px] text-left">
-                          <thead>
-                            <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                              <th className="px-4 py-3 pl-0 font-semibold">
+                      <div className="overflow-x-auto rounded-xl border border-indigo-100/70">
+                        <table className="w-full min-w-[980px] text-left text-sm">
+                          <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                            <tr>
+                              <th className="px-4 py-3 font-semibold">
                                 Student
                               </th>
                               <th className="px-4 py-3 font-semibold">
@@ -1128,22 +1136,22 @@ export default function TeacherAttendancePage() {
                               <th className="px-4 py-3 font-semibold">
                                 Last Updated
                               </th>
-                              <th className="px-4 py-3 pr-0 text-right font-semibold">
+                              <th className="px-4 py-3 text-right font-semibold">
                                 Actions
                               </th>
                             </tr>
                           </thead>
 
-                          <tbody>
+                          <tbody className="divide-y divide-indigo-50">
                             {submittedRecords.map((record) => {
                               const canEdit = record.markedBy === teacherId;
 
                               return (
                                 <tr
                                   key={record.attendanceId}
-                                  className="border-b border-indigo-50 last:border-b-0"
+                                  className="transition hover:bg-indigo-50/30"
                                 >
-                                  <td className="px-4 py-3 pl-0">
+                                  <td className="px-4 py-3 align-middle">
                                     <div className="flex items-center gap-3">
                                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-[#3730A3]">
                                         {getInitials(record.studentName)}
@@ -1160,7 +1168,7 @@ export default function TeacherAttendancePage() {
                                     </div>
                                   </td>
 
-                                  <td className="px-4 py-3">
+                                  <td className="px-4 py-3 align-middle">
                                     <Badge
                                       className={
                                         statusStyles[record.status] ||
@@ -1171,7 +1179,7 @@ export default function TeacherAttendancePage() {
                                     </Badge>
                                   </td>
 
-                                  <td className="px-4 py-3">
+                                  <td className="px-4 py-3 align-middle">
                                     <p className="whitespace-nowrap text-sm font-medium text-gray-800">
                                       {record.markedByName ||
                                         record.markedBy ||
@@ -1185,11 +1193,11 @@ export default function TeacherAttendancePage() {
                                       )}
                                   </td>
 
-                                  <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-600">
+                                  <td className="whitespace-nowrap px-4 py-3 align-middle text-sm text-gray-600">
                                     {formatDateTime(record.createdAt)}
                                   </td>
 
-                                  <td className="px-4 py-3">
+                                  <td className="px-4 py-3 align-middle">
                                     {record.updatedBy ||
                                     record.updatedByName ? (
                                       <>
@@ -1208,7 +1216,7 @@ export default function TeacherAttendancePage() {
                                     )}
                                   </td>
 
-                                  <td className="px-4 py-3 pr-0">
+                                  <td className="px-4 py-3 align-middle">
                                     <div className="flex justify-end">
                                       {canEdit ? (
                                         <button
@@ -1217,7 +1225,7 @@ export default function TeacherAttendancePage() {
                                           title={`Edit attendance for ${
                                             record.studentName || "student"
                                           }`}
-                                          className="flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100"
+                                          className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100"
                                         >
                                           <Pencil size={14} />
                                           Edit Status
@@ -1250,26 +1258,26 @@ export default function TeacherAttendancePage() {
                   )}.`}
                 >
                   {students.length === 0 ? (
-                    <div className="flex flex-col items-center px-4 py-10 text-center">
+                    <div className="flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
                       <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
                         <Users size={22} />
                       </div>
                       <h4 className="mt-4 text-sm font-semibold text-gray-800">
                         No Active Students Found
                       </h4>
-                      <p className="mt-1 max-w-md text-sm text-gray-500">
+                      <p className="mt-1 max-w-md text-sm leading-relaxed text-gray-500">
                         There are no active students in the selected class and
                         section. Attendance cannot be submitted.
                       </p>
                     </div>
                   ) : (
                     <>
-                      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+                      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                         <div className="flex flex-wrap gap-2">
                           <button
                             type="button"
                             onClick={() => markAll("PRESENT")}
-                            className="flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100"
                           >
                             <CheckCircle2 size={14} />
                             Mark All Present
@@ -1278,7 +1286,7 @@ export default function TeacherAttendancePage() {
                           <button
                             type="button"
                             onClick={() => markAll("ABSENT")}
-                            className="flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
                           >
                             <XCircle size={14} />
                             Mark All Absent
@@ -1292,11 +1300,11 @@ export default function TeacherAttendancePage() {
                         </p>
                       </div>
 
-                      <div className="overflow-x-auto">
-                        <table className="w-full min-w-[760px] text-left">
-                          <thead>
-                            <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                              <th className="px-4 py-3 pl-0 font-semibold">
+                      <div className="overflow-x-auto rounded-xl border border-indigo-100/70">
+                        <table className="w-full min-w-[760px] text-left text-sm">
+                          <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                            <tr>
+                              <th className="px-4 py-3 font-semibold">
                                 Roll No
                               </th>
                               <th className="px-4 py-3 font-semibold">
@@ -1305,13 +1313,13 @@ export default function TeacherAttendancePage() {
                               <th className="px-4 py-3 font-semibold">
                                 Student ID
                               </th>
-                              <th className="px-4 py-3 pr-0 font-semibold">
+                              <th className="px-4 py-3 font-semibold">
                                 Attendance
                               </th>
                             </tr>
                           </thead>
 
-                          <tbody>
+                          <tbody className="divide-y divide-indigo-50">
                             {students.map((student) => {
                               const selectedStatus =
                                 marks[student.studentId];
@@ -1319,13 +1327,13 @@ export default function TeacherAttendancePage() {
                               return (
                                 <tr
                                   key={student.studentId}
-                                  className="border-b border-indigo-50 last:border-b-0"
+                                  className="transition hover:bg-indigo-50/30"
                                 >
-                                  <td className="whitespace-nowrap px-4 py-3 pl-0 text-sm font-medium text-gray-700">
+                                  <td className="whitespace-nowrap px-4 py-3 align-middle text-sm font-medium text-gray-700">
                                     {student.rollNumber || "—"}
                                   </td>
 
-                                  <td className="px-4 py-3">
+                                  <td className="px-4 py-3 align-middle">
                                     <div className="flex items-center gap-3">
                                       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-[#3730A3]">
                                         {getInitials(student.name)}
@@ -1346,12 +1354,12 @@ export default function TeacherAttendancePage() {
                                     </div>
                                   </td>
 
-                                  <td className="whitespace-nowrap px-4 py-3 text-sm text-gray-600">
+                                  <td className="whitespace-nowrap px-4 py-3 align-middle text-sm text-gray-600">
                                     {student.studentId || "—"}
                                   </td>
 
-                                  <td className="px-4 py-3 pr-0">
-                                    <div className="inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1">
+                                  <td className="px-4 py-3 align-middle">
+                                    <div className="inline-flex rounded-xl border border-indigo-100 bg-[#F8F7FF] p-1">
                                       <button
                                         type="button"
                                         onClick={() =>
@@ -1422,7 +1430,7 @@ export default function TeacherAttendancePage() {
                           type="button"
                           onClick={openConfirm}
                           disabled={submitting}
-                          className="flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                         >
                           <Send size={16} />
                           Submit Attendance
@@ -1445,7 +1453,7 @@ export default function TeacherAttendancePage() {
         >
           <div
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-xl sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
@@ -1537,12 +1545,12 @@ export default function TeacherAttendancePage() {
               </p>
             )}
 
-            <div className="mt-5 flex justify-end gap-3">
+            <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={closeConfirm}
                 disabled={submitting}
-                className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancel
               </button>
@@ -1555,7 +1563,7 @@ export default function TeacherAttendancePage() {
                   activeSummary.unmarked > 0 ||
                   students.length === 0
                 }
-                className="flex items-center gap-2 rounded-lg bg-[#3730A3] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? (
                   <Loader2 size={16} className="animate-spin" />
@@ -1578,7 +1586,7 @@ export default function TeacherAttendancePage() {
           <form
             onSubmit={handleUpdate}
             onClick={(event) => event.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-lg space-y-5 overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+            className="max-h-[90vh] w-full max-w-lg space-y-5 overflow-y-auto rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-xl sm:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3">
@@ -1697,7 +1705,7 @@ export default function TeacherAttendancePage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label className="mb-2 block text-sm font-medium text-gray-700">
                 New Status
               </label>
 
@@ -1718,7 +1726,7 @@ export default function TeacherAttendancePage() {
                           ? isPresent
                             ? "border-emerald-500 bg-emerald-50 text-emerald-800"
                             : "border-red-500 bg-red-50 text-red-800"
-                          : "border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
+                          : "border-indigo-100 bg-[#F8F7FF]/60 text-gray-600 hover:bg-indigo-50"
                       }`}
                     >
                       <span className="flex items-center gap-2">
@@ -1751,12 +1759,12 @@ export default function TeacherAttendancePage() {
               )}
             </div>
 
-            <div className="flex justify-end gap-3 pt-1">
+            <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={closeEdit}
                 disabled={updating}
-                className="rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancel
               </button>
@@ -1768,7 +1776,7 @@ export default function TeacherAttendancePage() {
                   editStatus === editTarget.status ||
                   (editStatus !== "PRESENT" && editStatus !== "ABSENT")
                 }
-                className="flex items-center gap-2 rounded-lg bg-[#3730A3] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {updating ? (
                   <Loader2 size={16} className="animate-spin" />

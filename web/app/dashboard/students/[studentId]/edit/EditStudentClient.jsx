@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import {
+    AlertCircle,
     ArrowLeft,
     BookOpen,
     CalendarDays,
@@ -29,7 +30,13 @@ import { SectionCard } from "@/components/dashboard/widgets";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const inputClassName =
-    "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
+    "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
+
+const primaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+
+const secondaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60";
 
 const formatDate = (date) => {
     if (!date) return "Not provided";
@@ -535,7 +542,7 @@ export default function EditStudentClient() {
 
     if (loading) {
         return (
-            <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-gray-500">
+            <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2.5 rounded-2xl border border-indigo-100/70 bg-white p-6 text-sm text-gray-500 shadow-sm">
                 <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
                 Loading student details...
             </div>
@@ -553,18 +560,20 @@ export default function EditStudentClient() {
                     Back to Students
                 </Link>
 
-                <div className="flex flex-col items-center px-4 py-12 text-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
-                        <User className="h-7 w-7" />
+                <div className="rounded-2xl border border-red-200 bg-red-50 p-5 sm:p-6">
+                    <div className="flex flex-col items-center text-center">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+                            <AlertCircle className="h-7 w-7" />
+                        </div>
+
+                        <h2 className="mt-4 text-xl font-semibold tracking-tight text-red-800">
+                            Student Not Available
+                        </h2>
+
+                        <p className="mt-1 max-w-md break-words text-sm text-red-700">
+                            {error || "Student not found."}
+                        </p>
                     </div>
-
-                    <h2 className="mt-4 text-xl font-semibold text-gray-800">
-                        Student Not Available
-                    </h2>
-
-                    <p className="mt-1 max-w-md text-sm text-gray-500">
-                        {error || "Student not found."}
-                    </p>
                 </div>
             </div>
         );
@@ -604,11 +613,11 @@ export default function EditStudentClient() {
                     Back to Student Details
                 </Link>
 
-                <h2 className="mt-4 text-2xl font-bold text-gray-900 sm:text-3xl">
+                <h2 className="mt-4 text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                     Edit Student
                 </h2>
 
-                <p className="mt-2 text-sm text-gray-500 sm:text-base">
+                <p className="mt-1.5 break-words text-sm leading-relaxed text-gray-500 sm:text-base">
                     Update {student.name}&apos;s information. Payment details
                     are managed separately from Payment Collection.
                 </p>
@@ -746,7 +755,7 @@ export default function EditStudentClient() {
                                 onChange={handleChange("academicYear")}
                                 required
                                 disabled={academicLoading}
-                                className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
+                                className={`${inputClassName} disabled:bg-gray-50`}
                             >
                                 <option value="" disabled>
                                     {academicLoading
@@ -776,7 +785,7 @@ export default function EditStudentClient() {
                             </select>
 
                             {yearUnmatched && (
-                                <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                                <p className="mt-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                                     Existing academic year &quot;
                                     {form.academicYear}&quot; does not match
                                     any active academic year record. It will
@@ -805,7 +814,7 @@ export default function EditStudentClient() {
                                 onChange={handleClassSelect}
                                 required={!classUnmatched}
                                 disabled={academicLoading}
-                                className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
+                                className={`${inputClassName} disabled:bg-gray-50`}
                             >
                                 <option value="" disabled>
                                     {academicLoading
@@ -826,7 +835,7 @@ export default function EditStudentClient() {
                             </select>
 
                             {classUnmatched && (
-                                <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                                <p className="mt-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                                     Existing class &quot;{form.className}
                                     &quot; does not match any active class
                                     record. Select a valid class to manage
@@ -857,7 +866,7 @@ export default function EditStudentClient() {
                                     !selectedClassId ||
                                     sectionsLoading
                                 }
-                                className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
+                                className={`${inputClassName} disabled:bg-gray-50`}
                             >
                                 <option value="" disabled>
                                     {!selectedClassId
@@ -891,7 +900,7 @@ export default function EditStudentClient() {
                             </select>
 
                             {classUnmatched && form.sectionName && (
-                                <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                                <p className="mt-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                                     Existing section &quot;{form.sectionName}
                                     &quot; will be kept as-is. Select a
                                     matching class to manage sections.
@@ -899,7 +908,7 @@ export default function EditStudentClient() {
                             )}
 
                             {sectionUnmatched && (
-                                <p className="mt-1 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-700">
+                                <p className="mt-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
                                     Existing section &quot;{form.sectionName}
                                     &quot; does not match any active section
                                     of the selected class. Select a valid
@@ -945,7 +954,7 @@ export default function EditStudentClient() {
                                 value={student.studentId || ""}
                                 readOnly
                                 aria-readonly="true"
-                                className={`${inputClassName} bg-gray-50 text-gray-600`}
+                                className={`${inputClassName} bg-indigo-50/40 text-gray-500`}
                             />
                         </FormField>
 
@@ -958,7 +967,7 @@ export default function EditStudentClient() {
                                 value={formatDate(student.admissionDate)}
                                 readOnly
                                 aria-readonly="true"
-                                className={`${inputClassName} bg-gray-50 text-gray-600`}
+                                className={`${inputClassName} bg-indigo-50/40 text-gray-500`}
                             />
                         </FormField>
                     </div>
@@ -1027,7 +1036,7 @@ export default function EditStudentClient() {
                                 value={student.loginEmail || "Not provided"}
                                 readOnly
                                 aria-readonly="true"
-                                className={`${inputClassName} bg-gray-50 text-gray-600`}
+                                className={`${inputClassName} bg-indigo-50/40 text-gray-500`}
                             />
                         </FormField>
 
@@ -1077,10 +1086,10 @@ export default function EditStudentClient() {
                 </SectionCard>
 
                 {/* Form Actions */}
-                <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <Link
                         href={`/dashboard/students/${studentId}`}
-                        className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
                     >
                         <X className="h-4 w-4" />
                         Cancel
@@ -1089,7 +1098,7 @@ export default function EditStudentClient() {
                     <button
                         type="submit"
                         disabled={isSaving}
-                        className="flex items-center justify-center gap-2 rounded-lg bg-[#3730A3] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className={`${primaryButtonClassName} w-full sm:w-auto`}
                     >
                         {isSaving ? (
                             <Loader2 className="h-4 w-4 animate-spin" />

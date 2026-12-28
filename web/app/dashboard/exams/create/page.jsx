@@ -16,9 +16,15 @@ import { toast } from "sonner";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const inputClass =
-    "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100";
+    "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
 
-const labelClass = "mb-2 block text-sm font-semibold text-gray-700";
+const labelClass = "mb-2 block text-sm font-medium text-gray-700";
+
+const primaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+
+const secondaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60";
 
 const CreateExamPage = () => {
     const router = useRouter();
@@ -167,41 +173,43 @@ const CreateExamPage = () => {
 
     if (referenceLoading) {
         return (
-            <div className="flex items-center justify-center gap-2 py-24 text-sm text-gray-500">
+            <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-sm text-gray-500">
                 <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
-                Loading reference data...
+                <span>Loading reference data...</span>
             </div>
         );
     }
 
     if (referenceError) {
         return (
-            <div className="flex flex-col items-center px-4 py-24 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-                    <AlertCircle size={22} />
+            <div className="mx-auto max-w-5xl">
+                <div className="flex flex-col items-start gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700 sm:flex-row sm:items-center sm:p-6">
+                    <AlertCircle className="h-5 w-5 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                        <h4 className="text-sm font-semibold text-red-800">
+                            Failed to load reference data
+                        </h4>
+                        <p className="mt-1 break-words text-sm leading-relaxed">
+                            {referenceError}
+                        </p>
+                    </div>
+                    <button
+                        onClick={() => window.location.reload()}
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                    >
+                        Try again
+                    </button>
                 </div>
-                <h4 className="mt-4 text-sm font-semibold text-gray-800">
-                    Failed to load reference data
-                </h4>
-                <p className="mt-1 max-w-md text-sm text-gray-500">
-                    {referenceError}
-                </p>
-                <button
-                    onClick={() => window.location.reload()}
-                    className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-                >
-                    Try again
-                </button>
             </div>
         );
     }
 
     return (
-        <div className="mx-auto max-w-5xl space-y-7">
+        <div className="mx-auto max-w-5xl space-y-6">
             <div>
                 <Link
                     href="/dashboard/exams"
-                    className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-indigo-600"
+                    className="mb-4 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-[#3730A3]"
                 >
                     <ArrowLeft size={17} />
                     Back to Exams
@@ -209,34 +217,34 @@ const CreateExamPage = () => {
 
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex items-center gap-4">
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-[#3730A3] sm:h-14 sm:w-14">
                             <ClipboardList size={27} />
                         </div>
-                        <div>
-                            <h1 className="text-2xl font-bold text-gray-900">
+                        <div className="min-w-0">
+                            <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                                 Create Exam
                             </h1>
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
                                 Create one exam across multiple classes and
                                 sections.
                             </p>
                         </div>
                     </div>
 
-                    <div className="w-fit rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-600">
+                    <div className="w-fit rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-semibold text-[#3730A3]">
                         ADMIN PANEL
                     </div>
                 </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-                <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
-                    <div className="mb-6 flex items-center gap-3 border-b border-gray-100 pb-5">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <section className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6">
+                    <div className="mb-6 flex items-center gap-3 border-b border-indigo-50 pb-5">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-[#3730A3]">
                             <ClipboardList size={20} />
                         </div>
                         <div>
-                            <h2 className="font-bold text-gray-900">
+                            <h2 className="font-bold text-[#1F2937]">
                                 Exam Information
                             </h2>
                             <p className="text-xs text-gray-500">
@@ -358,17 +366,17 @@ const CreateExamPage = () => {
                     </div>
                 </section>
 
-                <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
-                    <div className="mb-6 flex items-center justify-between gap-3 border-b border-gray-100 pb-5">
+                <section className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6">
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-indigo-50 pb-5">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#3730A3]">
                                 <CalendarDays size={20} />
                             </div>
                             <div>
-                                <h2 className="font-bold text-gray-900">
+                                <h2 className="font-bold text-[#1F2937]">
                                     Classes & Sections *
                                 </h2>
-                                <p className="text-xs text-gray-500">
+                                <p className="text-xs leading-relaxed text-gray-500">
                                     Each selected combination gets its own
                                     subject configuration and result.
                                 </p>
@@ -380,9 +388,9 @@ const CreateExamPage = () => {
                     </div>
 
                     {classes.length === 0 ? (
-                        <p className="py-6 text-center text-sm text-gray-500">
+                        <div className="rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center text-sm text-gray-500">
                             No active classes found. Create classes first.
-                        </p>
+                        </div>
                     ) : (
                         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {classes.map((cls) => {
@@ -394,7 +402,7 @@ const CreateExamPage = () => {
                                 return (
                                     <div
                                         key={cls.classId}
-                                        className="rounded-xl border border-indigo-50 p-4"
+                                        className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4"
                                     >
                                         <p className="mb-3 text-sm font-semibold text-gray-800">
                                             {cls.name}
@@ -427,8 +435,8 @@ const CreateExamPage = () => {
                                                                 }
                                                                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                                                                     active
-                                                                        ? "bg-[#3730A3] text-white"
-                                                                        : "border border-gray-200 bg-white text-gray-600 hover:bg-indigo-50"
+                                                                        ? "bg-[#3730A3] text-white shadow-sm"
+                                                                        : "border border-indigo-100 bg-white text-[#3730A3] hover:bg-indigo-50"
                                                                 }`}
                                                             >
                                                                 {section.name}
@@ -445,10 +453,10 @@ const CreateExamPage = () => {
                     )}
                 </section>
 
-                <div className="flex flex-col-reverse gap-3 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:flex-row sm:justify-end sm:p-6">
+                <div className="flex flex-col-reverse gap-3 rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:flex-row sm:justify-end sm:p-6">
                     <Link
                         href="/dashboard/exams"
-                        className="rounded-xl border border-gray-200 px-6 py-3 text-center text-sm font-semibold text-gray-600 transition hover:bg-gray-50"
+                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
                     >
                         Cancel
                     </Link>
@@ -456,7 +464,7 @@ const CreateExamPage = () => {
                     <button
                         type="submit"
                         disabled={loading}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className={`${primaryButtonClassName} w-full sm:w-auto`}
                     >
                         {loading ? (
                             <Loader2 size={18} className="animate-spin" />

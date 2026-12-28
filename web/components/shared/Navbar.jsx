@@ -63,6 +63,9 @@ const getGreeting = () => {
   return "Welcome Back";
 };
 
+const focusRingClassName =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-300 focus-visible:ring-offset-2";
+
 const Navbar = () => {
   const router = useRouter();
 
@@ -121,9 +124,12 @@ const Navbar = () => {
   const renderAvatar = () => (
     <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#3730A3] to-[#6366F1] text-sm font-bold text-white shadow-md">
       {user?.image ? (
-        <img
+        <Image
           src={user.image}
           alt={user?.name || "Profile"}
+          width={36}
+          height={36}
+          unoptimized
           className="h-full w-full object-cover"
         />
       ) : (
@@ -138,12 +144,15 @@ const Navbar = () => {
   const renderUserDropdown = (mobile = false) => (
     <div className={`relative ${mobile ? "w-full" : ""}`}>
       <button
+        type="button"
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-        className={`flex items-center gap-2 rounded-full border border-indigo-100 bg-white p-1.5 pr-3 transition hover:border-indigo-300 hover:bg-indigo-50 ${
+        aria-haspopup="menu"
+        aria-expanded={isDropdownOpen}
+        className={`flex items-center gap-2 rounded-full border border-indigo-100 bg-white p-1.5 pr-3 transition hover:border-indigo-200 hover:bg-indigo-50/60 ${focusRingClassName} ${
           mobile ? "w-full justify-between" : ""
         }`}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 items-center gap-2">
           {renderAvatar()}
 
           <div className="max-w-[105px] text-left">
@@ -151,7 +160,7 @@ const Navbar = () => {
               {user?.name}
             </p>
 
-            <p className="text-[11px] font-medium text-indigo-600">
+            <p className="truncate text-[11px] font-medium text-indigo-600">
               {userRole}
             </p>
           </div>
@@ -159,7 +168,7 @@ const Navbar = () => {
 
         <ChevronDown
           size={16}
-          className={`text-gray-400 transition-transform ${
+          className={`shrink-0 text-gray-400 transition-transform ${
             isDropdownOpen ? "rotate-180" : ""
           }`}
         />
@@ -167,8 +176,10 @@ const Navbar = () => {
 
       {isDropdownOpen && (
         <div
-          className={`absolute right-0 top-full z-[60] mt-3 w-[270px] overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-2xl shadow-indigo-200/40 ${
-            mobile ? "relative right-auto mt-2 w-full" : ""
+          className={`overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-2xl shadow-indigo-200/40 ${
+            mobile
+              ? "relative mt-2 w-full"
+              : "absolute right-0 top-full z-[60] mt-2 w-[280px] max-w-[calc(100vw-2rem)]"
           }`}
         >
           {/* Account Information */}
@@ -176,9 +187,12 @@ const Navbar = () => {
             <div className="mb-3 flex items-center gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-white/30 bg-white/20 text-lg font-bold text-white">
                 {user?.image ? (
-                  <img
+                  <Image
                     src={user.image}
                     alt={user?.name || "Profile"}
+                    width={48}
+                    height={48}
+                    unoptimized
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -209,7 +223,7 @@ const Navbar = () => {
               <Link
                 href={dashboardRoute}
                 onClick={closeMenus}
-                className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-indigo-50 hover:text-[#3730A3]"
+                className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-indigo-50 hover:text-[#3730A3] ${focusRingClassName}`}
               >
                 <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-[#3730A3]">
                   <LayoutDashboard size={19} />
@@ -223,7 +237,7 @@ const Navbar = () => {
             <Link
               href={profileRoute}
               onClick={closeMenus}
-              className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-indigo-50 hover:text-[#3730A3]"
+              className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-gray-700 transition hover:bg-indigo-50 hover:text-[#3730A3] ${focusRingClassName}`}
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-[#3730A3]">
                 <UserCircle size={19} />
@@ -236,9 +250,10 @@ const Navbar = () => {
 
             {/* Logout */}
             <button
+              type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+              className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50 ${focusRingClassName}`}
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-50">
                 <LogOut size={18} />
@@ -257,13 +272,13 @@ const Navbar = () => {
       <nav className="border-b border-indigo-100/80 bg-white/90 shadow-[0_8px_30px_rgba(55,48,163,0.08)] backdrop-blur-2xl">
 
         {/* Main Navbar */}
-        <div className="relative mx-auto flex min-h-[82px] max-w-[1500px] items-center px-4 sm:px-6 lg:min-h-[96px] lg:px-8">
+        <div className="relative mx-auto flex min-h-[82px] max-w-[1500px] items-center gap-3 px-4 sm:px-6 lg:min-h-[96px] lg:px-8">
 
           {/* Logo */}
           <Link
             href="/"
             onClick={closeMenus}
-            className="relative z-20 flex shrink-0 items-center"
+            className={`relative z-20 flex shrink-0 items-center rounded-xl ${focusRingClassName}`}
             aria-label="School Diary Home"
           >
             <Image
@@ -272,18 +287,18 @@ const Navbar = () => {
               width={400}
               height={140}
               priority
-              className="h-[76px] w-auto max-w-[230px] object-contain sm:h-[86px] sm:max-w-[270px] lg:h-[104px] lg:max-w-[330px]"
-              sizes="(max-width: 640px) 230px, 330px"
+              className="h-16 w-auto max-w-[200px] object-contain sm:h-[74px] sm:max-w-[240px] lg:h-[86px] lg:max-w-[270px] xl:h-[100px] xl:max-w-[320px]"
+              sizes="(max-width: 640px) 200px, (max-width: 1024px) 270px, 320px"
             />
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="absolute left-1/2 hidden -translate-x-1/2 items-center justify-center gap-5 rounded-full border border-indigo-100/70 bg-indigo-50/40 px-5 py-2 lg:flex xl:gap-7">
+          <div className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center justify-center gap-4 rounded-full border border-indigo-100/70 bg-indigo-50/50 px-4 py-2 lg:flex xl:gap-6 xl:px-5">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
-                className="group relative whitespace-nowrap py-1.5 text-[13px] font-semibold text-gray-600 transition-colors hover:text-[#3730A3] xl:text-sm"
+                className={`group relative whitespace-nowrap rounded-md py-1.5 text-[13px] font-semibold text-gray-600 transition-colors hover:text-[#3730A3] xl:text-sm ${focusRingClassName}`}
               >
                 {link.name}
 
@@ -321,7 +336,7 @@ const Navbar = () => {
               ) : (
                 <Link
                   href="/login"
-                  className="group flex items-center gap-2 rounded-full bg-[#3730A3] px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-200 transition hover:bg-[#312E81]"
+                  className={`group flex items-center gap-2 rounded-full bg-[#3730A3] px-5 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:bg-[#312E81] ${focusRingClassName}`}
                 >
                   Login
                   <ArrowUpRight
@@ -334,13 +349,15 @@ const Navbar = () => {
 
             {/* Menu Toggle */}
             <button
+              type="button"
               onClick={() => {
                 setIsOpen(!isOpen);
                 setIsDropdownOpen(false);
               }}
-              className="flex shrink-0 items-center justify-center rounded-xl bg-indigo-50 p-2.5 text-[#3730A3] transition hover:bg-indigo-100 lg:hidden"
+              className={`flex shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50/70 p-2.5 text-[#3730A3] transition hover:bg-indigo-100 lg:hidden ${focusRingClassName}`}
               aria-label={isOpen ? "Close menu" : "Open menu"}
               aria-expanded={isOpen}
+              aria-controls="mobile-nav-menu"
             >
               {isOpen ? <X size={23} /> : <Menu size={23} />}
             </button>
@@ -349,8 +366,11 @@ const Navbar = () => {
 
         {/* Expanded Navigation Menu */}
         {isOpen && (
-          <div className="border-t border-indigo-100 bg-white px-4 py-4 shadow-lg sm:px-6 lg:hidden">
-            <div className="mx-auto flex max-w-[1500px] flex-col gap-2">
+          <div
+            id="mobile-nav-menu"
+            className="max-h-[calc(100dvh-82px)] overflow-y-auto border-t border-indigo-100 bg-white/95 px-4 py-4 shadow-xl shadow-indigo-100/30 backdrop-blur-xl sm:px-6 lg:hidden"
+          >
+            <div className="mx-auto flex max-w-[1500px] flex-col gap-1">
 
               {/* Navigation Links */}
               {navLinks.map((link) => (
@@ -358,7 +378,7 @@ const Navbar = () => {
                   key={link.name}
                   href={link.href}
                   onClick={closeMenus}
-                  className="rounded-xl px-4 py-3 text-sm font-semibold text-gray-600 transition hover:bg-indigo-50 hover:text-[#3730A3]"
+                  className={`rounded-xl px-4 py-3 text-sm font-semibold text-gray-600 transition hover:bg-indigo-50 hover:text-[#3730A3] ${focusRingClassName}`}
                 >
                   {link.name}
                 </Link>
@@ -369,13 +389,13 @@ const Navbar = () => {
                 <div className="mt-3 flex flex-col gap-3 border-t border-indigo-100 pt-4">
 
                   {/* Mobile Welcome */}
-                  <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-indigo-50 to-sky-50 p-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+                  <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-indigo-50 to-indigo-100/60 p-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-600">
                       <Sparkles size={19} />
                     </div>
 
-                    <div>
-                      <p className="text-sm font-extrabold text-gray-800">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-extrabold text-gray-800">
                         {getGreeting()}, {firstName}!
                       </p>
 
@@ -391,7 +411,7 @@ const Navbar = () => {
                 <Link
                   href="/login"
                   onClick={closeMenus}
-                  className="mt-3 flex items-center justify-center gap-2 rounded-full bg-[#3730A3] px-6 py-3 font-bold text-white transition hover:bg-[#312E81]"
+                  className={`mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 ${focusRingClassName}`}
                 >
                   Login
                   <ArrowUpRight size={18} />

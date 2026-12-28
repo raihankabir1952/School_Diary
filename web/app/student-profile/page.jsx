@@ -25,11 +25,15 @@ import {
     Upload,
     Trash2,
 } from "lucide-react";
+import Image from "next/image";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { uploadImage } from "@/lib/uploadImage";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const inputClassName =
+    "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
 
 // Format Date For Display
 const formatDate = (date) => {
@@ -50,7 +54,7 @@ const formatDate = (date) => {
 // Display Value
 function DisplayValue({ value }) {
     return (
-        <div className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        <div className="break-words rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-2.5 text-sm text-gray-700">
             {value || "Not provided"}
         </div>
     );
@@ -60,7 +64,7 @@ function DisplayValue({ value }) {
 function FieldLabel({ icon: Icon, label }) {
     return (
         <label className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
-            <Icon className="h-4 w-4 text-red-700" />
+            <Icon className="h-4 w-4 text-[#3730A3]" />
             {label}
         </label>
     );
@@ -95,7 +99,7 @@ function EditField({
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={placeholder}
                     rows={3}
-                    className="w-full resize-none rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                    className={`${inputClassName} resize-none`}
                 />
             ) : (
                 <input
@@ -103,7 +107,7 @@ function EditField({
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     placeholder={placeholder}
-                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                    className={inputClassName}
                 />
             )}
         </div>
@@ -498,8 +502,11 @@ export default function StudentProfilePage() {
     // Loading State
     if (loading) {
         return (
-            <div className="flex min-h-[60vh] items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-red-700" />
+            <div className="flex min-h-[70vh] items-center justify-center px-4 pt-28 lg:pt-36">
+                <div className="flex flex-col items-center gap-3">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#3730A3]" />
+                    <p className="text-sm text-gray-500">Loading profile...</p>
+                </div>
             </div>
         );
     }
@@ -507,159 +514,172 @@ export default function StudentProfilePage() {
     // Error State
     if (!student) {
         return (
-            <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-                <User className="h-14 w-14 text-gray-400" />
+            <section className="min-h-screen bg-[#F8F7FF] px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
+                <div className="mx-auto w-full max-w-5xl">
+                    <div className="rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
+                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-[#3730A3]">
+                            <User className="h-7 w-7" />
+                        </div>
 
-                <h2 className="text-xl font-semibold text-gray-800">
-                    Profile Not Available
-                </h2>
+                        <h2 className="mt-4 text-lg font-semibold text-[#1F2937]">
+                            Profile Not Available
+                        </h2>
 
-                <p className="text-sm text-gray-500">
-                    Please login with your student account.
-                </p>
-            </div>
+                        <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-gray-500">
+                            Please login with your student account.
+                        </p>
+                    </div>
+                </div>
+            </section>
         );
     }
 
     return (
-        <div className="mx-auto max-w-5xl space-y-6 pt-28 pb-10">
-            {/* Page Header */}
-            <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                    My Profile
-                </h1>
+        <section className="min-h-screen bg-[#F8F7FF] px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
+            <div className="mx-auto w-full max-w-5xl space-y-6">
+                {/* Page Header */}
+                <header>
+                    <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
+                        My Profile
+                    </h1>
 
-                <p className="mt-1 text-sm text-gray-500">
-                    View and manage your personal and account information.
-                </p>
-            </div>
+                    <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
+                        View and manage your personal and account information.
+                    </p>
+                </header>
 
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-                {/* Profile Header */}
-                <div className="bg-gradient-to-r from-red-950 to-red-800 px-6 py-8 sm:px-8">
-                    <div className="flex flex-col items-center justify-between gap-5 sm:flex-row">
-                        <div className="flex flex-col items-center gap-5 sm:flex-row">
+                <div className="overflow-hidden rounded-2xl border border-indigo-100/70 bg-white shadow-sm">
+                    {/* Profile Header */}
+                    <div className="bg-gradient-to-r from-[#312E81] via-[#3730A3] to-[#4F46E5] px-5 py-6 sm:px-8 sm:py-8">
+                        <div className="flex flex-col items-center justify-between gap-5 sm:flex-row sm:items-center">
+                            <div className="flex flex-col items-center gap-5 sm:flex-row">
 
-                            {/* Profile Image */}
-                            <div className="flex flex-col items-center gap-3">
-                                <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/20 bg-white text-red-900">
-                                    {previewImage || profileImage ? (
-                                        <img
-                                            src={previewImage || profileImage}
-                                            alt={student.name}
-                                            className="h-full w-full object-cover"
-                                        />
-                                    ) : (
-                                        <User className="h-12 w-12" />
-                                    )}
-                                </div>
+                                {/* Profile Image */}
+                                <div className="flex flex-col items-center gap-3">
+                                    <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/25 bg-white text-[#3730A3]">
+                                        {previewImage || profileImage ? (
+                                            <Image
+                                                src={previewImage || profileImage}
+                                                alt={student.name || "Student"}
+                                                width={96}
+                                                height={96}
+                                                unoptimized
+                                                className="h-full w-full object-cover"
+                                            />
+                                        ) : (
+                                            <User className="h-12 w-12" />
+                                        )}
+                                    </div>
 
-                                <input
-                                    ref={imageInputRef}
-                                    type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={handleImageSelect}
-                                    className="hidden"
-                                />
+                                    <input
+                                        ref={imageInputRef}
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp"
+                                        onChange={handleImageSelect}
+                                        className="hidden"
+                                    />
 
-                                <div className="flex flex-wrap items-center justify-center gap-2">
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            imageInputRef.current?.click()
-                                        }
-                                        disabled={
-                                            uploadingImage || removingImage
-                                        }
-                                        className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-medium text-red-900 transition hover:bg-red-50 disabled:opacity-60"
-                                    >
-                                        <Upload className="h-3.5 w-3.5" />
-                                        Change Photo
-                                    </button>
-
-                                    {profileImage && !selectedImage && (
+                                    <div className="flex flex-wrap items-center justify-center gap-2">
                                         <button
                                             type="button"
-                                            onClick={handleRemoveProfileImage}
+                                            onClick={() =>
+                                                imageInputRef.current?.click()
+                                            }
                                             disabled={
                                                 uploadingImage || removingImage
                                             }
-                                            className="flex items-center gap-1.5 rounded-lg border border-white/40 px-3 py-2 text-xs font-medium text-white transition hover:bg-white/10 disabled:opacity-60"
+                                            className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
                                         >
-                                            <Trash2 className="h-3.5 w-3.5" />
-                                            {removingImage
-                                                ? "Removing..."
-                                                : "Remove"}
-                                        </button>
-                                    )}
-                                </div>
-
-                                {selectedImage && (
-                                    <div className="flex items-center gap-2">
-                                        <button
-                                            type="button"
-                                            onClick={handleUploadProfileImage}
-                                            disabled={uploadingImage}
-                                            className="rounded-lg bg-green-600 px-3 py-2 text-xs font-medium text-white transition hover:bg-green-700 disabled:opacity-60"
-                                        >
-                                            {uploadingImage
-                                                ? "Uploading..."
-                                                : "Save Photo"}
+                                            <Upload className="h-3.5 w-3.5" />
+                                            Change Photo
                                         </button>
 
-                                        <button
-                                            type="button"
-                                            onClick={handleCancelImage}
-                                            disabled={uploadingImage}
-                                            className="rounded-lg bg-white/15 px-3 py-2 text-xs font-medium text-white transition hover:bg-white/25 disabled:opacity-60"
-                                        >
-                                            Cancel
-                                        </button>
+                                        {profileImage && !selectedImage && (
+                                            <button
+                                                type="button"
+                                                onClick={handleRemoveProfileImage}
+                                                disabled={
+                                                    uploadingImage || removingImage
+                                                }
+                                                className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                            >
+                                                <Trash2 className="h-3.5 w-3.5" />
+                                                {removingImage
+                                                    ? "Removing..."
+                                                    : "Remove"}
+                                            </button>
+                                        )}
                                     </div>
-                                )}
 
-                                <p className="text-xs text-red-100">
-                                    JPG, PNG or WEBP. Maximum 5 MB.
-                                </p>
-                            </div>
+                                    {selectedImage && (
+                                        <div className="flex flex-wrap items-center justify-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={handleUploadProfileImage}
+                                                disabled={uploadingImage}
+                                                className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#3730A3] shadow-sm transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
+                                            >
+                                                {uploadingImage && (
+                                                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                                )}
+                                                {uploadingImage
+                                                    ? "Uploading..."
+                                                    : "Save Photo"}
+                                            </button>
 
-                            {/* Student Information */}
-                            <div className="text-center sm:text-left">
-                                <h2 className="text-2xl font-bold text-white">
-                                    {student.name}
-                                </h2>
+                                            <button
+                                                type="button"
+                                                onClick={handleCancelImage}
+                                                disabled={uploadingImage}
+                                                className="rounded-lg border border-white/30 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
+                                            >
+                                                Cancel
+                                            </button>
+                                        </div>
+                                    )}
 
-                                <p className="mt-1 text-sm text-red-100">
-                                    {student.loginEmail}
-                                </p>
+                                    <p className="text-xs text-indigo-200">
+                                        JPG, PNG or WEBP. Maximum 5 MB.
+                                    </p>
+                                </div>
 
-                                <div className="mt-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">
-                                    <GraduationCap className="h-4 w-4" />
-                                    Student
+                                {/* Student Information */}
+                                <div className="min-w-0 text-center sm:text-left">
+                                    <h2 className="break-words text-xl font-bold text-white sm:text-2xl">
+                                        {student.name}
+                                    </h2>
+
+                                    <p className="mt-1 break-all text-sm text-indigo-100">
+                                        {student.loginEmail}
+                                    </p>
+
+                                    <div className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">
+                                        <GraduationCap className="h-4 w-4" />
+                                        Student
+                                    </div>
                                 </div>
                             </div>
+
+                            {/* Edit Profile Button */}
+                            {!isEditing && (
+                                <button
+                                    type="button"
+                                    onClick={handleEditProfile}
+                                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-[#3730A3] shadow-sm transition hover:bg-indigo-50"
+                                >
+                                    <Pencil className="h-4 w-4" />
+                                    Edit Profile
+                                </button>
+                            )}
                         </div>
-
-                        {/* Edit Profile Button */}
-                        {!isEditing && (
-                            <button
-                                type="button"
-                                onClick={handleEditProfile}
-                                className="flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-medium text-red-900 transition hover:bg-red-50"
-                            >
-                                <Pencil className="h-4 w-4" />
-                                Edit Profile
-                            </button>
-                        )}
                     </div>
-                </div>
 
-                <div className="space-y-8 p-6 sm:p-8">
+                    <div className="space-y-8 p-5 sm:p-8">
 
                     {/* Personal Information */}
                     <section>
                         <div className="mb-5">
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-base font-semibold tracking-tight text-[#1F2937] sm:text-lg">
                                 Personal Information
                             </h3>
 
@@ -750,12 +770,12 @@ export default function StudentProfilePage() {
                         </div>
                     </section>
 
-                    <div className="border-t border-gray-100" />
+                    <div className="border-t border-indigo-50" />
 
                     {/* Academic Information */}
                     <section>
                         <div className="mb-5">
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-base font-semibold tracking-tight text-[#1F2937] sm:text-lg">
                                 Academic Information
                             </h3>
 
@@ -803,17 +823,17 @@ export default function StudentProfilePage() {
                         </div>
                     </section>
 
-                    <div className="border-t border-gray-100" />
+                    <div className="border-t border-indigo-50" />
 
                     {/* Guardian Information */}
                     <section>
                         <div className="mb-5">
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-base font-semibold tracking-tight text-[#1F2937] sm:text-lg">
                                 Guardian Information
                             </h3>
 
                             <p className="mt-1 text-sm text-gray-500">
-                                Your guardian's contact information.
+                                Your guardian&apos;s contact information.
                             </p>
                         </div>
 
@@ -902,14 +922,14 @@ export default function StudentProfilePage() {
                     {/* Edit Profile Actions */}
                     {isEditing && (
                         <>
-                            <div className="border-t border-gray-100" />
+                            <div className="border-t border-indigo-50" />
 
                             <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
                                 <button
                                     type="button"
                                     onClick={handleCancelEdit}
                                     disabled={savingProfile}
-                                    className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     <X className="h-4 w-4" />
                                     Cancel
@@ -919,7 +939,7 @@ export default function StudentProfilePage() {
                                     type="button"
                                     onClick={handleSaveProfile}
                                     disabled={savingProfile}
-                                    className="flex items-center justify-center gap-2 rounded-lg bg-red-800 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {savingProfile ? (
                                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -935,12 +955,12 @@ export default function StudentProfilePage() {
                         </>
                     )}
 
-                    <div className="border-t border-gray-100" />
+                    <div className="border-t border-indigo-50" />
 
                     {/* Account Information */}
                     <section>
                         <div className="mb-5">
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-base font-semibold tracking-tight text-[#1F2937] sm:text-lg">
                                 Account Information
                             </h3>
 
@@ -962,9 +982,9 @@ export default function StudentProfilePage() {
                                     label="Account Status"
                                 />
 
-                                <div className="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+                                <div className="flex items-center gap-2 rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-2.5 text-sm text-gray-700">
                                     <span
-                                        className={`h-2 w-2 rounded-full ${
+                                        className={`h-2 w-2 shrink-0 rounded-full ${
                                             student.accountStatus === "ACTIVE"
                                                 ? "bg-green-500"
                                                 : "bg-red-500"
@@ -983,12 +1003,12 @@ export default function StudentProfilePage() {
                         </div>
                     </section>
 
-                    <div className="border-t border-gray-100" />
+                    <div className="border-t border-indigo-50" />
 
                     {/* Security / Change Password */}
                     <section>
                         <div className="mb-5">
-                            <h3 className="text-lg font-semibold text-gray-900">
+                            <h3 className="text-base font-semibold tracking-tight text-[#1F2937] sm:text-lg">
                                 Security
                             </h3>
 
@@ -1017,7 +1037,7 @@ export default function StudentProfilePage() {
                                         }
                                         placeholder="Enter current password"
                                         autoComplete="current-password"
-                                        className="w-full rounded-lg border border-gray-300 px-4 py-3 pr-12 text-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                                        className={`${inputClassName} pr-12`}
                                     />
 
                                     <button
@@ -1025,7 +1045,7 @@ export default function StudentProfilePage() {
                                         onClick={() =>
                                             setShowPasswords(!showPasswords)
                                         }
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 transition hover:text-red-700"
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-gray-400 transition hover:text-[#3730A3]"
                                         aria-label={
                                             showPasswords
                                                 ? "Hide passwords"
@@ -1056,7 +1076,7 @@ export default function StudentProfilePage() {
                                     }
                                     placeholder="Enter new password"
                                     autoComplete="new-password"
-                                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                                    className={inputClassName}
                                 />
 
                                 <p className="mt-1 text-xs text-gray-500">
@@ -1079,7 +1099,7 @@ export default function StudentProfilePage() {
                                     }
                                     placeholder="Confirm your new password"
                                     autoComplete="new-password"
-                                    className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                                    className={inputClassName}
                                 />
                             </div>
 
@@ -1088,7 +1108,7 @@ export default function StudentProfilePage() {
                                 <button
                                     type="submit"
                                     disabled={changingPassword}
-                                    className="flex items-center gap-2 rounded-lg bg-red-800 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                                 >
                                     {changingPassword ? (
                                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -1105,6 +1125,7 @@ export default function StudentProfilePage() {
                     </section>
                 </div>
             </div>
-        </div>
+            </div>
+        </section>
     );
 }

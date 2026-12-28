@@ -20,9 +20,15 @@ import { Badge, SectionCard } from "@/components/dashboard/widgets";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const inputClass =
-    "w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
+    "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
 
-const labelClass = "mb-2 block text-sm font-semibold text-gray-700";
+const labelClass = "mb-2 block text-sm font-medium text-gray-700";
+
+const primaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+
+const secondaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60";
 
 const examStatusStyles = {
     DRAFT: "bg-gray-100 text-gray-600",
@@ -361,26 +367,65 @@ export default function ExamDetailsClient() {
         (item) => comboKey(item) === activeComboKey
     );
 
+    if (loading) {
+        return (
+            <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-sm text-gray-500">
+                <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
+                <span>Loading exam details...</span>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="flex flex-col items-start gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700 sm:flex-row sm:items-center sm:p-6">
+                <AlertCircle className="h-5 w-5 shrink-0" />
+                <div className="min-w-0 flex-1">
+                    <h4 className="text-sm font-semibold text-red-800">
+                        Failed to load exam
+                    </h4>
+                    <p className="mt-1 break-words text-sm leading-relaxed">{error}</p>
+                </div>
+                <button
+                    onClick={() => setReloadKey((key) => key + 1)}
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100"
+                >
+                    Try again
+                </button>
+            </div>
+        );
+    }
+
+    if (!exam) return null;
+
+    const combinations = exam.classSections || [];
+    const activeCombo =
+        combinations.find((item) => comboKey(item) === activeComboKey) ||
+        null;
+    const overviewCombo = overview?.combinations?.find(
+        (item) => comboKey(item) === activeComboKey
+    );
+
     return (
         <div className="space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
+            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+                <div className="min-w-0">
                     <Link
                         href="/dashboard/exams"
-                        className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-indigo-600"
+                        className="mb-3 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-[#3730A3]"
                     >
                         <ArrowLeft size={17} />
                         Back to Exams
                     </Link>
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
+                    <div className="flex items-start gap-3">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-[#3730A3]">
                             <ClipboardList size={24} />
                         </div>
-                        <div>
-                            <h2 className="text-2xl font-bold text-gray-900">
+                        <div className="min-w-0">
+                            <h2 className="break-words text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                                 {exam.name}
                             </h2>
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1.5 break-words text-sm leading-relaxed text-gray-500">
                                 {exam.examId} · {exam.examTypeName} ·{" "}
                                 {exam.academicYearName}
                             </p>
@@ -388,13 +433,13 @@ export default function ExamDetailsClient() {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <Badge className={examStatusStyles[exam.status]}>
                         {exam.status}
                     </Badge>
                     <Link
                         href={`/dashboard/results/${exam.examId}`}
-                        className="flex items-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800"
+                        className={`${primaryButtonClassName} w-full sm:w-auto`}
                     >
                         <Award size={16} />
                         Manage Results
@@ -482,7 +527,7 @@ export default function ExamDetailsClient() {
                         <button
                             type="submit"
                             disabled={savingDetails}
-                            className="inline-flex items-center gap-2 rounded-xl bg-[#3730A3] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:opacity-60"
+                            className={`${primaryButtonClassName} w-full sm:w-auto`}
                         >
                             {savingDetails ? (
                                 <Loader2 size={16} className="animate-spin" />
@@ -510,10 +555,10 @@ export default function ExamDetailsClient() {
                                 key={key}
                                 type="button"
                                 onClick={() => setActiveComboKey(key)}
-                                className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                                className={`rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
                                     active
-                                        ? "bg-[#3730A3] text-white"
-                                        : "border border-gray-200 bg-white text-gray-600 hover:bg-indigo-50"
+                                        ? "bg-[#3730A3] text-white shadow-sm"
+                                        : "border border-indigo-100 bg-white text-[#3730A3] hover:bg-indigo-50"
                                 }`}
                             >
                                 {item.className} — {item.sectionName}
@@ -523,35 +568,35 @@ export default function ExamDetailsClient() {
                 </div>
 
                 {!activeCombo ? (
-                    <p className="py-6 text-center text-sm text-gray-500">
+                    <div className="rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center text-sm leading-relaxed text-gray-500">
                         Select a Class and Section to configure subjects.
-                    </p>
+                    </div>
                 ) : configLoading ? (
-                    <div className="flex items-center justify-center gap-2 py-8 text-sm text-gray-500">
+                    <div className="flex flex-col items-center justify-center gap-3 py-10 text-sm text-gray-500">
                         <Loader2 className="h-5 w-5 animate-spin text-[#3730A3]" />
-                        Loading subjects...
+                        <span>Loading subjects...</span>
                     </div>
                 ) : classSubjects.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-gray-500">
+                    <div className="rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-8 text-center text-sm leading-relaxed text-gray-500">
                         No subjects assigned to this class in the Class Subjects
                         module.
-                    </p>
+                    </div>
                 ) : (
                     <div>
-                        <div className="overflow-x-auto">
-                            <table className="w-full min-w-[560px] text-left">
-                                <thead>
-                                    <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                                        <th className="pb-3 pr-4">
+                        <div className="overflow-x-auto rounded-xl border border-indigo-100/70">
+                            <table className="w-full min-w-[560px] text-left text-sm">
+                                <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                                    <tr>
+                                        <th className="px-4 py-3 font-semibold">
                                             Subject
                                         </th>
-                                        <th className="pb-3 pr-4">
+                                        <th className="px-4 py-3 font-semibold">
                                             Full Marks
                                         </th>
-                                        <th className="pb-3">Pass Marks</th>
+                                        <th className="px-4 py-3 font-semibold">Pass Marks</th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody className="divide-y divide-indigo-50">
                                     {classSubjects.map((assignment) => {
                                         const row =
                                             configRows[
@@ -563,13 +608,13 @@ export default function ExamDetailsClient() {
                                         return (
                                             <tr
                                                 key={assignment.subjectId}
-                                                className="border-b border-indigo-50 last:border-b-0"
+                                                className="transition hover:bg-indigo-50/30"
                                             >
-                                                <td className="py-3 pr-4 text-sm font-semibold text-gray-800">
+                                                <td className="px-4 py-3 align-middle font-semibold text-gray-800">
                                                     {row.subjectName ||
                                                         assignment.subjectName}
                                                 </td>
-                                                <td className="py-3 pr-4">
+                                                <td className="px-4 py-3 align-middle">
                                                     <input
                                                         type="number"
                                                         min="1"
@@ -585,7 +630,7 @@ export default function ExamDetailsClient() {
                                                         className={`${inputClass} w-28`}
                                                     />
                                                 </td>
-                                                <td className="py-3">
+                                                <td className="px-4 py-3 align-middle">
                                                     <input
                                                         type="number"
                                                         min="1"
@@ -613,7 +658,7 @@ export default function ExamDetailsClient() {
                                 type="button"
                                 onClick={handleSaveConfiguration}
                                 disabled={savingConfig}
-                                className="inline-flex items-center gap-2 rounded-xl bg-[#3730A3] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:opacity-60"
+                                className={`${primaryButtonClassName} w-full sm:w-auto`}
                             >
                                 {savingConfig ? (
                                     <Loader2 size={16} className="animate-spin" />
@@ -635,25 +680,25 @@ export default function ExamDetailsClient() {
                 subtitle="Monitor how many marks have been submitted per combination."
             >
                 {!overview || overview.combinations?.length === 0 ? (
-                    <p className="py-6 text-center text-sm text-gray-500">
+                    <div className="rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-8 text-center text-sm text-gray-500">
                         No combinations found.
-                    </p>
+                    </div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[720px] text-left">
-                            <thead>
-                                <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                                    <th className="pb-3 pr-4">
+                    <div className="overflow-x-auto rounded-xl border border-indigo-100/70">
+                        <table className="w-full min-w-[720px] text-left text-sm">
+                            <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                                <tr>
+                                    <th className="px-4 py-3 font-semibold">
                                         Class / Section
                                     </th>
-                                    <th className="pb-3 pr-4">Students</th>
-                                    <th className="pb-3 pr-4">Subjects</th>
-                                    <th className="pb-3 pr-4">Submitted</th>
-                                    <th className="pb-3 pr-4">Progress</th>
-                                    <th className="pb-3">Result Status</th>
+                                    <th className="px-4 py-3 font-semibold">Students</th>
+                                    <th className="px-4 py-3 font-semibold">Subjects</th>
+                                    <th className="px-4 py-3 font-semibold">Submitted</th>
+                                    <th className="px-4 py-3 font-semibold">Progress</th>
+                                    <th className="px-4 py-3 font-semibold">Result Status</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className="divide-y divide-indigo-50">
                                 {overview.combinations.map((item) => {
                                     const progress =
                                         item.expectedCount > 0
@@ -667,25 +712,25 @@ export default function ExamDetailsClient() {
                                     return (
                                         <tr
                                             key={comboKey(item)}
-                                            className="border-b border-indigo-50 last:border-b-0"
+                                            className="transition hover:bg-indigo-50/30"
                                         >
-                                            <td className="py-3 pr-4 text-sm font-semibold text-gray-800">
+                                            <td className="px-4 py-3 align-middle font-semibold text-gray-800">
                                                 {item.className} —{" "}
                                                 {item.sectionName}
                                             </td>
-                                            <td className="py-3 pr-4 text-sm text-gray-600">
+                                            <td className="px-4 py-3 align-middle text-gray-600">
                                                 {item.studentCount}
                                             </td>
-                                            <td className="py-3 pr-4 text-sm text-gray-600">
+                                            <td className="px-4 py-3 align-middle text-gray-600">
                                                 {item.configuredSubjectCount}
                                             </td>
-                                            <td className="py-3 pr-4 text-sm text-gray-600">
+                                            <td className="px-4 py-3 align-middle text-gray-600">
                                                 {item.submittedCount} /{" "}
                                                 {item.expectedCount}
                                             </td>
-                                            <td className="py-3 pr-4">
+                                            <td className="px-4 py-3 align-middle">
                                                 <div className="flex items-center gap-2">
-                                                    <div className="h-2 w-28 overflow-hidden rounded-full bg-gray-100">
+                                                    <div className="h-2 w-28 overflow-hidden rounded-full bg-indigo-50">
                                                         <div
                                                             className={`h-full rounded-full ${
                                                                 item.complete
@@ -702,7 +747,7 @@ export default function ExamDetailsClient() {
                                                     </span>
                                                 </div>
                                             </td>
-                                            <td className="py-3">
+                                            <td className="px-4 py-3 align-middle">
                                                 <Badge
                                                     className={
                                                         resultStatusStyles[

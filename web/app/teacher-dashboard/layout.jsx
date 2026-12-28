@@ -19,7 +19,12 @@ import { authClient } from "@/lib/auth-client";
 
 const menuItems = [
   { title: "Dashboard", href: "/teacher-dashboard", icon: LayoutDashboard },
-  { title: "My Classes", href: "/teacher-dashboard/classes", icon: School },
+  {
+    title: "My Classes",
+    href: "/teacher-dashboard/classes",
+    icon: School,
+    comingSoon: true,
+  },
   { title: "Results", href: "/teacher-dashboard/results", icon: Award },
   { title: "Diary Entries", href: "/teacher-dashboard/diary", icon: NotebookPen },
   { title: "Homework", href: "/teacher-dashboard/homework", icon: BookOpen },
@@ -60,8 +65,9 @@ const TeacherDashboardLayout = ({ children }) => {
         onClose={() => setIsSidebarOpen(false)}
         menuItems={menuItems}
         homeHref="/teacher-dashboard"
+        panelLabel="Teacher Panel"
       />
-      <div className="lg:pl-72">
+      <div className="min-w-0 lg:pl-72">
         <Header
           onMenuClick={() => setIsSidebarOpen(true)}
           pageTitles={pageTitles}
@@ -70,7 +76,9 @@ const TeacherDashboardLayout = ({ children }) => {
           userRole="Teacher"
           userInitial={userInitial}
         />
-        <main className="p-5 sm:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] p-4 pb-12 sm:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

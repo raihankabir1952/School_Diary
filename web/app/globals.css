@@ -204,8 +204,50 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+    background-color: #f8f7ff;
+    color: #1f2937;
   }
   html {
     @apply font-sans;
+  }
+  button:not(:disabled),
+  [role="button"],
+  a {
+    cursor: pointer;
+  }
+  ::selection {
+    background-color: #e0e7ff;
+    color: #1e1b4b;
+  }
+}
+
+.dashboard-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(199, 210, 254, 0.25) transparent;
+}
+
+.dashboard-sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dashboard-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dashboard-sidebar-scroll::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: rgba(199, 210, 254, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

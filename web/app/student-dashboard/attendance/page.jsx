@@ -128,16 +128,16 @@ export default function StudentAttendancePage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
         <div className="flex items-start gap-3">
-          <div className="rounded-xl bg-indigo-100 p-3 text-[#3730A3]">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-[#3730A3]">
             <ClipboardCheck size={24} />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
               My Attendance
             </h1>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
               View your attendance summary and date-wise attendance history.
             </p>
           </div>
@@ -147,7 +147,7 @@ export default function StudentAttendancePage() {
           type="button"
           onClick={handleRefresh}
           disabled={loading}
-          className="flex items-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-medium text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
           Refresh
@@ -156,14 +156,14 @@ export default function StudentAttendancePage() {
 
       {/* Student Profile */}
       {student && (
-        <section className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-base font-bold text-[#3730A3]">
                 {getInitials(student.name)}
               </div>
               <div className="min-w-0">
-                <h2 className="truncate text-lg font-bold text-gray-900">
+                <h2 className="truncate text-lg font-bold tracking-tight text-[#1F2937]">
                   {student.name || "Student"}
                 </h2>
                 <p className="mt-0.5 text-xs text-gray-500">
@@ -178,24 +178,24 @@ export default function StudentAttendancePage() {
             </Badge>
           </div>
 
-          <div className="mt-4 grid gap-3 border-t border-indigo-50 pt-4 text-sm sm:grid-cols-3">
-            <div>
-              <p className="text-xs text-gray-500">Roll Number</p>
-              <p className="mt-1 font-semibold text-gray-800">
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+              <p className="text-xs font-medium text-gray-500">Roll Number</p>
+              <p className="mt-1 break-words text-sm font-semibold text-[#1F2937]">
                 {student.rollNumber || "—"}
               </p>
             </div>
 
-            <div>
-              <p className="text-xs text-gray-500">Academic Year</p>
-              <p className="mt-1 font-semibold text-gray-800">
+            <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+              <p className="text-xs font-medium text-gray-500">Academic Year</p>
+              <p className="mt-1 break-words text-sm font-semibold text-[#1F2937]">
                 {student.academicYear || "—"}
               </p>
             </div>
 
-            <div>
-              <p className="text-xs text-gray-500">Account Status</p>
-              <p className="mt-1 font-semibold text-gray-800">
+            <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+              <p className="text-xs font-medium text-gray-500">Account Status</p>
+              <p className="mt-1 break-words text-sm font-semibold text-[#1F2937]">
                 {student.accountStatus || "—"}
               </p>
             </div>

@@ -5,9 +5,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import {
+    AlertCircle,
+    ArrowLeft,
+    Eye,
+    EyeOff,
+    Loader2,
+    LockKeyhole,
+    Mail,
+} from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
+
+const fieldWrapperClassName =
+    "flex items-center rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 transition focus-within:border-[#3730A3] focus-within:bg-white focus-within:ring-2 focus-within:ring-indigo-100";
+
+const fieldInputClassName =
+    "w-full min-w-0 bg-transparent px-3 py-2.5 text-sm text-gray-800 outline-none placeholder:text-gray-400";
 
 const LoginPage = () => {
     const router = useRouter();
@@ -88,29 +102,38 @@ const LoginPage = () => {
     };
 
     return (
-        <main className="flex min-h-screen items-center justify-center bg-[#F8F7FF] px-5 py-12">
-            <div className="w-full max-w-md pt-10">
+        <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F8F7FF] px-4 py-10 sm:px-6 sm:py-12">
+            {/* Decorative background */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 overflow-hidden"
+            >
+                <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-indigo-200/40 blur-3xl" />
+                <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-indigo-100/70 blur-3xl" />
+            </div>
+
+            <div className="relative w-full max-w-md">
 
                 {/* Logo */}
-                <div className="mb-9 flex justify-center">
+                <div className="mb-6 flex justify-center">
                     <Image
                         src="/images/logo-icon.png"
                         alt="School Diary Logo"
                         width={120}
                         height={120}
                         priority
-                        className="h-[110px] w-[110px] object-contain"
+                        className="h-20 w-20 object-contain sm:h-24 sm:w-24"
                     />
                 </div>
 
                 {/* Login Card */}
-                <div className="rounded-3xl border border-indigo-100 bg-white p-7 shadow-xl shadow-indigo-100/50 sm:p-9">
+                <div className="rounded-2xl border border-indigo-100/70 bg-white p-6 shadow-xl shadow-indigo-200/40 sm:p-8">
 
-                    <div className="mb-8 text-center">
-                        <h1 className="text-2xl font-extrabold text-gray-900">
+                    <div className="mb-7 text-center">
+                        <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                             Welcome Back!
                         </h1>
-                        <p className="mt-2 text-sm text-gray-500">
+                        <p className="mt-1.5 text-sm leading-relaxed text-gray-500">
                             Sign in to access your school dashboard.
                         </p>
                     </div>
@@ -119,46 +142,62 @@ const LoginPage = () => {
 
                         {/* Email */}
                         <div>
-                            <label className="mb-2 block text-sm font-semibold text-gray-700">
+                            <label
+                                htmlFor="login-email"
+                                className="mb-2 block text-sm font-medium text-gray-700"
+                            >
                                 Email Address
                             </label>
 
-                            <div className="flex items-center rounded-xl border border-gray-200 bg-gray-50 px-4 transition focus-within:border-[#3730A3] focus-within:ring-2 focus-within:ring-indigo-100">
-                                <Mail size={19} className="text-gray-400" />
+                            <div className={fieldWrapperClassName}>
+                                <Mail
+                                    size={18}
+                                    className="shrink-0 text-gray-400"
+                                />
 
                                 <input
+                                    id="login-email"
                                     type="email"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
                                     placeholder="Enter your email"
                                     required
-                                    className="w-full bg-transparent px-3 py-3.5 text-sm outline-none placeholder:text-gray-400"
+                                    autoComplete="email"
+                                    className={fieldInputClassName}
                                 />
                             </div>
                         </div>
 
                         {/* Password */}
                         <div>
-                            <label className="mb-2 block text-sm font-semibold text-gray-700">
+                            <label
+                                htmlFor="login-password"
+                                className="mb-2 block text-sm font-medium text-gray-700"
+                            >
                                 Password
                             </label>
 
-                            <div className="flex items-center rounded-xl border border-gray-200 bg-gray-50 px-4 transition focus-within:border-[#3730A3] focus-within:ring-2 focus-within:ring-indigo-100">
-                                <LockKeyhole size={19} className="text-gray-400" />
+                            <div className={fieldWrapperClassName}>
+                                <LockKeyhole
+                                    size={18}
+                                    className="shrink-0 text-gray-400"
+                                />
 
                                 <input
+                                    id="login-password"
                                     type={showPassword ? "text" : "password"}
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
                                     placeholder="Enter your password"
                                     required
-                                    className="w-full bg-transparent px-3 py-3.5 text-sm outline-none placeholder:text-gray-400"
+                                    autoComplete="current-password"
+                                    className={fieldInputClassName}
                                 />
 
                                 <button
                                     type="button"
                                     onClick={() => setShowPassword(!showPassword)}
-                                    className="text-gray-400 transition hover:text-[#3730A3]"
+                                    className="shrink-0 rounded-lg p-1 text-gray-400 transition hover:text-[#3730A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-100"
                                     aria-label={showPassword ? "Hide password" : "Show password"}
                                 >
                                     {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
@@ -167,18 +206,18 @@ const LoginPage = () => {
                         </div>
 
                         {/* Remember & Forgot */}
-                        <div className="flex items-center justify-between gap-3 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
                             <label className="flex items-center gap-2 text-gray-600">
                                 <input
                                     type="checkbox"
-                                    className="h-4 w-4 accent-[#3730A3]"
+                                    className="h-4 w-4 rounded accent-[#3730A3]"
                                 />
                                 Remember me
                             </label>
 
                             <Link
                                 href="/forgot-password"
-                                className="font-semibold text-[#3730A3] transition hover:text-[#F59E0B]"
+                                className="font-semibold text-[#3730A3] transition hover:text-[#312E81]"
                             >
                                 Forgot Password?
                             </Link>
@@ -186,22 +225,34 @@ const LoginPage = () => {
 
                         {/* Error Message */}
                         {error && (
-                            <p className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
-                                {error}
-                            </p>
+                            <div
+                                role="alert"
+                                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600"
+                            >
+                                <AlertCircle
+                                    size={17}
+                                    className="mt-0.5 shrink-0"
+                                />
+                                <span className="min-w-0 break-words">
+                                    {error}
+                                </span>
+                            </div>
                         )}
 
                         {/* Login Button */}
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="w-full rounded-xl bg-[#3730A3] py-3.5 text-sm font-bold text-white shadow-lg shadow-indigo-200 transition duration-300 hover:-translate-y-0.5 hover:bg-[#312E81] hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
                         >
+                            {isLoading && (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                            )}
                             {isLoading ? "Signing In..." : "Sign In"}
                         </button>
                     </form>
 
-                    <div className="my-7 border-t border-gray-100" />
+                    <div className="my-6 border-t border-indigo-50" />
 
                     {/* New User */}
                     <div className="text-center">
@@ -209,23 +260,24 @@ const LoginPage = () => {
                             New to School Diary?
                         </p>
 
-                        <p className="mt-2 text-xs leading-6 text-gray-500">
+                        <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
                             Contact your school administrator to get your login credentials.
                         </p>
                     </div>
 
-                    <p className="mt-6 text-center text-xs text-gray-400">
+                    <p className="mt-5 text-center text-xs text-gray-400">
                         Secure access for authorized school members only.
                     </p>
                 </div>
 
                 {/* Back to Home */}
-                <div className="mt-7 text-center">
+                <div className="mt-6 text-center">
                     <Link
                         href="/"
-                        className="text-sm font-semibold text-gray-500 transition hover:text-[#3730A3]"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-[#3730A3]"
                     >
-                        ← Back to Home
+                        <ArrowLeft size={16} />
+                        Back to Home
                     </Link>
                 </div>
 

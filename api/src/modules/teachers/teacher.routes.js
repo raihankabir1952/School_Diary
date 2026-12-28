@@ -8,6 +8,7 @@ import {
     updateTeacherByAdmin,
     updateTeacherAccountStatus,
     getMyProfile,
+    updateMyProfile,
 } from "./teacher.controller.js";
 
 import { verifyAuth } from "../../middlewares/auth.middleware.js";
@@ -42,6 +43,8 @@ const verifyTeacher = (req, res, next) => {
 // Must stay above the admin "/:teacherId" route so "my-profile"
 // is not captured as a teacherId.
 router.get("/my-profile", verifyAuth, verifyTeacher, getMyProfile);
+
+router.patch("/my-profile", verifyAuth, verifyTeacher, updateMyProfile);
 
 // Admin Teacher Routes
 router.post("/", verifyAuth, verifyAdmin, createTeacherProfile);

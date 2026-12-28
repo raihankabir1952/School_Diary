@@ -45,19 +45,26 @@ const initialForm = {
 };
 
 const inputClassName =
-    "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+    "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
 
-const labelClassName = "mb-1.5 block text-sm font-medium text-gray-700";
+const primaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+
+const secondaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60";
+
+const labelClassName =
+    "mb-2 flex items-center gap-2 text-sm font-medium text-gray-700";
 
 function FormField({ label, icon: Icon, children, required = false }) {
     return (
         <div>
             <label className={labelClassName}>
                 {Icon && (
-                    <Icon className="mr-1.5 inline-block h-4 w-4 text-gray-400" />
+                    <Icon className="h-4 w-4 shrink-0 text-[#3730A3]" />
                 )}
                 {label}
-                {required && <span className="ml-1 text-red-500">*</span>}
+                {required && <span className="text-red-600">*</span>}
             </label>
             {children}
         </div>
@@ -355,51 +362,51 @@ export default function AddTeacherPage() {
     if (successInfo) {
         return (
             <div className="mx-auto max-w-2xl space-y-6">
-                <div className="rounded-2xl border border-green-200 bg-green-50 p-6 text-center">
-                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                        <CircleCheck className="h-9 w-9 text-green-600" />
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-center shadow-sm sm:p-6">
+                    <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100">
+                        <CircleCheck className="h-9 w-9 text-emerald-600" />
                     </div>
 
-                    <h2 className="text-xl font-bold text-gray-900">
+                    <h2 className="text-xl font-bold tracking-tight text-emerald-900 sm:text-2xl">
                         Teacher Registered Successfully!
                     </h2>
 
-                    <p className="mt-2 text-sm text-gray-600">
+                    <p className="mt-2 text-sm text-emerald-700">
                         The teacher account has been created successfully.
                     </p>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-6">
-                    <h3 className="mb-4 font-semibold text-gray-900">
+                <div className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6">
+                    <h3 className="mb-4 text-base font-bold tracking-tight text-[#1F2937] sm:text-lg">
                         Teacher Login Information
                     </h3>
 
                     <div className="space-y-3">
-                        <div>
-                            <p className="text-xs text-gray-500">Teacher ID</p>
-                            <p className="font-semibold text-gray-900">
+                        <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+                            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Teacher ID</p>
+                            <p className="mt-1 break-all text-sm font-semibold text-[#1F2937]">
                                 {successInfo.teacherId || "Not available"}
                             </p>
                         </div>
 
-                        <div>
-                            <p className="text-xs text-gray-500">Login Email</p>
-                            <p className="font-semibold text-gray-900">
+                        <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+                            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Login Email</p>
+                            <p className="mt-1 break-all text-sm font-semibold text-[#1F2937]">
                                 {successInfo.loginEmail || "Not available"}
                             </p>
                         </div>
 
-                        <div>
-                            <p className="text-xs text-gray-500">
+                        <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+                            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
                                 Temporary Password
                             </p>
-                            <p className="font-semibold text-gray-900">
+                            <p className="mt-1 break-all text-sm font-semibold text-[#1F2937]">
                                 {successInfo.temporaryPassword}
                             </p>
                         </div>
                     </div>
 
-                    <p className="mt-5 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+                    <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-800">
                         Please securely share these login credentials with the
                         teacher.
                     </p>
@@ -408,7 +415,7 @@ export default function AddTeacherPage() {
                 <button
                     type="button"
                     onClick={() => setSuccessInfo(null)}
-                    className="w-full rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800"
+                    className={`${primaryButtonClassName} w-full`}
                 >
                     Register Another Teacher
                 </button>
@@ -419,10 +426,10 @@ export default function AddTeacherPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-2xl font-bold text-gray-900">
+                <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                     Add New Teacher
                 </h1>
-                <p className="mt-1 text-sm text-gray-500">
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
                     Create a teacher profile and assign academic responsibilities.
                 </p>
             </div>
@@ -431,8 +438,7 @@ export default function AddTeacherPage() {
                 {/* Personal Information */}
                 <SectionCard
                     title="Personal Information"
-                    description="Enter the teacher's personal details."
-                    icon={User}
+                    subtitle="Enter the teacher's personal details."
                 >
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <FormField label="Full Name" icon={User} required>
@@ -542,8 +548,7 @@ export default function AddTeacherPage() {
                 {/* Professional Information */}
                 <SectionCard
                     title="Professional Information"
-                    description="Enter employment details and academic assignments."
-                    icon={Briefcase}
+                    subtitle="Enter employment details and academic assignments."
                 >
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <FormField
@@ -603,13 +608,13 @@ export default function AddTeacherPage() {
                     </div>
 
                     {/* Academic Assignments */}
-                    <div className="mt-8 border-t border-gray-100 pt-6">
+                    <div className="mt-8 border-t border-indigo-50 pt-6">
                         <div className="mb-5">
-                            <h3 className="flex items-center gap-2 font-semibold text-gray-900">
-                                <School className="h-5 w-5 text-indigo-600" />
+                            <h3 className="flex items-center gap-2 text-base font-bold tracking-tight text-[#1F2937]">
+                                <School className="h-5 w-5 shrink-0 text-[#3730A3]" />
                                 Academic Assignments
                             </h3>
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1 text-sm leading-relaxed text-gray-500">
                                 Select a class, its section, and the subjects
                                 assigned to this teacher.
                             </p>
@@ -678,7 +683,7 @@ export default function AddTeacherPage() {
                         <div className="mt-5">
                             <FormField label="Subjects" required>
                                 {!draftAssignment.classId ? (
-                                    <p className="rounded-xl border border-dashed border-gray-300 p-4 text-sm text-gray-500">
+                                    <p className="rounded-xl border border-dashed border-indigo-200 bg-white/70 p-4 text-sm text-gray-500">
                                         Select a class first to see its assigned
                                         subjects.
                                     </p>
@@ -706,7 +711,7 @@ export default function AddTeacherPage() {
                             type="button"
                             onClick={addAssignment}
                             disabled={isLoadingDetails}
-                            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
                         >
                             <Plus className="h-4 w-4" />
                             Add Assignment
@@ -715,16 +720,16 @@ export default function AddTeacherPage() {
                         {/* Added assignments */}
                         <div className="mt-6">
                             <div className="mb-3 flex items-center justify-between">
-                                <h4 className="text-sm font-semibold text-gray-800">
+                                <h4 className="text-sm font-semibold text-[#1F2937]">
                                     Added Assignments
                                 </h4>
-                                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                                <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-[#3730A3]">
                                     {assignedAssignments.length} added
                                 </span>
                             </div>
 
                             {assignedAssignments.length === 0 ? (
-                                <div className="rounded-xl border border-dashed border-gray-300 p-5 text-center text-sm text-gray-500">
+                                <div className="rounded-xl border border-dashed border-indigo-200 bg-white/70 p-5 text-center text-sm text-gray-500">
                                     No assignments added yet.
                                 </div>
                             ) : (
@@ -732,10 +737,10 @@ export default function AddTeacherPage() {
                                     {assignedAssignments.map((assignment, index) => (
                                         <div
                                             key={`${assignment.classId}-${assignment.sectionId}`}
-                                            className="flex flex-col justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4 sm:flex-row sm:items-start"
+                                            className="flex flex-col justify-between gap-3 rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4 sm:flex-row sm:items-start"
                                         >
                                             <div className="min-w-0">
-                                                <p className="font-semibold text-gray-900">
+                                                <p className="break-words font-semibold text-[#1F2937]">
                                                     {getClassName(
                                                         assignment.classId
                                                     )}{" "}
@@ -750,7 +755,7 @@ export default function AddTeacherPage() {
                                                         (subjectId) => (
                                                             <span
                                                                 key={subjectId}
-                                                                className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700"
+                                                                className="rounded-full bg-indigo-100 px-2.5 py-1 text-xs font-medium text-[#3730A3]"
                                                             >
                                                                 {getSubjectName(
                                                                     subjectId
@@ -766,7 +771,7 @@ export default function AddTeacherPage() {
                                                 onClick={() =>
                                                     removeAssignment(index)
                                                 }
-                                                className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg px-3 py-2 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                                                className="inline-flex shrink-0 items-center gap-1 self-start rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-50"
                                             >
                                                 <Trash2 className="h-4 w-4" />
                                                 Remove
@@ -782,8 +787,7 @@ export default function AddTeacherPage() {
                 {/* Account Information */}
                 <SectionCard
                     title="Account Information"
-                    description="Set the initial login credentials for the teacher."
-                    icon={LockKeyhole}
+                    subtitle="Set the initial login credentials for the teacher."
                 >
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <FormField
@@ -808,7 +812,7 @@ export default function AddTeacherPage() {
                                     onClick={() =>
                                         setShowPassword((previous) => !previous)
                                     }
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-[#3730A3]"
                                     aria-label={
                                         showPassword
                                             ? "Hide password"
@@ -828,19 +832,19 @@ export default function AddTeacherPage() {
                             <input
                                 value="ACTIVE"
                                 readOnly
-                                className={`${inputClassName} cursor-not-allowed bg-gray-50 font-medium text-green-700`}
+                                className={`${inputClassName} cursor-not-allowed bg-indigo-50/40 font-medium text-emerald-700`}
                             />
                         </FormField>
                     </div>
                 </SectionCard>
 
                 {/* Actions */}
-                <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <button
                         type="button"
                         onClick={handleReset}
                         disabled={isSubmitting}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
                     >
                         <RotateCcw className="h-4 w-4" />
                         Reset
@@ -849,7 +853,7 @@ export default function AddTeacherPage() {
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className={`${primaryButtonClassName} w-full sm:w-auto`}
                     >
                         {isSubmitting ? (
                             <>

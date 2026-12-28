@@ -62,7 +62,13 @@ const initialForm = {
 };
 
 const inputClassName =
-    "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
+    "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
+
+const primaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+
+const secondaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60";
 
 // Form Field Wrapper
 function FormField({ icon: Icon, label, required = false, className = "", children }) {
@@ -451,29 +457,29 @@ export default function AdminStudentRegistrationPage() {
         <div className="space-y-6">
             {/* Page Header */}
             <div>
-                <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                     Register New Student
                 </h2>
 
-                <p className="mt-2 text-sm text-gray-500 sm:text-base">
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
                     Create a student login account and record the initial payment information.
                 </p>
             </div>
 
             {/* Registration Success */}
             {successInfo && (
-                <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-6 shadow-sm">
-                    <h3 className="flex items-center gap-2 text-lg font-bold text-emerald-800">
-                        <CircleCheck className="h-5 w-5" />
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm sm:p-6">
+                    <h3 className="flex items-center gap-2 text-base font-bold tracking-tight text-emerald-800 sm:text-lg">
+                        <CircleCheck className="h-5 w-5 shrink-0" />
                         Student Registered Successfully
                     </h3>
 
-                    <p className="mt-1 text-sm text-emerald-700">
+                    <p className="mt-1 text-sm leading-relaxed text-emerald-700">
                         Share these login credentials with the student or guardian.
                     </p>
 
-                    <div className="mt-5 grid gap-4 sm:grid-cols-3">
-                        <div>
+                    <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <div className="rounded-xl border border-emerald-100 bg-white/70 p-4">
                             <p className="text-xs font-medium text-emerald-600">
                                 Student ID
                             </p>
@@ -482,7 +488,7 @@ export default function AdminStudentRegistrationPage() {
                             </p>
                         </div>
 
-                        <div>
+                        <div className="rounded-xl border border-emerald-100 bg-white/70 p-4">
                             <p className="text-xs font-medium text-emerald-600">
                                 Login Email
                             </p>
@@ -491,7 +497,7 @@ export default function AdminStudentRegistrationPage() {
                             </p>
                         </div>
 
-                        <div>
+                        <div className="rounded-xl border border-emerald-100 bg-white/70 p-4">
                             <p className="text-xs font-medium text-emerald-600">
                                 Temporary Password
                             </p>
@@ -659,7 +665,7 @@ export default function AdminStudentRegistrationPage() {
                                 onChange={handleChange("academicYear")}
                                 required
                                 disabled={yearsLoading}
-                                className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
+                                className={`${inputClassName} disabled:bg-gray-50`}
                             >
                                 <option value="" disabled>
                                     {yearsLoading
@@ -688,7 +694,7 @@ export default function AdminStudentRegistrationPage() {
                                 onChange={handleClassSelect}
                                 required
                                 disabled={classesLoading}
-                                className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
+                                className={`${inputClassName} disabled:bg-gray-50`}
                             >
                                 <option value="" disabled>
                                     {classesLoading
@@ -716,7 +722,7 @@ export default function AdminStudentRegistrationPage() {
                                 onChange={handleSectionSelect}
                                 required
                                 disabled={!selectedClassId || sectionsLoading}
-                                className={`${inputClassName} disabled:cursor-not-allowed disabled:bg-gray-50 disabled:opacity-60`}
+                                className={`${inputClassName} disabled:bg-gray-50`}
                             >
                                 <option value="" disabled>
                                     {!selectedClassId
@@ -865,12 +871,12 @@ export default function AdminStudentRegistrationPage() {
                                 placeholder="Calculated automatically"
                                 readOnly
                                 aria-readonly="true"
-                                className={`${inputClassName} bg-gray-50 text-gray-600`}
+                                className={`${inputClassName} bg-indigo-50/40 text-gray-500`}
                             />
                         </FormField>
 
                         <FormField icon={CircleCheck} label="Payment Status">
-                            <div className="flex h-[46px] items-center rounded-lg border border-gray-200 bg-gray-50 px-4">
+                            <div className="flex min-h-[42px] items-center rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5">
                                 {paymentStatusPreview ? (
                                     <Badge
                                         className={paymentStatusStyles[paymentStatusPreview]}
@@ -886,7 +892,7 @@ export default function AdminStudentRegistrationPage() {
                         </FormField>
 
                         {exceedsTotalFee && (
-                            <div className="flex items-center gap-2 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 sm:col-span-2">
+                            <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:col-span-2">
                                 <AlertTriangle className="h-4 w-4 shrink-0" />
                                 Paid amount cannot exceed total fee.
                             </div>
@@ -895,12 +901,12 @@ export default function AdminStudentRegistrationPage() {
                 </SectionCard>
 
                 {/* Form Actions */}
-                <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
+                <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                     <button
                         type="button"
                         onClick={handleReset}
                         disabled={isSubmitting}
-                        className="flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
                     >
                         <RotateCcw className="h-4 w-4" />
                         Reset
@@ -909,7 +915,7 @@ export default function AdminStudentRegistrationPage() {
                     <button
                         type="submit"
                         disabled={isSubmitting || exceedsTotalFee}
-                        className="flex items-center justify-center gap-2 rounded-lg bg-[#3730A3] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                        className={`${primaryButtonClassName} w-full sm:w-auto`}
                     >
                         {isSubmitting ? (
                             <Loader2 className="h-4 w-4 animate-spin" />

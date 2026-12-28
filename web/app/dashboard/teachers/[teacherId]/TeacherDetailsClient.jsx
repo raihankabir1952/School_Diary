@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
+    AlertCircle,
     ArrowLeft,
     Ban,
     CircleCheck,
@@ -42,8 +43,8 @@ const accountStatusStyles = {
 // Information Field
 function InfoField({ label, value }) {
     return (
-        <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-3">
-            <p className="text-xs font-medium text-gray-500">{label}</p>
+        <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</p>
             <p className="mt-1.5 break-words text-sm font-semibold text-[#1F2937]">
                 {value || "Not provided"}
             </p>
@@ -143,7 +144,7 @@ export default function TeacherDetailsClient() {
 
     if (loading) {
         return (
-            <div className="flex min-h-[50vh] items-center justify-center gap-2 text-sm text-gray-500">
+            <div className="flex min-h-[50vh] flex-col items-center justify-center gap-2.5 rounded-2xl border border-indigo-100/70 bg-white p-6 text-sm text-gray-500 shadow-sm">
                 <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
                 Loading teacher details...
             </div>
@@ -160,16 +161,18 @@ export default function TeacherDetailsClient() {
                     <ArrowLeft size={16} />
                     Back to Teachers
                 </Link>
-                <div className="flex flex-col items-center px-4 py-12 text-center">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
-                        <User className="h-7 w-7" />
+                <div className="rounded-2xl border border-red-200 bg-red-50 p-5 sm:p-6">
+                    <div className="flex flex-col items-center text-center">
+                        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+                            <AlertCircle className="h-7 w-7" />
+                        </div>
+                        <h2 className="mt-4 text-xl font-semibold tracking-tight text-red-800">
+                            Teacher Not Available
+                        </h2>
+                        <p className="mt-1 max-w-md break-words text-sm text-red-700">
+                            {error || "Teacher not found."}
+                        </p>
                     </div>
-                    <h2 className="mt-4 text-xl font-semibold text-gray-800">
-                        Teacher Not Available
-                    </h2>
-                    <p className="mt-1 max-w-md text-sm text-gray-500">
-                        {error || "Teacher not found."}
-                    </p>
                 </div>
             </div>
         );
@@ -189,39 +192,39 @@ export default function TeacherDetailsClient() {
                     Back to Teachers
                 </Link>
 
-                <div className="mt-4 flex flex-wrap items-start justify-between gap-4">
-                    <div className="flex items-center gap-4">
+                <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+                    <div className="flex min-w-0 items-center gap-4">
                         {teacher.image ? (
                             <img
                                 src={teacher.image}
                                 alt={teacher.name}
-                                className="h-16 w-16 rounded-full border-2 border-indigo-100 object-cover"
+                                className="h-16 w-16 shrink-0 rounded-full border-2 border-indigo-100 object-cover"
                             />
                         ) : (
-                            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-amber-100 text-amber-700">
+                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
                                 <User className="h-8 w-8" />
                             </div>
                         )}
-                        <div>
-                            <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                        <div className="min-w-0">
+                            <h2 className="break-words text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                                 {teacher.name || "Not provided"}
                             </h2>
-                            <p className="mt-1 text-sm text-gray-500">
+                            <p className="mt-1.5 break-words text-sm leading-relaxed text-gray-500">
                                 {teacher.teacherId || "Not provided"}
                                 {teacher.designation ? ` · ${teacher.designation}` : ""}
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
                         <button
                             type="button"
                             onClick={handleToggleStatus}
                             disabled={isUpdatingStatus}
-                            className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-60 ${
+                            className={`inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto ${
                                 isActive
-                                    ? "border border-red-200 text-red-600 hover:bg-red-50"
-                                    : "bg-[#3730A3] text-white hover:bg-indigo-800"
+                                    ? "border border-red-200 bg-white text-red-600 hover:bg-red-50"
+                                    : "bg-[#3730A3] text-white shadow-sm hover:bg-indigo-800"
                             }`}
                         >
                             {isUpdatingStatus ? (
@@ -236,7 +239,7 @@ export default function TeacherDetailsClient() {
 
                         <Link
                             href={`/dashboard/teachers/${teacher.teacherId}/edit`}
-                            className="flex items-center gap-2 rounded-lg bg-[#3730A3] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-800"
+                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 sm:w-auto"
                         >
                             <Pencil className="h-4 w-4" />
                             Edit Teacher
@@ -277,8 +280,8 @@ export default function TeacherDetailsClient() {
             <SectionCard title="Account Information" subtitle="Login account details.">
                 <div className="grid gap-4 sm:grid-cols-2">
                     <InfoField label="Login Email" value={teacher.loginEmail} />
-                    <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-3">
-                        <p className="flex items-center gap-2 text-xs font-medium text-gray-500">
+                    <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
+                        <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-gray-500">
                             <ShieldCheck size={14} className="text-[#3730A3]" />
                             Account Status
                         </p>
@@ -297,7 +300,7 @@ export default function TeacherDetailsClient() {
                 </div>
             </SectionCard>
 
-            <p className="text-xs text-gray-400">
+            <p className="break-words text-xs text-gray-400">
                 Teacher record last updated: {formatDate(teacher.updatedAt)}
             </p>
         </div>

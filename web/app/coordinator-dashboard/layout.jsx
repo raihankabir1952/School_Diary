@@ -45,9 +45,10 @@ const CoordinatorDashboardLayout = ({ children }) => {
         onClose={() => setIsSidebarOpen(false)}
         menuItems={menuItems}
         homeHref="/coordinator-dashboard"
+        panelLabel="Coordinator Panel"
       />
 
-      <div className="lg:pl-72">
+      <div className="min-w-0 lg:pl-72">
         <Header
           onMenuClick={() => setIsSidebarOpen(true)}
           pageTitles={pageTitles}
@@ -57,7 +58,9 @@ const CoordinatorDashboardLayout = ({ children }) => {
           userInitial={userInitial}
         />
 
-        <main className="p-5 sm:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] p-4 pb-12 sm:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

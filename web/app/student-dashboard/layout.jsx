@@ -18,11 +18,6 @@ import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
 import { authClient } from "@/lib/auth-client";
 
-// Dashboard, My Profile, and Payment History are functional routes.
-// The remaining pages do not exist yet, so they are marked comingSoon:
-// the sidebar renders them as non-navigable "Coming Soon" items
-// (Logout is rendered by the Sidebar footer). Remove comingSoon when
-// each page is created.
 const menuItems = [
   { title: "Dashboard", href: "/student-dashboard", icon: LayoutDashboard },
   { title: "My Profile", href: "/student-profile", icon: User },
@@ -31,9 +26,9 @@ const menuItems = [
   { title: "Attendance", href: "/student-dashboard/attendance", icon: ClipboardCheck },
   { title: "Diary", href: "/student-dashboard/diary", icon: NotebookPen, },
   { title: "Homework", href: "/student-dashboard/homework", icon: ListTodo },
-  { title: "Activities", href: "/student-dashboard/activities", icon: Trophy, comingSoon: true },
-  { title: "Notices", href: "/student-dashboard/notices", icon: Bell, comingSoon: true },
-  { title: "Settings", href: "/student-dashboard/settings", icon: Settings, comingSoon: true },
+  { title: "Activities", href: "/student-dashboard/activities", icon: Trophy },
+  { title: "Notices", href: "/student-dashboard/notices", icon: Bell },
+  { title: "Settings", href: "/student-dashboard/settings", icon: Settings },
 ];
 
 const pageTitles = {
@@ -64,8 +59,9 @@ const StudentDashboardLayout = ({ children }) => {
         onClose={() => setIsSidebarOpen(false)}
         menuItems={menuItems}
         homeHref="/student-dashboard"
+        panelLabel="Student Panel"
       />
-      <div className="lg:pl-72">
+      <div className="min-w-0 lg:pl-72">
         <Header
           onMenuClick={() => setIsSidebarOpen(true)}
           pageTitles={pageTitles}
@@ -74,7 +70,9 @@ const StudentDashboardLayout = ({ children }) => {
           userRole="Student"
           userInitial={userInitial}
         />
-        <main className="p-5 sm:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] p-4 pb-12 sm:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );

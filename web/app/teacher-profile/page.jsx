@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   User,
   Mail,
@@ -23,6 +24,17 @@ import { authClient } from "@/lib/auth-client";
 import { uploadImage } from "@/lib/uploadImage";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const labelClassName = "mb-2 block text-sm font-medium text-gray-700";
+
+const iconInputClassName =
+  "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 py-2.5 pl-10 pr-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-70";
+
+const primaryButtonClassName =
+  "inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+
+const secondaryButtonClassName =
+  "inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60";
 
 export default function TeacherProfilePage() {
   const { data: session, isPending } = authClient.useSession();
@@ -286,48 +298,66 @@ export default function TeacherProfilePage() {
 
   if (isPending) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-red-700" />
+      <div className="flex min-h-[70vh] items-center justify-center px-4 pt-28 lg:pt-36">
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-8 w-8 animate-spin text-[#3730A3]" />
+          <p className="text-sm text-gray-500">Loading profile...</p>
+        </div>
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <p className="text-gray-500">Please login to view your profile.</p>
-      </div>
+      <section className="min-h-screen bg-[#F8F7FF] px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
+        <div className="mx-auto w-full max-w-5xl">
+          <div className="rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-[#3730A3]">
+              <User className="h-7 w-7" />
+            </div>
+            <h2 className="mt-4 text-lg font-semibold text-[#1F2937]">
+              Profile Not Available
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-gray-500">
+              Please login to view your profile.
+            </p>
+          </div>
+        </div>
+      </section>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FFF7F7] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-4xl">
+    <section className="min-h-screen bg-[#F8F7FF] px-4 pb-16 pt-28 sm:px-6 lg:px-8 lg:pt-36">
+      <div className="mx-auto w-full max-w-5xl space-y-6">
         {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-2xl font-bold text-[#7F1D1D] sm:text-3xl">
+        <header>
+          <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
             Teacher Profile
           </h1>
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
             Manage your personal information and account security.
           </p>
-        </div>
+        </header>
 
         {/* Profile Card */}
-        <div className="overflow-hidden rounded-2xl border border-red-100 bg-white shadow-sm">
-          <div className="bg-gradient-to-r from-[#7F1D1D] to-[#991B1B] px-6 py-8 sm:px-8">
-            <div className="flex flex-col items-center gap-4 sm:flex-row">
+        <div className="overflow-hidden rounded-2xl border border-indigo-100/70 bg-white shadow-sm">
+          <div className="bg-gradient-to-r from-[#312E81] via-[#3730A3] to-[#4F46E5] px-5 py-6 sm:px-8 sm:py-8">
+            <div className="flex flex-col items-center gap-5 sm:flex-row">
               {/* Profile Image */}
-              <div className="relative">
-                <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-white/30 bg-white text-[#7F1D1D]">
+              <div className="relative shrink-0">
+                <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-4 border-white/25 bg-white text-[#3730A3]">
                   {previewImage || profileImage ? (
-                    <img
+                    <Image
                       src={previewImage || profileImage}
                       alt={user.name || "Teacher"}
+                      width={96}
+                      height={96}
+                      unoptimized
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <User size={38} />
+                    <User size={42} />
                   )}
                 </div>
 
@@ -336,9 +366,10 @@ export default function TeacherProfilePage() {
                   onClick={() => imageInputRef.current?.click()}
                   disabled={uploadingImage || removingImage}
                   title="Change profile photo"
-                  className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#7F1D1D] bg-white text-[#7F1D1D] transition hover:bg-red-50 disabled:opacity-50"
+                  aria-label="Change profile photo"
+                  className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#3730A3] bg-white text-[#3730A3] shadow-sm transition hover:bg-indigo-50 disabled:opacity-50"
                 >
-                  <Camera size={14} />
+                  <Camera size={15} />
                 </button>
 
                 <input
@@ -350,12 +381,14 @@ export default function TeacherProfilePage() {
                 />
               </div>
 
-              <div className="text-center sm:text-left">
-                <h2 className="text-xl font-bold text-white">
+              <div className="min-w-0 text-center sm:text-left">
+                <h2 className="break-words text-xl font-bold text-white sm:text-2xl">
                   {user.name || "Teacher"}
                 </h2>
 
-                <p className="mt-1 text-sm text-red-100">{user.email}</p>
+                <p className="mt-1 break-all text-sm text-indigo-100">
+                  {user.email}
+                </p>
 
                 <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium text-white">
                   <ShieldCheck size={14} />
@@ -369,7 +402,7 @@ export default function TeacherProfilePage() {
                       type="button"
                       onClick={handleUploadImage}
                       disabled={uploadingImage}
-                      className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#7F1D1D] transition hover:bg-red-50 disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-lg bg-white px-3.5 py-2 text-xs font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       {uploadingImage ? (
                         <Loader2 size={14} className="animate-spin" />
@@ -383,7 +416,7 @@ export default function TeacherProfilePage() {
                       type="button"
                       onClick={handleCancelImage}
                       disabled={uploadingImage}
-                      className="flex items-center gap-2 rounded-lg border border-white/40 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/10 disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-lg border border-white/30 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                       <X size={14} />
                       Cancel
@@ -396,7 +429,7 @@ export default function TeacherProfilePage() {
                     type="button"
                     onClick={handleRemoveImage}
                     disabled={removingImage || uploadingImage}
-                    className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-red-100 transition hover:text-white disabled:opacity-50"
+                    className="mt-3 inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-medium text-indigo-50 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {removingImage ? (
                       <Loader2 size={14} className="animate-spin" />
@@ -407,17 +440,17 @@ export default function TeacherProfilePage() {
                   </button>
                 )}
 
-                <p className="mt-2 text-xs text-red-100">
+                <p className="mt-2 text-xs text-indigo-200">
                   JPG, PNG or WEBP. Maximum 5 MB.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="p-6 sm:p-8">
-            <div className="mb-6 flex items-center justify-between gap-3">
+          <div className="p-5 sm:p-8">
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="text-lg font-semibold text-gray-800">
+                <h3 className="text-base font-semibold tracking-tight text-[#1F2937] sm:text-lg">
                   Personal Information
                 </h3>
                 <p className="mt-1 text-sm text-gray-500">
@@ -427,8 +460,9 @@ export default function TeacherProfilePage() {
 
               {!isEditing && (
                 <button
+                  type="button"
                   onClick={handleEdit}
-                  className="flex items-center gap-2 rounded-lg bg-red-50 px-4 py-2 text-sm font-medium text-red-800 transition hover:bg-red-100"
+                  className={`${secondaryButtonClassName} self-start sm:self-auto`}
                 >
                   <Pencil size={15} />
                   Edit Profile
@@ -439,96 +473,90 @@ export default function TeacherProfilePage() {
             <div className="grid gap-5 sm:grid-cols-2">
               {/* Name */}
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Full Name
-                </label>
+                <label className={labelClassName}>Full Name</label>
                 <div className="relative">
                   <User
                     size={18}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
                   />
                   <input
                     type="text"
                     value={isEditing ? name : user.name || ""}
                     onChange={(e) => setName(e.target.value)}
                     disabled={!isEditing}
-                    className="w-full rounded-lg border border-gray-200 bg-gray-50 py-3 pl-10 pr-4 text-sm text-gray-700 outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100 disabled:cursor-not-allowed"
+                    className={iconInputClassName}
                   />
                 </div>
               </div>
 
               {/* Email */}
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Email Address
-                </label>
+                <label className={labelClassName}>Email Address</label>
                 <div className="relative">
                   <Mail
                     size={18}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
                   />
                   <input
                     type="email"
                     value={user.email || ""}
                     disabled
-                    className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 py-3 pl-10 pr-4 text-sm text-gray-500"
+                    className={iconInputClassName}
                   />
                 </div>
               </div>
 
               {/* Role */}
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Account Role
-                </label>
+                <label className={labelClassName}>Account Role</label>
                 <div className="relative">
                   <ShieldCheck
                     size={18}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
                   />
                   <input
                     type="text"
                     value="Teacher"
                     disabled
-                    className="w-full cursor-not-allowed rounded-lg border border-gray-200 bg-gray-100 py-3 pl-10 pr-4 text-sm text-gray-500"
+                    className={iconInputClassName}
                   />
                 </div>
               </div>
 
               {/* Account Status */}
               <div>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  Account Status
-                </label>
-                <div className="flex h-[46px] items-center gap-2 rounded-lg border border-green-100 bg-green-50 px-4 text-sm font-medium text-green-700">
-                  <CheckCircle2 size={17} />
+                <label className={labelClassName}>Account Status</label>
+                <div className="flex min-h-[42px] items-center gap-2 rounded-xl border border-emerald-100 bg-emerald-50/70 px-4 py-2.5 text-sm font-medium text-emerald-700">
+                  <CheckCircle2 size={17} className="shrink-0" />
                   Authenticated Account
                 </div>
               </div>
             </div>
 
             {isEditing && (
-              <div className="mt-6 flex justify-end gap-3 border-t border-gray-100 pt-5">
+              <div className="mt-6 flex flex-col-reverse gap-3 border-t border-indigo-50 pt-5 sm:flex-row sm:justify-end">
                 <button
+                  type="button"
                   onClick={handleCancelEdit}
                   disabled={saving}
-                  className="flex items-center gap-2 rounded-lg border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-600 transition hover:bg-gray-50"
+                  className={secondaryButtonClassName}
                 >
                   <X size={16} />
                   Cancel
                 </button>
 
                 <button
+                  type="button"
                   onClick={handleSaveProfile}
                   disabled={saving}
-                  className="flex items-center gap-2 rounded-lg bg-[#7F1D1D] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-900 disabled:opacity-60"
+                  className={primaryButtonClassName}
                 >
                   {saving ? (
                     <Loader2 size={16} className="animate-spin" />
                   ) : (
                     <Save size={16} />
                   )}
-                  Save Changes
+                  {saving ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             )}
@@ -536,14 +564,14 @@ export default function TeacherProfilePage() {
         </div>
 
         {/* Change Password */}
-        <div className="mt-7 rounded-2xl border border-red-100 bg-white p-6 shadow-sm sm:p-8">
+        <div className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-8">
           <div className="mb-6">
             <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-red-50 p-3 text-red-800">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 p-3 text-[#3730A3]">
                 <LockKeyhole size={21} />
               </div>
               <div>
-                <h3 className="text-lg font-semibold text-gray-800">
+                <h3 className="text-base font-semibold tracking-tight text-[#1F2937] sm:text-lg">
                   Change Password
                 </h3>
                 <p className="mt-1 text-sm text-gray-500">
@@ -575,25 +603,26 @@ export default function TeacherProfilePage() {
               },
             ].map((field) => (
               <div key={field.label}>
-                <label className="mb-2 block text-sm font-medium text-gray-700">
-                  {field.label}
-                </label>
+                <label className={labelClassName}>{field.label}</label>
                 <div className="relative">
                   <LockKeyhole
                     size={17}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
                   />
                   <input
                     type={showPasswords ? "text" : "password"}
                     value={field.value}
                     onChange={(e) => field.setter(e.target.value)}
                     placeholder={field.placeholder}
-                    className="w-full rounded-lg border border-gray-200 py-3 pl-10 pr-12 text-sm text-gray-700 outline-none transition focus:border-red-700 focus:ring-2 focus:ring-red-100"
+                    className={`${iconInputClassName} pr-12`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPasswords(!showPasswords)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-800"
+                    aria-label={
+                      showPasswords ? "Hide passwords" : "Show passwords"
+                    }
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-gray-400 transition hover:text-[#3730A3]"
                   >
                     {showPasswords ? <EyeOff size={18} /> : <Eye size={18} />}
                   </button>
@@ -601,11 +630,11 @@ export default function TeacherProfilePage() {
               </div>
             ))}
 
-            <div className="flex justify-end border-t border-gray-100 pt-5">
+            <div className="flex justify-end border-t border-indigo-50 pt-5">
               <button
                 type="submit"
                 disabled={changingPassword}
-                className="flex items-center gap-2 rounded-lg bg-[#7F1D1D] px-5 py-3 text-sm font-medium text-white transition hover:bg-red-900 disabled:opacity-60"
+                className={`${primaryButtonClassName} w-full sm:w-auto`}
               >
                 {changingPassword ? (
                   <Loader2 size={17} className="animate-spin" />
@@ -618,6 +647,6 @@ export default function TeacherProfilePage() {
           </form>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

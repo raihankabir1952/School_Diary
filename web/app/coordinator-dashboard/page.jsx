@@ -18,14 +18,14 @@ import {
 
 const CoordinatorDashboardPage = () => {
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <WelcomeSection
         title="Welcome to Activity Dashboard!"
         subtitle="Manage and organize your school's activities from here."
       >
         <Link
           href="/coordinator-dashboard/activities/create"
-          className="inline-flex items-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-800"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800"
         >
           <Plus size={17} />
           Create Activity
@@ -33,7 +33,7 @@ const CoordinatorDashboardPage = () => {
       </WelcomeSection>
 
       {/* Statistics */}
-      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
           title="Total Activities"
           value="0"
@@ -73,11 +73,11 @@ const CoordinatorDashboardPage = () => {
               <Plus size={24} />
             </div>
 
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-800">
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold text-[#1F2937]">
                 Create Activity
               </h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm leading-relaxed text-gray-500">
                 Plan a new school activity.
               </p>
             </div>
@@ -96,11 +96,11 @@ const CoordinatorDashboardPage = () => {
               <CalendarDays size={24} />
             </div>
 
-            <div className="flex-1">
-              <h3 className="font-semibold text-gray-800">
+            <div className="min-w-0 flex-1">
+              <h3 className="font-semibold text-[#1F2937]">
                 Manage Activities
               </h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <p className="mt-1 text-sm leading-relaxed text-gray-500">
                 View and update existing activities.
               </p>
             </div>

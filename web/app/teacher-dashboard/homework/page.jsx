@@ -1,8 +1,8 @@
-
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
 import {
+  AlertCircle,
   BookOpen,
   CalendarDays,
   Clock,
@@ -27,6 +27,11 @@ const initialForm = {
   subjectId: "",
   dueDate: "",
 };
+
+const inputClassName =
+  "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
+
+const labelClassName = "mb-2 block text-sm font-medium text-gray-700";
 
 const readResponse = async (response) => {
   const text = await response.text();
@@ -283,29 +288,29 @@ export default function TeacherHomeworkPage() {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
           Homework Management
         </h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
           Create and manage homework for your assigned classes.
         </p>
       </div>
 
       {/* Create / Edit Homework */}
-      <section className="rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
-        <div className="mb-6 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      <section className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6">
+        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-3">
             <div className="rounded-xl bg-indigo-100 p-3 text-[#3730A3]">
               {editingId ? <Pencil size={22} /> : <Plus size={22} />}
             </div>
 
-            <div>
-              <h2 className="text-lg font-bold text-gray-900">
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold tracking-tight text-[#1F2937]">
                 {editingId ? "Edit Homework" : "Create Homework"}
               </h2>
-              <p className="text-sm text-gray-500">
+              <p className="mt-0.5 text-sm leading-relaxed text-gray-500">
                 Fill in the homework details below.
               </p>
             </div>
@@ -315,7 +320,7 @@ export default function TeacherHomeworkPage() {
             <button
               type="button"
               onClick={resetForm}
-              className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-gray-500 hover:bg-gray-100"
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50"
             >
               <X size={16} />
               Cancel
@@ -324,22 +329,28 @@ export default function TeacherHomeworkPage() {
         </div>
 
         {loading && !teacher ? (
-          <div className="flex justify-center py-8">
-            <Loader2
-              size={28}
-              className="animate-spin text-[#3730A3]"
-            />
+          <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-8">
+            <Loader2 className="h-7 w-7 animate-spin text-[#3730A3]" />
+            <p className="text-sm text-gray-500">Loading your profile...</p>
           </div>
         ) : !teacher ? (
-          <p className="rounded-xl bg-red-50 p-5 text-center text-sm text-red-600">
-            Teacher profile could not be loaded. Please refresh the page.
-          </p>
+          <div className="flex flex-col items-center rounded-2xl border border-red-200 bg-red-50 p-5 text-center sm:p-6">
+            <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <AlertCircle size={22} />
+            </div>
+            <p className="mt-3 text-sm text-red-700">
+              Teacher profile could not be loaded. Please refresh the page.
+            </p>
+          </div>
         ) : assignments.length === 0 ? (
-          <div className="rounded-xl bg-amber-50 p-5 text-center">
-            <p className="font-semibold text-amber-800">
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-100 text-amber-600">
+              <BookOpen size={22} />
+            </div>
+            <p className="mt-4 text-sm font-semibold text-gray-800">
               No Assigned Classes Found
             </p>
-            <p className="mt-1 text-sm text-amber-700">
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-gray-500">
               Please contact the administrator to assign your classes,
               sections and subjects.
             </p>
@@ -347,11 +358,12 @@ export default function TeacherHomeworkPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label htmlFor="homework-title" className={labelClassName}>
                 Homework Title
               </label>
 
               <input
+                id="homework-title"
                 type="text"
                 name="title"
                 value={form.title}
@@ -359,16 +371,17 @@ export default function TeacherHomeworkPage() {
                 placeholder="e.g. Chapter 5 Exercise"
                 required
                 maxLength={150}
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100"
+                className={inputClassName}
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label htmlFor="homework-description" className={labelClassName}>
                 Description / Instructions
               </label>
 
               <textarea
+                id="homework-description"
                 name="description"
                 value={form.description}
                 onChange={handleChange}
@@ -376,25 +389,29 @@ export default function TeacherHomeworkPage() {
                 rows={4}
                 required
                 maxLength={3000}
-                className="w-full resize-none rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100"
+                className={`${inputClassName} resize-none`}
               />
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
-                  Class & Section
+                <label
+                  htmlFor="homework-assignment"
+                  className={labelClassName}
+                >
+                  Class &amp; Section
                 </label>
 
                 <select
+                  id="homework-assignment"
                   value={selectedAssignment}
                   onChange={(event) =>
                     handleAssignmentChange(event.target.value)
                   }
                   required
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100"
+                  className={inputClassName}
                 >
-                  <option value="">Select Class & Section</option>
+                  <option value="">Select Class &amp; Section</option>
 
                   {assignments.map((assignment) => (
                     <option
@@ -408,17 +425,18 @@ export default function TeacherHomeworkPage() {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <label htmlFor="homework-subject" className={labelClassName}>
                   Subject
                 </label>
 
                 <select
+                  id="homework-subject"
                   name="subjectId"
                   value={form.subjectId}
                   onChange={handleChange}
                   required
                   disabled={!selectedAssignmentData}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100 disabled:bg-gray-50"
+                  className={inputClassName}
                 >
                   <option value="">Select Subject</option>
 
@@ -435,18 +453,19 @@ export default function TeacherHomeworkPage() {
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <label htmlFor="homework-due-date" className={labelClassName}>
                 Due Date
               </label>
 
               <input
+                id="homework-due-date"
                 type="date"
                 name="dueDate"
                 value={form.dueDate}
                 onChange={handleChange}
                 min={getDateInputValue(new Date())}
                 required
-                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100 sm:max-w-md"
+                className={`${inputClassName} sm:max-w-md`}
               />
             </div>
 
@@ -454,7 +473,7 @@ export default function TeacherHomeworkPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex items-center gap-2 rounded-xl bg-[#3730A3] px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
               >
                 {submitting ? (
                   <Loader2 size={18} className="animate-spin" />
@@ -476,13 +495,13 @@ export default function TeacherHomeworkPage() {
       </section>
 
       {/* My Homework */}
-      <section className="rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900">
+      <section className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6">
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+          <div className="min-w-0">
+            <h2 className="text-lg font-bold tracking-tight text-[#1F2937]">
               My Homework
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-0.5 text-sm leading-relaxed text-gray-500">
               View, edit and delete your homework.
             </p>
           </div>
@@ -491,7 +510,7 @@ export default function TeacherHomeworkPage() {
             type="button"
             onClick={fetchData}
             disabled={loading}
-            className="flex items-center gap-2 rounded-lg border border-indigo-100 px-4 py-2 text-sm font-medium text-[#3730A3] hover:bg-indigo-50 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] shadow-sm transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <RefreshCw
               size={16}
@@ -502,22 +521,19 @@ export default function TeacherHomeworkPage() {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-12">
-            <Loader2
-              className="animate-spin text-[#3730A3]"
-              size={28}
-            />
+          <div className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-8">
+            <Loader2 className="h-7 w-7 animate-spin text-[#3730A3]" />
+            <p className="text-sm text-gray-500">Loading homework...</p>
           </div>
         ) : homework.length === 0 ? (
-          <div className="py-12 text-center">
-            <FileText
-              size={38}
-              className="mx-auto text-indigo-200"
-            />
-            <h3 className="mt-3 font-semibold text-gray-700">
+          <div className="flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
+              <FileText size={22} />
+            </div>
+            <h3 className="mt-4 text-sm font-semibold text-gray-800">
               No Homework Yet
             </h3>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 max-w-xs text-sm leading-relaxed text-gray-500">
               Your created homework will appear here.
             </p>
           </div>
@@ -526,45 +542,45 @@ export default function TeacherHomeworkPage() {
             {homework.map((item) => (
               <div
                 key={item.homeworkId}
-                className="rounded-xl border border-gray-100 p-5 transition hover:border-indigo-100"
+                className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4 transition hover:border-indigo-100 sm:p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-bold text-gray-800">
+                  <div className="min-w-0">
+                    <h3 className="break-words font-bold text-[#1F2937]">
                       {item.title}
                     </h3>
-                    <p className="mt-1 text-xs text-gray-400">
+                    <p className="mt-1 break-all text-xs text-gray-400">
                       Homework ID: {item.homeworkId}
                     </p>
                   </div>
 
-                  <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">
                     {item.status}
                   </span>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-4 text-sm text-gray-600">
+                <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-gray-600">
                   <span className="flex items-center gap-2">
-                    <BookOpen size={16} className="text-[#3730A3]" />
+                    <BookOpen size={16} className="shrink-0 text-[#3730A3]" />
                     Class: {item.className || item.classId}
                   </span>
 
                   <span className="flex items-center gap-2">
-                    <FileText size={16} className="text-[#3730A3]" />
+                    <FileText size={16} className="shrink-0 text-[#3730A3]" />
                     Section: {item.sectionName || item.sectionId}
                   </span>
 
                   <span className="flex items-center gap-2">
-                    <BookOpen size={16} className="text-[#3730A3]" />
+                    <BookOpen size={16} className="shrink-0 text-[#3730A3]" />
                     Subject: {item.subjectName || item.subjectId}
                   </span>
                 </div>
 
-                <div className="mt-4 rounded-lg bg-[#F8F7FF] p-4">
-                  <p className="text-xs font-semibold text-gray-500">
+                <div className="mt-4 rounded-xl border border-indigo-100/70 bg-white p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">
                     Instructions
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-gray-700">
                     {item.description}
                   </p>
                 </div>
@@ -573,16 +589,16 @@ export default function TeacherHomeworkPage() {
                   <div className="flex items-center gap-2 text-sm text-gray-500">
                     <CalendarDays
                       size={16}
-                      className="text-[#3730A3]"
+                      className="shrink-0 text-[#3730A3]"
                     />
                     Due: {formatDate(item.dueDate)}
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleEdit(item)}
-                      className="flex items-center gap-1 rounded-lg border border-indigo-100 px-3 py-2 text-sm font-medium text-[#3730A3] hover:bg-indigo-50"
+                      className="inline-flex items-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50"
                     >
                       <Pencil size={15} />
                       Edit
@@ -591,7 +607,7 @@ export default function TeacherHomeworkPage() {
                     <button
                       type="button"
                       onClick={() => handleDelete(item.homeworkId)}
-                      className="flex items-center gap-1 rounded-lg border border-red-100 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
+                      className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100"
                     >
                       <Trash2 size={15} />
                       Delete

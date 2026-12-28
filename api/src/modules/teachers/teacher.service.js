@@ -16,6 +16,7 @@ import {
     getSubjectById,
     getClassSubjects,
 } from "../academics/academic.model.js";
+import { updateUserById } from "../users/user.model.js";
 
 const EMPLOYMENT_TYPES = ["Full-time", "Part-time", "Contract"];
 
@@ -621,4 +622,121 @@ export const getMyTeacherProfile = async (userId) => {
     }
 
     return teacher;
+};
+
+// Update My Teacher Profile (Teacher self-service personal information)
+export const updateMyTeacherProfile = async (userId, patchData = {}) => {
+    const teacher = await getTeacherByUserId(userId);
+
+    if (!teacher) {
+        throw new Error("Teacher profile not found.");
+    }
+
+    const allowedFields = new Set([
+        "name",
+        "phone",
+        "gender",
+        "dateOfBirth",
+        "address",
+        "bloodGroup",
+    ]);
+
+    const providedFields = Object.keys(patchData || {});
+
+    if (providedFields.length === 0) {
+        throw new Error("No teacher information provided.");
+    }
+
+    for (const field of providedFields) {
+        if (!allowedFields.has(field)) {
+            throw new Error(`${field} cannot be updated.`);
+        }
+    }
+
+    const updateData = {};
+
+    const applyStringField = (field, { required = false } = {}) => {
+        if (patchData[field] === undefined) return;
+
+        if (typeof patchData[field] !== "string") {
+            throw new Error(`${field} must be a string.`);
+        }
+
+        const value = patchData[field].trim();
+
+        if (required && !value) {
+            throw new Error(`${field} is required.`);
+        }
+
+        updateData[field] = value;
+    };
+
+    applyStringField("name", { required: true });
+    applyStringField("phone", { required: true });
+    applyStringField("address", { required: true });
+    applyStringField("bloodGroup");
+
+    if (patchData.gender !== undefined) {
+        if (!["Male", "Female", "Other"].includes(patchData.gender)) {
+            throw new Error("Invalid gender.");
+        }
+
+        updateData.gender = patchData.gender;
+    }
+
+    if (patchData.dateOfBirth !== undefined) {
+        if (typeof patchData.dateOfBirth !== "string") {
+            throw new Error("dateOfBirth must be a string.");
+        }
+
+        const birthDate = new Date(patchData.dateOfBirth);
+
+        if (Number.isNaN(birthDate.getTime())) {
+            throw new Error("Invalid date of birth.");
+        }
+
+        updateData.dateOfBirth = birthDate;
+    }
+
+    const effectiveBirthDate =
+        updateData.dateOfBirth ??
+        (teacher.dateOfBirth ? new Date(teacher.dateOfBirth) : null);
+
+    const joiningDate = teacher.joiningDate
+        ? new Date(teacher.joiningDate)
+        : null;
+
+    if (
+        effectiveBirthDate &&
+        joiningDate &&
+        effectiveBirthDate >= joiningDate
+    ) {
+        throw new Error("Date of birth must be before joining date.");
+    }
+
+    if (Object.keys(updateData).length === 0) {
+        throw new Error("No valid teacher information provided.");
+    }
+
+    const updatedTeacher = await updateTeacherByTeacherId(
+        teacher.teacherId,
+        updateData
+    );
+
+    // Keep the Better Auth user document in sync with editable account info.
+    const userUpdate = {};
+
+    if (updateData.name !== undefined) userUpdate.name = updateData.name;
+    if (updateData.phone !== undefined) userUpdate.phone = updateData.phone;
+    if (updateData.gender !== undefined) userUpdate.gender = updateData.gender;
+    if (updateData.dateOfBirth !== undefined) {
+        userUpdate.dateOfBirth = updateData.dateOfBirth;
+    }
+    if (updateData.address !== undefined) userUpdate.address = updateData.address;
+
+    if (Object.keys(userUpdate).length > 0) {
+        await updateUserById(userId, userUpdate);
+    }
+
+    return updatedTeacher;
 };

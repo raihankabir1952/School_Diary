@@ -18,7 +18,13 @@ import DownloadMarksheetButton from "@/components/dashboard/DownloadMarksheetBut
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const inputClassName =
-    "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
+    "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
+
+const primaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+
+const secondaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60";
 
 const resultStatusStyles = {
     PENDING: "bg-gray-100 text-gray-600",
@@ -185,27 +191,27 @@ export default function ResultsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+                <div className="min-w-0">
+                    <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                         Results
                     </h2>
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
                         Review marks, run the result workflow and publish
                         results per class and section.
                     </p>
                 </div>
 
-                <div className="flex flex-wrap gap-3">
+                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
                     <Link
                         href="/dashboard/results/grading"
-                        className="flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-indigo-50"
+                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
                     >
                         Grading Configuration
                     </Link>
                     <Link
                         href="/dashboard/results/edit-requests"
-                        className="flex items-center gap-2 rounded-xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-700 transition hover:bg-indigo-50"
+                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
                     >
                         Edit Requests
                     </Link>
@@ -215,9 +221,9 @@ export default function ResultsPage() {
             <SectionCard title="Exams" subtitle="Select an exam to manage its results.">
                 <form
                     onSubmit={handleSearch}
-                    className="mb-6 flex flex-wrap items-center gap-3"
+                    className="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end"
                 >
-                    <div className="relative min-w-56 flex-1">
+                    <div className="relative w-full sm:min-w-[220px] sm:flex-1">
                         <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                         <input
                             type="text"
@@ -229,68 +235,68 @@ export default function ResultsPage() {
                     </div>
                     <button
                         type="submit"
-                        className="rounded-xl bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800"
+                        className={`${primaryButtonClassName} w-full sm:w-auto`}
                     >
                         Search
                     </button>
                 </form>
 
                 {loading ? (
-                    <div className="flex items-center justify-center gap-2 py-10 text-sm text-gray-500">
+                    <div className="flex flex-col items-center justify-center gap-3 py-12 text-sm text-gray-500">
                         <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
-                        Loading exams...
+                        <span>Loading exams...</span>
                     </div>
                 ) : error ? (
-                    <div className="flex flex-col items-center px-4 py-10 text-center">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-                            <AlertCircle size={22} />
+                    <div className="flex flex-col items-start gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-700 sm:flex-row sm:items-center sm:p-6">
+                        <AlertCircle className="h-5 w-5 shrink-0" />
+                        <div className="min-w-0 flex-1">
+                            <h4 className="text-sm font-semibold text-red-800">
+                                Failed to load exams
+                            </h4>
+                            <p className="mt-1 break-words text-sm leading-relaxed">
+                                {error}
+                            </p>
                         </div>
-                        <h4 className="mt-4 text-sm font-semibold text-gray-800">
-                            Failed to load exams
-                        </h4>
-                        <p className="mt-1 max-w-md text-sm text-gray-500">
-                            {error}
-                        </p>
                         <button
                             onClick={reload}
-                            className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+                            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-700 transition hover:bg-red-100"
                         >
                             Try again
                         </button>
                     </div>
                 ) : visibleExams.length === 0 ? (
-                    <div className="flex flex-col items-center px-4 py-10 text-center">
+                    <div className="flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
                         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
                             <Award size={22} />
                         </div>
-                        <h4 className="mt-4 text-sm font-semibold text-gray-800">
+                        <h4 className="mt-4 text-sm font-semibold text-[#1F2937]">
                             No exams found
                         </h4>
-                        <p className="mt-1 max-w-md text-sm text-gray-500">
+                        <p className="mt-1 max-w-md text-sm leading-relaxed text-gray-500">
                             Create an exam first to manage its results.
                         </p>
                         <Link
                             href="/dashboard/exams/create"
-                            className="mt-4 rounded-lg bg-[#3730A3] px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-800"
+                            className={`${primaryButtonClassName} mt-4 w-full sm:w-auto`}
                         >
                             Create Exam
                         </Link>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[760px] text-left">
-                            <thead>
-                                <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                                    <th className="pb-3 pr-4">Exam</th>
-                                    <th className="pb-3 pr-4">Type</th>
-                                    <th className="pb-3 pr-4">Academic Year</th>
-                                    <th className="pb-3 pr-4">
+                    <div className="overflow-x-auto rounded-xl border border-indigo-100/70">
+                        <table className="w-full min-w-[820px] text-left text-sm">
+                            <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                                <tr>
+                                    <th className="px-4 py-3 font-semibold">Exam</th>
+                                    <th className="px-4 py-3 font-semibold">Type</th>
+                                    <th className="px-4 py-3 font-semibold">Academic Year</th>
+                                    <th className="px-4 py-3 font-semibold">
                                         Class / Section Results
                                     </th>
-                                    <th className="pb-3">Actions</th>
+                                    <th className="px-4 py-3 font-semibold">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className="divide-y divide-indigo-50">
                                 {visibleExams.map((exam) => {
                                     const resultData =
                                         resultsByExam[exam.examId];
@@ -304,184 +310,184 @@ export default function ResultsPage() {
 
                                     return (
                                         <Fragment key={exam.examId}>
-                                            <tr className="border-b border-indigo-50 last:border-b-0">
-                                            <td className="whitespace-nowrap py-3 pr-4 text-sm font-semibold text-gray-800">
-                                                <Link
-                                                    href={`/dashboard/results/${exam.examId}`}
-                                                    className="text-[#3730A3] hover:underline"
-                                                >
-                                                    {exam.name}
-                                                </Link>
-                                                <span className="block text-xs font-normal text-gray-400">
-                                                    {exam.examId}
-                                                </span>
-                                            </td>
-                                            <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
-                                                {exam.examTypeName}
-                                            </td>
-                                            <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
-                                                {exam.academicYearName}
-                                            </td>
-                                            <td className="py-3 pr-4">
-                                                {combinations.length === 0 ? (
-                                                    <span className="text-xs text-gray-400">
-                                                        {resultData
-                                                            ? "No combinations"
-                                                            : "Loading..."}
-                                                    </span>
-                                                ) : (
-                                                    <div className="flex flex-wrap gap-2">
-                                                        {combinations.map(
-                                                            (item) => (
-                                                                <span
-                                                                    key={`${item.classId}_${item.sectionId}`}
-                                                                    className="inline-flex items-center gap-1.5 rounded-lg bg-gray-50 px-2.5 py-1 text-xs text-gray-600"
-                                                                >
-                                                                    {
-                                                                        item.className
-                                                                    }
-                                                                    -
-                                                                    {
-                                                                        item.sectionName
-                                                                    }
-                                                                    <Badge
-                                                                        className={
-                                                                            resultStatusStyles[
-                                                                                item
-                                                                                    .status
-                                                                            ] ||
-                                                                            resultStatusStyles.PENDING
-                                                                        }
-                                                                    >
-                                                                        {
-                                                                            item.status
-                                                                        }
-                                                                    </Badge>
-                                                                </span>
-                                                            )
-                                                        )}
-                                                    </div>
-                                                )}
-                                            </td>
-                                            <td className="whitespace-nowrap py-3">
-                                                <div className="flex flex-wrap items-center gap-2">
+                                            <tr className="transition hover:bg-indigo-50/30">
+                                                <td className="whitespace-nowrap px-4 py-3 align-middle font-semibold text-gray-800">
                                                     <Link
                                                         href={`/dashboard/results/${exam.examId}`}
-                                                        className="rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-[#3730A3] transition hover:bg-indigo-50"
+                                                        className="text-[#3730A3] hover:underline"
                                                     >
-                                                        Review Results
+                                                        {exam.name}
                                                     </Link>
-
-                                                    {/* Individual student
-                                                        marksheet download —
-                                                        published results only. */}
-                                                    {publishedCombos.length >
-                                                        0 && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                openDownloadPanel(
-                                                                    exam,
-                                                                    publishedCombos
+                                                    <span className="block text-xs font-normal text-gray-400">
+                                                        {exam.examId}
+                                                    </span>
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3 align-middle text-gray-600">
+                                                    {exam.examTypeName}
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3 align-middle text-gray-600">
+                                                    {exam.academicYearName}
+                                                </td>
+                                                <td className="px-4 py-3 align-middle">
+                                                    {combinations.length === 0 ? (
+                                                        <span className="text-xs text-gray-400">
+                                                            {resultData
+                                                                ? "No combinations"
+                                                                : "Loading..."}
+                                                        </span>
+                                                    ) : (
+                                                        <div className="flex flex-wrap gap-2">
+                                                            {combinations.map(
+                                                                (item) => (
+                                                                    <span
+                                                                        key={`${item.classId}_${item.sectionId}`}
+                                                                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8F7FF] px-2.5 py-1 text-xs text-gray-600"
+                                                                    >
+                                                                        {
+                                                                            item.className
+                                                                        }
+                                                                        -
+                                                                        {
+                                                                            item.sectionName
+                                                                        }
+                                                                        <Badge
+                                                                            className={
+                                                                                resultStatusStyles[
+                                                                                    item
+                                                                                        .status
+                                                                                ] ||
+                                                                                resultStatusStyles.PENDING
+                                                                            }
+                                                                        >
+                                                                            {
+                                                                                item.status
+                                                                            }
+                                                                        </Badge>
+                                                                    </span>
                                                                 )
-                                                            }
-                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-xs font-semibold text-[#3730A3] transition hover:bg-indigo-50"
-                                                        >
-                                                            <Download
-                                                                size={13}
-                                                            />
-                                                            Download
-                                                            Marksheet
-                                                        </button>
-                                                    )}
-                                                </div>
-                                            </td>
-                                        </tr>
-
-                                        {/* Student picker for the marksheet */}
-                                        {downloadExamId === exam.examId && (
-                                            <tr className="border-b border-indigo-50 bg-gray-50 last:border-b-0">
-                                                <td colSpan={5} className="py-4 pr-4">
-                                                    <div className="flex flex-wrap items-end gap-3">
-                                                        <div>
-                                                            <label className="mb-1.5 block text-xs font-semibold text-gray-600">
-                                                                Student
-                                                            </label>
-                                                            <select
-                                                                value={
-                                                                    downloadStudentId
-                                                                }
-                                                                onChange={(event) =>
-                                                                    setDownloadStudentId(
-                                                                        event
-                                                                            .target
-                                                                            .value
-                                                                    )
-                                                                }
-                                                                disabled={
-                                                                    downloadLoading
-                                                                }
-                                                                className="min-w-72 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-[#3730A3]"
-                                                            >
-                                                                {downloadLoading ? (
-                                                                    <option value="">
-                                                                        Loading
-                                                                        students...
-                                                                    </option>
-                                                                ) : downloadStudents.length ===
-                                                                  0 ? (
-                                                                    <option value="">
-                                                                        No
-                                                                        published
-                                                                        students
-                                                                        found
-                                                                    </option>
-                                                                ) : (
-                                                                    downloadStudents.map(
-                                                                        (
-                                                                            student
-                                                                        ) => (
-                                                                            <option
-                                                                                key={
-                                                                                    student.studentId
-                                                                                }
-                                                                                value={
-                                                                                    student.studentId
-                                                                                }
-                                                                            >
-                                                                                {
-                                                                                    student.label
-                                                                                }
-                                                                            </option>
-                                                                        )
-                                                                    )
-                                                                )}
-                                                            </select>
+                                                            )}
                                                         </div>
+                                                    )}
+                                                </td>
+                                                <td className="whitespace-nowrap px-4 py-3 align-middle">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <Link
+                                                            href={`/dashboard/results/${exam.examId}`}
+                                                            className="rounded-lg border border-indigo-100 bg-white px-3 py-2 text-xs font-semibold text-[#3730A3] transition hover:bg-indigo-50"
+                                                        >
+                                                            Review Results
+                                                        </Link>
 
-                                                        <DownloadMarksheetButton
-                                                            examId={
-                                                                exam.examId
-                                                            }
-                                                            studentId={
-                                                                downloadStudentId
-                                                            }
-                                                            disabled={
-                                                                downloadLoading ||
-                                                                !downloadStudentId
-                                                            }
-                                                        />
-
-                                                        {downloadError && (
-                                                            <p className="text-xs font-medium text-red-600">
-                                                                {downloadError}
-                                                            </p>
+                                                        {/* Individual student
+                                                            marksheet download —
+                                                            published results only. */}
+                                                        {publishedCombos.length >
+                                                            0 && (
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    openDownloadPanel(
+                                                                        exam,
+                                                                        publishedCombos
+                                                                    )
+                                                                }
+                                                                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-100 bg-white px-3 py-2 text-xs font-semibold text-[#3730A3] transition hover:bg-indigo-50"
+                                                            >
+                                                                <Download
+                                                                    size={13}
+                                                                />
+                                                                Download
+                                                                Marksheet
+                                                            </button>
                                                         )}
                                                     </div>
                                                 </td>
                                             </tr>
-                                        )}
-                                    </Fragment>
+
+                                            {/* Student picker for the marksheet */}
+                                            {downloadExamId === exam.examId && (
+                                                <tr className="bg-[#F8F7FF]/70">
+                                                    <td colSpan={5} className="px-4 py-4 align-middle">
+                                                        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
+                                                            <div className="w-full sm:w-auto">
+                                                                <label className="mb-2 block text-sm font-medium text-gray-700">
+                                                                    Student
+                                                                </label>
+                                                                <select
+                                                                    value={
+                                                                        downloadStudentId
+                                                                    }
+                                                                    onChange={(event) =>
+                                                                        setDownloadStudentId(
+                                                                            event
+                                                                                .target
+                                                                                .value
+                                                                        )
+                                                                    }
+                                                                    disabled={
+                                                                        downloadLoading
+                                                                    }
+                                                                    className={`${inputClassName} sm:min-w-72 sm:w-auto`}
+                                                                >
+                                                                    {downloadLoading ? (
+                                                                        <option value="">
+                                                                            Loading
+                                                                            students...
+                                                                        </option>
+                                                                    ) : downloadStudents.length ===
+                                                                      0 ? (
+                                                                        <option value="">
+                                                                            No
+                                                                            published
+                                                                            students
+                                                                            found
+                                                                        </option>
+                                                                    ) : (
+                                                                        downloadStudents.map(
+                                                                            (
+                                                                                student
+                                                                            ) => (
+                                                                                <option
+                                                                                    key={
+                                                                                        student.studentId
+                                                                                    }
+                                                                                    value={
+                                                                                        student.studentId
+                                                                                    }
+                                                                                >
+                                                                                    {
+                                                                                        student.label
+                                                                                    }
+                                                                                </option>
+                                                                            )
+                                                                        )
+                                                                    )}
+                                                                </select>
+                                                            </div>
+
+                                                            <DownloadMarksheetButton
+                                                                examId={
+                                                                    exam.examId
+                                                                }
+                                                                studentId={
+                                                                    downloadStudentId
+                                                                }
+                                                                disabled={
+                                                                    downloadLoading ||
+                                                                    !downloadStudentId
+                                                                }
+                                                            />
+
+                                                            {downloadError && (
+                                                                <p className="break-words text-xs font-medium text-red-600">
+                                                                    {downloadError}
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            )}
+                                        </Fragment>
                                     );
                                 })}
                             </tbody>
@@ -490,14 +496,14 @@ export default function ResultsPage() {
                 )}
 
                 {!loading && !error && exams.length > 0 && (
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+                    <div className="mt-6 flex flex-col gap-4 border-t border-indigo-50 pt-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
                         <p className="text-sm text-gray-500">
                             Showing{" "}
                             {(currentPage - 1) * limit + 1}–
                             {Math.min(currentPage * limit, exams.length)} of{" "}
                             {exams.length} exams
                         </p>
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                             <label className="flex items-center gap-2 text-sm text-gray-500">
                                 Per page
                                 <select
@@ -506,32 +512,36 @@ export default function ResultsPage() {
                                         setLimit(Number(event.target.value));
                                         setPage(1);
                                     }}
-                                    className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm text-gray-700 outline-none focus:border-[#3730A3]"
+                                    className="rounded-lg border border-indigo-100 bg-[#F8F7FF]/60 px-2.5 py-1.5 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100"
                                 >
                                     <option value={10}>10</option>
                                     <option value={20}>20</option>
                                     <option value={50}>50</option>
                                 </select>
                             </label>
-                            <button
-                                onClick={() => setPage((value) => Math.max(1, value - 1))}
-                                disabled={currentPage <= 1}
-                                className="rounded-lg border border-gray-300 p-2 text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <ChevronLeft size={18} />
-                            </button>
-                            <span className="text-sm text-gray-600">
-                                Page {currentPage} of {totalPages}
-                            </span>
-                            <button
-                                onClick={() =>
-                                    setPage((value) => Math.min(totalPages, value + 1))
-                                }
-                                disabled={currentPage >= totalPages}
-                                className="rounded-lg border border-gray-300 p-2 text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                <ChevronRight size={18} />
-                            </button>
+                            <div className="flex items-center gap-2">
+                                <button
+                                    onClick={() => setPage((value) => Math.max(1, value - 1))}
+                                    disabled={currentPage <= 1}
+                                    aria-label="Previous page"
+                                    className="rounded-lg border border-indigo-100 bg-white p-2 text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <ChevronLeft size={18} />
+                                </button>
+                                <span className="text-sm text-gray-600">
+                                    Page {currentPage} of {totalPages}
+                                </span>
+                                <button
+                                    onClick={() =>
+                                        setPage((value) => Math.min(totalPages, value + 1))
+                                    }
+                                    disabled={currentPage >= totalPages}
+                                    aria-label="Next page"
+                                    className="rounded-lg border border-indigo-100 bg-white p-2 text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    <ChevronRight size={18} />
+                                </button>
+                            </div>
                         </div>
                     </div>
                 )}

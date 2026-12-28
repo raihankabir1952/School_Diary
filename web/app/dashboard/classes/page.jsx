@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import {
+    AlertCircle,
     Ban,
     BookOpen,
     CircleCheck,
@@ -20,7 +21,13 @@ import { Badge, SectionCard } from "@/components/dashboard/widgets";
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 const inputClassName =
-    "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
+    "w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60";
+
+const primaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60";
+
+const secondaryButtonClassName =
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60";
 
 // Status Badge Colors
 const statusStyles = {
@@ -337,10 +344,10 @@ export default function ClassesAndSectionsPage() {
         <div className="space-y-6">
             {/* Page Header */}
             <div>
-                <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                     Classes &amp; Sections
                 </h2>
-                <p className="mt-2 text-sm text-gray-500 sm:text-base">
+                <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
                     Manage classes and the sections under each class.
                 </p>
             </div>
@@ -399,11 +406,11 @@ export default function ClassesAndSectionsPage() {
                         />
                     </div>
 
-                    <div className="flex gap-3 md:col-span-3">
+                    <div className="flex flex-col gap-3 sm:flex-row md:col-span-3">
                         <button
                             type="submit"
                             disabled={isSubmittingClass}
-                            className="flex items-center gap-2 rounded-lg bg-[#3730A3] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                            className={`${primaryButtonClassName} w-full sm:w-auto`}
                         >
                             {isSubmittingClass ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -419,7 +426,7 @@ export default function ClassesAndSectionsPage() {
                             <button
                                 type="button"
                                 onClick={resetClassForm}
-                                className="flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                                className={`${secondaryButtonClassName} w-full sm:w-auto`}
                             >
                                 <X className="h-4 w-4" />
                                 Cancel Edit
@@ -439,61 +446,64 @@ export default function ClassesAndSectionsPage() {
                 }
             >
                 {loadingClasses ? (
-                    <div className="flex items-center justify-center gap-2 py-12 text-sm text-gray-500">
+                    <div className="flex flex-col items-center justify-center gap-3 py-12 text-sm text-gray-500">
                         <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
-                        Loading classes...
+                        <span>Loading classes...</span>
                     </div>
                 ) : classesError ? (
-                    <p className="py-10 text-center text-sm text-red-600">{classesError}</p>
+                    <div className="flex flex-col items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm text-red-700 sm:flex-row sm:items-center sm:p-6">
+                        <AlertCircle className="h-5 w-5 shrink-0" />
+                        <p className="break-words">{classesError}</p>
+                    </div>
                 ) : classes.length === 0 ? (
-                    <div className="flex flex-col items-center px-4 py-10 text-center">
+                    <div className="flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
                         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
                             <School size={22} />
                         </div>
-                        <h4 className="mt-4 text-sm font-semibold text-gray-800">No classes yet</h4>
-                        <p className="mt-1 max-w-md text-sm text-gray-500">
+                        <h4 className="mt-4 text-sm font-semibold text-[#1F2937]">No classes yet</h4>
+                        <p className="mt-1 max-w-md text-sm leading-relaxed text-gray-500">
                             Create the first class above to get started.
                         </p>
                     </div>
                 ) : (
-                    <div className="overflow-x-auto">
-                        <table className="w-full min-w-[760px] text-left">
-                            <thead>
-                                <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                                    <th className="pb-3 pr-4 font-semibold">Class</th>
-                                    <th className="pb-3 pr-4 font-semibold">Class ID</th>
-                                    <th className="pb-3 pr-4 font-semibold">Grade Level</th>
-                                    <th className="pb-3 pr-4 font-semibold">Display Order</th>
-                                    <th className="pb-3 pr-4 font-semibold">Status</th>
-                                    <th className="pb-3 font-semibold">Actions</th>
+                    <div className="overflow-x-auto rounded-xl border border-indigo-100/70">
+                        <table className="w-full min-w-[760px] text-left text-sm">
+                            <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                                <tr>
+                                    <th className="px-4 py-3 font-semibold">Class</th>
+                                    <th className="px-4 py-3 font-semibold">Class ID</th>
+                                    <th className="px-4 py-3 font-semibold">Grade Level</th>
+                                    <th className="px-4 py-3 font-semibold">Display Order</th>
+                                    <th className="px-4 py-3 font-semibold">Status</th>
+                                    <th className="px-4 py-3 font-semibold">Actions</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody className="divide-y divide-indigo-50">
                                 {classes.map((cls) => (
                                     <tr
                                         key={cls.classId}
-                                        className={`border-b border-indigo-50 last:border-b-0 ${
+                                        className={`transition hover:bg-indigo-50/30 ${
                                             selectedClass?.classId === cls.classId ? "bg-indigo-50/60" : ""
                                         }`}
                                     >
-                                        <td className="whitespace-nowrap py-3 pr-4 text-sm font-semibold text-gray-800">
+                                        <td className="whitespace-nowrap px-4 py-3 align-middle font-semibold text-gray-800">
                                             {cls.name}
                                         </td>
-                                        <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                        <td className="whitespace-nowrap px-4 py-3 align-middle text-gray-600">
                                             {cls.classId}
                                         </td>
-                                        <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                        <td className="whitespace-nowrap px-4 py-3 align-middle text-gray-600">
                                             {cls.gradeLevel ?? "—"}
                                         </td>
-                                        <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                        <td className="whitespace-nowrap px-4 py-3 align-middle text-gray-600">
                                             {cls.displayOrder ?? 0}
                                         </td>
-                                        <td className="whitespace-nowrap py-3 pr-4">
+                                        <td className="whitespace-nowrap px-4 py-3 align-middle">
                                             <Badge className={statusStyles[cls.status] || "bg-gray-100 text-gray-600"}>
                                                 {cls.status || "Not provided"}
                                             </Badge>
                                         </td>
-                                        <td className="whitespace-nowrap py-3">
+                                        <td className="whitespace-nowrap px-4 py-3 align-middle">
                                             <div className="flex items-center gap-1">
                                                 <button
                                                     type="button"
@@ -544,7 +554,7 @@ export default function ClassesAndSectionsPage() {
                     <button
                         type="button"
                         onClick={reloadClasses}
-                        className="flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
                     >
                         <RotateCcw className="h-4 w-4" />
                         Refresh
@@ -595,11 +605,11 @@ export default function ClassesAndSectionsPage() {
                                 />
                             </div>
 
-                            <div className="flex items-end gap-3">
+                            <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                                 <button
                                     type="submit"
                                     disabled={isSubmittingSection}
-                                    className="flex items-center gap-2 rounded-lg bg-[#3730A3] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className={`${primaryButtonClassName} w-full sm:w-auto`}
                                 >
                                     {isSubmittingSection ? (
                                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -615,7 +625,7 @@ export default function ClassesAndSectionsPage() {
                                     <button
                                         type="button"
                                         onClick={resetSectionForm}
-                                        className="flex items-center gap-2 rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+                                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
                                     >
                                         <X className="h-4 w-4" />
                                         Cancel Edit
@@ -626,45 +636,45 @@ export default function ClassesAndSectionsPage() {
 
                         <div className="mt-6">
                             {loadingSections ? (
-                                <div className="flex items-center justify-center gap-2 py-8 text-sm text-gray-500">
+                                <div className="flex flex-col items-center justify-center gap-3 py-10 text-sm text-gray-500">
                                     <Loader2 className="h-5 w-5 animate-spin text-[#3730A3]" />
-                                    Loading sections...
+                                    <span>Loading sections...</span>
                                 </div>
                             ) : sections.length === 0 ? (
-                                <p className="rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-4 text-center text-sm text-gray-500">
+                                <div className="rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-8 text-center text-sm leading-relaxed text-gray-500">
                                     No sections for {selectedClass.name} yet. Create the first
                                     section above.
-                                </p>
+                                </div>
                             ) : (
-                                <div className="overflow-x-auto">
-                                    <table className="w-full min-w-[560px] text-left">
-                                        <thead>
-                                            <tr className="border-b border-indigo-50 text-xs font-semibold uppercase tracking-wide text-gray-400">
-                                                <th className="pb-3 pr-4 font-semibold">Section</th>
-                                                <th className="pb-3 pr-4 font-semibold">Section ID</th>
-                                                <th className="pb-3 pr-4 font-semibold">Display Order</th>
-                                                <th className="pb-3 pr-4 font-semibold">Status</th>
-                                                <th className="pb-3 font-semibold">Actions</th>
+                                <div className="overflow-x-auto rounded-xl border border-indigo-100/70">
+                                    <table className="w-full min-w-[560px] text-left text-sm">
+                                        <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                                            <tr>
+                                                <th className="px-4 py-3 font-semibold">Section</th>
+                                                <th className="px-4 py-3 font-semibold">Section ID</th>
+                                                <th className="px-4 py-3 font-semibold">Display Order</th>
+                                                <th className="px-4 py-3 font-semibold">Status</th>
+                                                <th className="px-4 py-3 font-semibold">Actions</th>
                                             </tr>
                                         </thead>
-                                        <tbody>
+                                        <tbody className="divide-y divide-indigo-50">
                                             {sections.map((section) => (
-                                                <tr key={section.sectionId} className="border-b border-indigo-50 last:border-b-0">
-                                                    <td className="whitespace-nowrap py-3 pr-4 text-sm font-semibold text-gray-800">
+                                                <tr key={section.sectionId} className="transition hover:bg-indigo-50/30">
+                                                    <td className="whitespace-nowrap px-4 py-3 align-middle font-semibold text-gray-800">
                                                         {section.name}
                                                     </td>
-                                                    <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                                    <td className="whitespace-nowrap px-4 py-3 align-middle text-gray-600">
                                                         {section.sectionId}
                                                     </td>
-                                                    <td className="whitespace-nowrap py-3 pr-4 text-sm text-gray-600">
+                                                    <td className="whitespace-nowrap px-4 py-3 align-middle text-gray-600">
                                                         {section.displayOrder ?? 0}
                                                     </td>
-                                                    <td className="whitespace-nowrap py-3 pr-4">
+                                                    <td className="whitespace-nowrap px-4 py-3 align-middle">
                                                         <Badge className={statusStyles[section.status] || "bg-gray-100 text-gray-600"}>
                                                             {section.status || "Not provided"}
                                                         </Badge>
                                                     </td>
-                                                    <td className="whitespace-nowrap py-3">
+                                                    <td className="whitespace-nowrap px-4 py-3 align-middle">
                                                         <div className="flex items-center gap-1">
                                                             <button
                                                                 type="button"
@@ -706,10 +716,16 @@ export default function ClassesAndSectionsPage() {
                         </div>
                     </>
                 ) : (
-                    <p className="py-6 text-center text-sm text-gray-500">
-                        Click &quot;Manage Sections&quot; on a class above to create and manage
-                        its sections.
-                    </p>
+                    <div className="flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
+                            <BookOpen size={22} />
+                        </div>
+                        <h4 className="mt-4 text-sm font-semibold text-[#1F2937]">Select a class</h4>
+                        <p className="mt-1 max-w-md text-sm leading-relaxed text-gray-500">
+                            Click &quot;Manage Sections&quot; on a class above to create and manage
+                            its sections.
+                        </p>
+                    </div>
                 )}
             </SectionCard>
         </div>

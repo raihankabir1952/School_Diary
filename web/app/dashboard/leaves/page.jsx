@@ -16,6 +16,7 @@ import {
   User,
   Filter,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -148,52 +149,50 @@ export default function AdminLeavesPage() {
   };
 
   const StatCard = ({ title, count, icon: Icon, color, bg }) => (
-    <div className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
-      <div className="flex items-center justify-between">
-        <div>
+    <div className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
           <p className="text-sm font-medium text-gray-500">{title}</p>
-          <h3 className="mt-2 text-3xl font-bold text-gray-900">
+          <h3 className="mt-2 text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
             {count}
           </h3>
         </div>
-        <div className={`rounded-xl p-3 ${bg}`}>
-          <Icon size={24} className={color} />
+        <div className={`shrink-0 rounded-xl p-3 ${bg}`}>
+          <Icon size={22} className={color} />
         </div>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#F8F7FF] p-4 sm:p-6 lg:p-8">
-      <div className="mx-auto max-w-7xl space-y-6">
-
-        {/* Header */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <span>Dashboard</span>
-              <span>/</span>
-              <span className="text-[#3730A3]">Leave Applications</span>
-            </div>
-
-            <h1 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
-              Leave Applications
-            </h1>
-
-            <p className="mt-1 text-sm text-gray-500">
-              Manage and review teacher and parent leave applications.
-            </p>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-start">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-sm text-gray-500">
+            <span>Dashboard</span>
+            <span>/</span>
+            <span className="font-medium text-[#3730A3]">Leave Applications</span>
           </div>
 
-          <button
-            onClick={fetchLeaves}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:opacity-50"
-          >
-            <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
-            Refresh
-          </button>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
+            Leave Applications
+          </h1>
+
+          <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
+            Manage and review teacher and parent leave applications.
+          </p>
         </div>
+
+        <button
+          onClick={fetchLeaves}
+          disabled={loading}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] shadow-sm transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+        >
+          <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+          Refresh
+        </button>
+      </div>
 
         {/* Statistics */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -230,286 +229,288 @@ export default function AdminLeavesPage() {
           />
         </div>
 
-        {/* Applications */}
-        <div className="overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-sm">
-
-          <div className="border-b border-gray-100 p-5">
-            <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">
-                  All Applications
-                </h2>
-                <p className="mt-1 text-sm text-gray-500">
-                  Review and manage submitted leave requests.
-                </p>
-              </div>
-
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <div className="relative">
-                  <Search
-                    size={18}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-                  />
-                  <input
-                    type="text"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Search applications..."
-                    className="w-full rounded-xl border border-gray-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100 sm:w-64"
-                  />
-                </div>
-
-                <div className="relative">
-                  <Filter
-                    size={16}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-                  />
-                  <select
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    className="w-full appearance-none rounded-xl border border-gray-200 bg-white py-2.5 pl-9 pr-8 text-sm outline-none focus:border-[#3730A3] sm:w-44"
-                  >
-                    <option value="ALL">All Status</option>
-                    <option value="PENDING">Pending</option>
-                    <option value="APPROVED">Approved</option>
-                    <option value="REJECTED">Rejected</option>
-                  </select>
-                </div>
-              </div>
-            </div>
+      {/* Applications */}
+      <div className="rounded-2xl border border-indigo-100/70 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="min-w-0">
+            <h2 className="text-base font-bold tracking-tight text-[#1F2937] sm:text-lg">
+              All Applications
+            </h2>
+            <p className="mt-1 text-sm leading-relaxed text-gray-500">
+              Review and manage submitted leave requests.
+            </p>
           </div>
 
-          {/* Table */}
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] text-left">
-              <thead className="bg-indigo-50/70">
-                <tr className="text-xs font-semibold uppercase tracking-wider text-gray-500">
-                  <th className="px-5 py-4">Application</th>
-                  <th className="px-5 py-4">Applicant</th>
-                  <th className="px-5 py-4">Leave Type</th>
-                  <th className="px-5 py-4">Duration</th>
-                  <th className="px-5 py-4">Status</th>
-                  <th className="px-5 py-4 text-center">Action</th>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <div className="relative w-full sm:w-64">
+              <Search
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search applications..."
+                className="w-full rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 py-2.5 pl-10 pr-4 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              />
+            </div>
+
+            <div className="relative w-full sm:w-44">
+              <Filter
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="w-full appearance-none rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 py-2.5 pl-9 pr-8 text-sm text-gray-800 outline-none transition focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100"
+              >
+                <option value="ALL">All Status</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        {/* Table */}
+        {loading ? (
+          <div className="mt-5 flex flex-col items-center justify-center gap-3 rounded-2xl border border-indigo-50 bg-[#F8F7FF] px-4 py-14 text-center">
+            <Loader2 size={28} className="animate-spin text-[#3730A3]" />
+            <p className="text-sm text-gray-500">Loading applications...</p>
+          </div>
+        ) : filteredLeaves.length === 0 ? (
+          <div className="mt-5 flex flex-col items-center rounded-2xl border border-dashed border-indigo-200 bg-white/70 px-5 py-10 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-indigo-100 text-[#3730A3]">
+              <FileText size={22} />
+            </div>
+            <p className="mt-4 text-sm font-semibold text-[#1F2937]">
+              No applications found
+            </p>
+            <p className="mt-1 max-w-md text-sm leading-relaxed text-gray-500">
+              Try changing your search or status filter.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-5 overflow-x-auto rounded-xl border border-indigo-100/70">
+            <table className="w-full min-w-[850px] text-left text-sm">
+              <thead className="bg-[#F8F7FF] text-xs uppercase tracking-wide text-gray-500">
+                <tr>
+                  <th className="px-4 py-3 font-semibold">Application</th>
+                  <th className="px-4 py-3 font-semibold">Applicant</th>
+                  <th className="px-4 py-3 font-semibold">Leave Type</th>
+                  <th className="px-4 py-3 font-semibold">Duration</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
+                  <th className="px-4 py-3 text-center font-semibold">
+                    Action
+                  </th>
                 </tr>
               </thead>
 
-              <tbody className="divide-y divide-gray-100">
-                {loading ? (
-                  <tr>
-                    <td colSpan="6" className="py-16 text-center">
-                      <RefreshCw
-                        className="mx-auto animate-spin text-[#3730A3]"
-                        size={28}
-                      />
-                      <p className="mt-3 text-sm text-gray-500">
-                        Loading applications...
+              <tbody className="divide-y divide-indigo-50">
+                {filteredLeaves.map((leave) => (
+                  <tr
+                    key={leave.leaveId}
+                    className="transition hover:bg-indigo-50/30"
+                  >
+                    <td className="px-4 py-3 align-middle">
+                      <p className="font-semibold text-[#3730A3]">
+                        {leave.leaveId}
+                      </p>
+                      <p className="mt-1 text-xs text-gray-400">
+                        {formatDate(leave.createdAt)}
                       </p>
                     </td>
-                  </tr>
-                ) : filteredLeaves.length === 0 ? (
-                  <tr>
-                    <td colSpan="6" className="py-16 text-center">
-                      <FileText
-                        size={36}
-                        className="mx-auto text-gray-300"
-                      />
-                      <p className="mt-3 font-semibold text-gray-600">
-                        No applications found
+
+                    <td className="px-4 py-3 align-middle">
+                      <p className="font-semibold text-gray-800">
+                        {leave.applicantName || "Unknown"}
                       </p>
-                      <p className="mt-1 text-sm text-gray-400">
-                        Try changing your search or status filter.
+                      <p className="mt-1 text-xs text-gray-500">
+                        {leave.applicantRole || "TEACHER"}
+                      </p>
+                      {leave.childName && (
+                        <p className="mt-1 break-words text-xs font-medium text-[#3730A3]">
+                          For {leave.childName}
+                          {leave.childStudentId
+                            ? ` (${leave.childStudentId})`
+                            : ""}
+                        </p>
+                      )}
+                    </td>
+
+                    <td className="px-4 py-3 align-middle">
+                      <span className="inline-flex whitespace-nowrap rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-[#3730A3]">
+                        {leave.leaveType}
+                      </span>
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-3 align-middle text-sm text-gray-600">
+                      <p>{formatDate(leave.startDate)}</p>
+                      <p className="mt-1 text-xs text-gray-400">
+                        to {formatDate(leave.endDate)}
                       </p>
                     </td>
-                  </tr>
-                ) : (
-                  filteredLeaves.map((leave) => (
-                    <tr
-                      key={leave.leaveId}
-                      className="transition hover:bg-indigo-50/30"
-                    >
-                      <td className="px-5 py-4">
-                        <p className="font-semibold text-[#3730A3]">
-                          {leave.leaveId}
-                        </p>
-                        <p className="mt-1 text-xs text-gray-400">
-                          {formatDate(leave.createdAt)}
-                        </p>
-                      </td>
 
-                      <td className="px-5 py-4">
-                        <p className="font-semibold text-gray-800">
-                          {leave.applicantName || "Unknown"}
-                        </p>
-                        <p className="mt-1 text-xs text-gray-500">
-                          {leave.applicantRole || "TEACHER"}
-                        </p>
-                        {leave.childName && (
-                          <p className="mt-1 text-xs font-medium text-[#3730A3]">
-                            For {leave.childName}
-                            {leave.childStudentId
-                              ? ` (${leave.childStudentId})`
-                              : ""}
-                          </p>
-                        )}
-                      </td>
+                    <td className="px-4 py-3 align-middle">
+                      <span
+                        className={`inline-flex whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold ${statusStyles[leave.status] || "border-gray-200 bg-gray-50 text-gray-600"}`}
+                      >
+                        {leave.status}
+                      </span>
+                    </td>
 
-                      <td className="px-5 py-4">
-                        <span className="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-[#3730A3]">
-                          {leave.leaveType}
-                        </span>
-                      </td>
-
-                      <td className="px-5 py-4 text-sm text-gray-600">
-                        <p>{formatDate(leave.startDate)}</p>
-                        <p className="mt-1 text-xs text-gray-400">
-                          to {formatDate(leave.endDate)}
-                        </p>
-                      </td>
-
-                      <td className="px-5 py-4">
-                        <span
-                          className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold ${statusStyles[leave.status] || "bg-gray-50 text-gray-600 border-gray-200"}`}
+                    <td className="px-4 py-3 align-middle">
+                      <div className="flex items-center justify-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setSelectedLeave(leave)}
+                          title="View Details"
+                          aria-label={`View details for ${leave.leaveId}`}
+                          className="rounded-xl border border-indigo-100 bg-white p-2 text-[#3730A3] transition hover:bg-indigo-50"
                         >
-                          {leave.status}
-                        </span>
-                      </td>
+                          <Eye size={17} />
+                        </button>
 
-                      <td className="px-5 py-4">
-                        <div className="flex items-center justify-center gap-2">
-                          <button
-                            onClick={() => setSelectedLeave(leave)}
-                            title="View Details"
-                            className="rounded-lg border border-indigo-200 p-2 text-[#3730A3] transition hover:bg-indigo-50"
-                          >
-                            <Eye size={17} />
-                          </button>
+                        {leave.status === "PENDING" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleReview(leave.leaveId, "APPROVED")
+                              }
+                              title="Approve"
+                              aria-label={`Approve ${leave.leaveId}`}
+                              disabled={submitting}
+                              className="rounded-xl border border-green-200 bg-white p-2 text-green-600 transition hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <Check size={17} />
+                            </button>
 
-                          {leave.status === "PENDING" && (
-                            <>
-                              <button
-                                onClick={() =>
-                                  handleReview(leave.leaveId, "APPROVED")
-                                }
-                                title="Approve"
-                                disabled={submitting}
-                                className="rounded-lg border border-green-200 p-2 text-green-600 transition hover:bg-green-50 disabled:opacity-50"
-                              >
-                                <Check size={17} />
-                              </button>
-
-                              <button
-                                onClick={() => {
-                                  setRejectingLeave(leave);
-                                  setRejectionReason("");
-                                }}
-                                title="Reject"
-                                disabled={submitting}
-                                className="rounded-lg border border-red-200 p-2 text-red-600 transition hover:bg-red-50 disabled:opacity-50"
-                              >
-                                <X size={17} />
-                              </button>
-                            </>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))
-                )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setRejectingLeave(leave);
+                                setRejectionReason("");
+                              }}
+                              title="Reject"
+                              aria-label={`Reject ${leave.leaveId}`}
+                              disabled={submitting}
+                              className="rounded-xl border border-red-200 bg-white p-2 text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              <X size={17} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
+        )}
 
-          <div className="border-t border-gray-100 px-5 py-4 text-sm text-gray-500">
-            Showing <span className="font-semibold text-gray-800">{filteredLeaves.length}</span> of{" "}
-            <span className="font-semibold text-gray-800">{leaves.length}</span> applications
-          </div>
+        <div className="mt-5 border-t border-indigo-50 pt-4 text-sm text-gray-500">
+          Showing{" "}
+          <span className="font-semibold text-gray-800">
+            {filteredLeaves.length}
+          </span>{" "}
+          of <span className="font-semibold text-gray-800">{leaves.length}</span>{" "}
+          applications
         </div>
       </div>
 
       {/* Details Modal */}
       {selectedLeave && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
           onClick={() => setSelectedLeave(null)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
-              <div>
-                <h2 className="text-xl font-bold text-gray-900">
+            <div className="flex items-start justify-between gap-4 border-b border-indigo-50 pb-4">
+              <div className="min-w-0">
+                <h2 className="text-xl font-bold tracking-tight text-[#1F2937]">
                   Application Details
                 </h2>
-                <p className="mt-1 text-sm text-[#3730A3]">
+                <p className="mt-1 text-sm font-medium text-[#3730A3]">
                   {selectedLeave.leaveId}
                 </p>
               </div>
 
               <button
+                type="button"
                 onClick={() => setSelectedLeave(null)}
-                className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+                aria-label="Close application details"
+                className="rounded-xl p-2 text-gray-500 transition hover:bg-indigo-50 hover:text-[#3730A3]"
               >
                 <X size={20} />
               </button>
             </div>
 
             <div className="mt-5 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-indigo-50 p-3 text-[#3730A3]">
-                  <User size={21} />
-                </div>
-                <div>
-                  <p className="text-xs text-gray-500">Applicant</p>
-                  <p className="font-semibold text-gray-800">
-                    {selectedLeave.applicantName}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {selectedLeave.applicantRole}
-                  </p>
-                </div>
-              </div>
-
-              {selectedLeave.childName && (
+              <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
                 <div className="flex items-center gap-3">
-                  <div className="rounded-xl bg-indigo-50 p-3 text-[#3730A3]">
-                    <User size={21} />
+                  <div className="shrink-0 rounded-xl bg-white p-2.5 text-[#3730A3]">
+                    <User size={20} />
                   </div>
-                  <div>
-                    <p className="text-xs text-gray-500">Leave for Student</p>
-                    <p className="font-semibold text-gray-800">
-                      {selectedLeave.childName}
+                  <div className="min-w-0">
+                    <p className="text-xs text-gray-500">Applicant</p>
+                    <p className="break-words font-semibold text-gray-800">
+                      {selectedLeave.applicantName}
                     </p>
                     <p className="text-xs text-gray-500">
-                      {selectedLeave.childStudentId}
+                      {selectedLeave.applicantRole}
                     </p>
                   </div>
                 </div>
-              )}
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-xl bg-gray-50 p-3">
+                {selectedLeave.childName && (
+                  <div className="mt-4 flex items-center gap-3 border-t border-indigo-100/70 pt-4">
+                    <div className="shrink-0 rounded-xl bg-white p-2.5 text-[#3730A3]">
+                      <User size={20} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs text-gray-500">Leave for Student</p>
+                      <p className="break-words font-semibold text-gray-800">
+                        {selectedLeave.childName}
+                      </p>
+                      <p className="text-xs text-gray-500">
+                        {selectedLeave.childStudentId}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
                   <p className="text-xs text-gray-500">Leave Type</p>
-                  <p className="mt-1 font-semibold text-gray-800">
+                  <p className="mt-1 break-words font-semibold text-gray-800">
                     {selectedLeave.leaveType}
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-gray-50 p-3">
+                <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
                   <p className="text-xs text-gray-500">Status</p>
                   <p className="mt-1 font-semibold text-gray-800">
                     {selectedLeave.status}
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-gray-50 p-3">
+                <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
                   <p className="text-xs text-gray-500">Start Date</p>
                   <p className="mt-1 font-semibold text-gray-800">
                     {formatDate(selectedLeave.startDate)}
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-gray-50 p-3">
+                <div className="rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4">
                   <p className="text-xs text-gray-500">End Date</p>
                   <p className="mt-1 font-semibold text-gray-800">
                     {formatDate(selectedLeave.endDate)}
@@ -518,10 +519,10 @@ export default function AdminLeavesPage() {
               </div>
 
               <div>
-                <p className="mb-2 text-sm font-semibold text-gray-700">
+                <p className="mb-2 block text-sm font-medium text-gray-700">
                   Reason for Leave
                 </p>
-                <div className="rounded-xl bg-gray-50 p-4 text-sm leading-6 text-gray-600">
+                <div className="whitespace-pre-wrap break-words rounded-xl border border-indigo-50 bg-[#F8F7FF] p-4 text-sm leading-relaxed text-gray-600">
                   {selectedLeave.reason}
                 </div>
               </div>
@@ -532,7 +533,7 @@ export default function AdminLeavesPage() {
                     <p className="text-sm font-semibold text-red-700">
                       Rejection Reason
                     </p>
-                    <p className="mt-1 text-sm text-red-600">
+                    <p className="mt-1 break-words text-sm leading-relaxed text-red-600">
                       {selectedLeave.rejectionReason}
                     </p>
                   </div>
@@ -542,23 +543,26 @@ export default function AdminLeavesPage() {
             {selectedLeave.status === "PENDING" && (
               <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row">
                 <button
+                  type="button"
                   onClick={() => {
                     setRejectingLeave(selectedLeave);
                     setSelectedLeave(null);
                     setRejectionReason("");
                   }}
-                  className="flex-1 rounded-xl border border-red-200 px-4 py-3 font-semibold text-red-600 hover:bg-red-50"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   Reject
                 </button>
 
                 <button
+                  type="button"
                   onClick={() =>
                     handleReview(selectedLeave.leaveId, "APPROVED")
                   }
                   disabled={submitting}
-                  className="flex-1 rounded-xl bg-[#3730A3] px-4 py-3 font-semibold text-white transition hover:bg-indigo-800 disabled:opacity-50"
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
                 >
+                  {submitting && <Loader2 size={16} className="animate-spin" />}
                   Approve Application
                 </button>
               </div>
@@ -569,23 +573,23 @@ export default function AdminLeavesPage() {
 
       {/* Reject Modal */}
       {rejectingLeave && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <div className="flex items-center gap-3">
-              <div className="rounded-xl bg-red-50 p-3 text-red-600">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl sm:p-6">
+            <div className="flex items-start gap-3">
+              <div className="shrink-0 rounded-xl bg-red-50 p-3 text-red-600">
                 <AlertCircle size={22} />
               </div>
-              <div>
-                <h2 className="text-lg font-bold text-gray-900">
+              <div className="min-w-0">
+                <h2 className="text-lg font-bold tracking-tight text-[#1F2937]">
                   Reject Application
                 </h2>
-                <p className="text-sm text-gray-500">
+                <p className="mt-0.5 text-sm text-gray-500">
                   {rejectingLeave.leaveId}
                 </p>
               </div>
             </div>
 
-            <label className="mb-2 mt-5 block text-sm font-semibold text-gray-700">
+            <label className="mb-2 mt-5 block text-sm font-medium text-gray-700">
               Rejection Reason <span className="text-red-500">*</span>
             </label>
 
@@ -594,19 +598,21 @@ export default function AdminLeavesPage() {
               onChange={(e) => setRejectionReason(e.target.value)}
               rows={4}
               placeholder="Write the reason for rejecting this application..."
-              className="w-full resize-none rounded-xl border border-gray-200 p-3 text-sm outline-none focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100"
+              className="w-full resize-none rounded-xl border border-indigo-100 bg-[#F8F7FF]/60 px-4 py-2.5 text-sm text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:bg-white focus:ring-2 focus:ring-indigo-100"
             />
 
             <div className="mt-5 flex flex-col-reverse gap-3 sm:flex-row">
               <button
+                type="button"
                 onClick={() => setRejectingLeave(null)}
                 disabled={submitting}
-                className="flex-1 rounded-xl border border-gray-200 px-4 py-3 font-semibold text-gray-600 hover:bg-gray-50"
+                className="inline-flex flex-1 items-center justify-center rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Cancel
               </button>
 
               <button
+                type="button"
                 onClick={() => {
                   if (!rejectionReason.trim()) {
                     toast.error("Please provide a rejection reason.");
@@ -620,8 +626,9 @@ export default function AdminLeavesPage() {
                   );
                 }}
                 disabled={submitting}
-                className="flex-1 rounded-xl bg-red-600 px-4 py-3 font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
+                {submitting && <Loader2 size={16} className="animate-spin" />}
                 {submitting ? "Rejecting..." : "Confirm Reject"}
               </button>
             </div>

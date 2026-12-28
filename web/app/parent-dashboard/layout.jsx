@@ -12,37 +12,42 @@ import {
   Bell,
   Settings,
   Award,
+  User,
 } from "lucide-react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import Header from "@/components/dashboard/Header";
 import { authClient } from "@/lib/auth-client";
 
-// Dashboard, My Children, and Leave Applications are functional routes.
-// Notice Board links to the public notices page. The remaining pages do
-// not exist yet, so they are marked comingSoon: the sidebar renders them
-// as non-navigable "Coming Soon" items (Logout is rendered by the Sidebar
-// footer). Remove comingSoon when each page is created.
+// All parent dashboard routes are now functional. Notice Board links to
+// the public notices page; profile and settings share the same account
+// management component.
 const menuItems = [
   { title: "Dashboard", href: "/parent-dashboard", icon: LayoutDashboard },
+  { title: "My Profile", href: "/parent-dashboard/profile", icon: User },
   { title: "My Children", href: "/parent-dashboard/children", icon: Baby },
   { title: "Class Routine", href: "/parent-dashboard/routine", icon: CalendarDays },
   { title: "Results", href: "/parent-dashboard/results", icon: Award },
-  { title: "Child's Diary", href: "/parent-dashboard/diary", icon: NotebookPen,  },
+  { title: "Child's Diary", href: "/parent-dashboard/diary", icon: NotebookPen },
   { title: "Attendance", href: "/parent-dashboard/attendance", icon: ClipboardCheck },
-  { title: "Homework", href: "/parent-dashboard/homework", icon: ListTodo, },
-  { title: "Activities", href: "/parent-dashboard/activities", icon: Trophy, comingSoon: true },
+  { title: "Homework", href: "/parent-dashboard/homework", icon: ListTodo },
+  { title: "Activities", href: "/parent-dashboard/activities", icon: Trophy },
   { title: "Leave Applications", href: "/parent-dashboard/leaves", icon: CalendarDays },
   { title: "Notice Board", href: "/notices", icon: Bell },
-  { title: "Settings", href: "/parent-dashboard/settings", icon: Settings, comingSoon: true },
+  { title: "Settings", href: "/parent-dashboard/settings", icon: Settings },
 ];
 
 const pageTitles = {
   "/parent-dashboard": "Parent Dashboard",
+  "/parent-dashboard/profile": "My Profile",
+  "/parent-dashboard/settings": "Settings",
+  "/parent-dashboard/activities": "Activities",
   "/parent-dashboard/children": "My Children",
   "/parent-dashboard/attendance": "Attendance",
   "/parent-dashboard/results": "Child Results",
   "/parent-dashboard/leaves": "Leave Applications",
   "/parent-dashboard/routine": "Class Routine",
+  "/parent-dashboard/diary": "Child's Diary",
+  "/parent-dashboard/homework": "Homework",
 };
 
 const ParentDashboardLayout = ({ children }) => {
@@ -60,8 +65,9 @@ const ParentDashboardLayout = ({ children }) => {
         onClose={() => setIsSidebarOpen(false)}
         menuItems={menuItems}
         homeHref="/parent-dashboard"
+        panelLabel="Parent Panel"
       />
-      <div className="lg:pl-72">
+      <div className="min-w-0 lg:pl-72">
         <Header
           onMenuClick={() => setIsSidebarOpen(true)}
           pageTitles={pageTitles}
@@ -70,7 +76,9 @@ const ParentDashboardLayout = ({ children }) => {
           userRole="Parent"
           userInitial={userInitial}
         />
-        <main className="p-5 sm:p-8">{children}</main>
+        <main className="mx-auto w-full max-w-[1600px] p-4 pb-12 sm:p-6 lg:p-8">
+          {children}
+        </main>
       </div>
     </div>
   );
