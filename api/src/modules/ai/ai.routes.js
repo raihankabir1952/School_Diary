@@ -1,20 +1,33 @@
-
 import express from "express";
-
-import { chatController } from "./ai.controller.js";
 import {
-    verifyAuth,
-    allowRoles,
-} from "../../middlewares/auth.middleware.js";
+    chatController,
+    publishAINoticeController,
+} from "./ai.controller.js";
+import { verifyAuth } from "../../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-// Admin Only AI Chat
+// Verify Admin
+const verifyAdmin = (req, res, next) => {
+    if (req.user?.userRole !== "ADMIN") {
+        return res.status(403).json({
+            success: false,
+            message: "Admin access required.",
+        });
+    }
+
+    next();
+};
+
+// AI Chat
+router.post("/chat", verifyAuth, verifyAdmin, chatController);
+
+// Publish AI Generated Notice
 router.post(
-    "/chat",
+    "/notices/publish",
     verifyAuth,
-    allowRoles("ADMIN"),
-    chatController
+    verifyAdmin,
+    publishAINoticeController
 );
 
 export default router;

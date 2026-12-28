@@ -253,7 +253,6 @@ export const recordStudentPayment = async (
 
     return result.value || result;
 };
-
 // Update Student Profile
 export const updateStudentByUserId = async (userId, updateData) => {
     await studentsCollection.updateOne(
@@ -305,5 +304,30 @@ export const recordOnlineStudentPayment = async (
     }
 
     return result.value || result;
+};
+// Get Total Student Count (AI Assistant - Read Only)
+export const getTotalStudentCount = async () => {
+    return await studentsCollection.countDocuments({});
+};
+// Get Student Count Grouped By Class (AI Assistant - Read Only)
+export const getStudentCountByClass = async () => {
+    return await studentsCollection.aggregate([
+        {
+            $group: {
+                _id: "$className",
+                totalStudents: { $sum: 1 },
+            },
+        },
+        {
+            $sort: { _id: 1 },
+        },
+        {
+            $project: {
+                _id: 0,
+                className: "$_id",
+                totalStudents: 1,
+            },
+        },
+    ]).toArray();
 };
 

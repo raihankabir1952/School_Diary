@@ -5,11 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkles,
-  Bot,
   Send,
   UserRound,
   Plus,
-  MessageSquare,
   Zap,
   GraduationCap,
   CalendarCheck,
@@ -18,7 +16,11 @@ import {
   ArrowUp,
   ShieldCheck,
   LoaderCircle,
+  CheckCircle2,
+  Megaphone,
 } from "lucide-react";
+
+const API_URL = "http://localhost:5000/api/ai";
 
 const suggestions = [
   {
@@ -51,6 +53,8 @@ export default function AIAssistantPage() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [publishingNoticeId, setPublishingNoticeId] = useState(null);
+  const [publishedNoticeIds, setPublishedNoticeIds] = useState([]);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -61,10 +65,11 @@ export default function AIAssistantPage() {
     });
   }, [messages, isLoading]);
 
+  // Send Message
   const sendMessage = async (customMessage) => {
     const message = (customMessage || input).trim();
 
-    if (!message || isLoading) return;
+    if (!message || isLoading || publishingNoticeId) return;
 
     const userMessage = {
       id: Date.now(),
@@ -77,19 +82,14 @@ export default function AIAssistantPage() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/ai/chat",
-        {
-          method: "POST",
-          credentials: "include",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            message,
-          }),
-        }
-      );
+      const response = await fetch(`${API_URL}/chat`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ message }),
+      });
 
       const result = await response.json();
 
@@ -113,6 +113,10 @@ export default function AIAssistantPage() {
           id: Date.now() + 1,
           role: "assistant",
           content: result.data.reply,
+          noticeDraft:
+            result.data.type === "notice_draft"
+              ? result.data.noticeDraft
+              : null,
         },
       ]);
     } catch (error) {
@@ -121,7 +125,8 @@ export default function AIAssistantPage() {
         {
           id: Date.now() + 1,
           role: "assistant",
-          content: error.message || "Something went wrong. Please try again.",
+          content:
+            error.message || "Something went wrong. Please try again.",
           isError: true,
         },
       ]);
@@ -131,22 +136,85 @@ export default function AIAssistantPage() {
     }
   };
 
+  // Confirm and Publish Notice
+  const handlePublishNotice = async (messageId, draft) => {
+    if (!draft || publishingNoticeId !== null) return;
+
+    const confirmed = window.confirm(
+      "Are you sure you want to publish this Notice? It will become visible on the public Notice Board."
+    );
+
+    if (!confirmed) return;
+
+    setPublishingNoticeId(messageId);
+
+    try {
+      const response = await fetch(`${API_URL}/notices/publish`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(draft),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        if (response.status === 401) {
+          throw new Error("Your session has expired. Please log in again.");
+        }
+
+        if (response.status === 403) {
+          throw new Error("Access denied. Only Admin can publish Notice.");
+        }
+
+        throw new Error(result.message || "Failed to publish Notice.");
+      }
+
+      setPublishedNoticeIds((prev) => [...prev, messageId]);
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          role: "assistant",
+          content: `Notice successfully published!\nNotice ID: ${result.data.noticeId}`,
+        },
+      ]);
+    } catch (error) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          role: "assistant",
+          content: error.message || "Unable to publish Notice.",
+          isError: true,
+        },
+      ]);
+    } finally {
+      setPublishingNoticeId(null);
+    }
+  };
+
+  // Submit Message
   const handleSubmit = (e) => {
     e.preventDefault();
     sendMessage();
   };
 
+  // New Chat
   const handleNewChat = () => {
-    if (isLoading) return;
+    if (isLoading || publishingNoticeId !== null) return;
 
     setMessages([]);
     setInput("");
+    setPublishedNoticeIds([]);
     inputRef.current?.focus();
   };
 
   return (
     <div className="relative min-h-[calc(100vh-2rem)] overflow-hidden rounded-2xl bg-[#090B1A] text-white">
-
       {/* Background Effects */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-violet-600/15 blur-[120px]" />
@@ -165,7 +233,6 @@ export default function AIAssistantPage() {
 
       {/* Main Content */}
       <div className="relative z-10 flex min-h-[calc(100vh-2rem)] flex-col">
-
         {/* Header */}
         <header className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4 sm:px-8">
           <div className="flex items-center gap-3">
@@ -191,7 +258,7 @@ export default function AIAssistantPage() {
 
           <button
             onClick={handleNewChat}
-            disabled={isLoading}
+            disabled={isLoading || publishingNoticeId !== null}
             className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-violet-400/40 hover:bg-violet-500/10 hover:text-white disabled:opacity-40 sm:px-4"
           >
             <Plus size={15} />
@@ -201,11 +268,9 @@ export default function AIAssistantPage() {
 
         {/* Chat Area */}
         <main className="flex flex-1 flex-col px-4 sm:px-8">
-
           {messages.length === 0 ? (
             /* Welcome Screen */
             <div className="flex flex-1 flex-col items-center justify-center py-12">
-
               {/* AI Orb */}
               <div className="relative mb-8 flex h-32 w-32 items-center justify-center">
                 <motion.div
@@ -235,9 +300,7 @@ export default function AIAssistantPage() {
                   <div className="absolute inset-2 rounded-full border border-white/10" />
 
                   <motion.div
-                    animate={{
-                      scale: [1, 1.12, 1],
-                    }}
+                    animate={{ scale: [1, 1.12, 1] }}
                     transition={{
                       duration: 2.5,
                       repeat: Infinity,
@@ -322,7 +385,6 @@ export default function AIAssistantPage() {
           ) : (
             /* Conversation */
             <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 py-8">
-
               <AnimatePresence initial={false}>
                 {messages.map((message) => (
                   <motion.div
@@ -365,6 +427,110 @@ export default function AIAssistantPage() {
                       <p className="whitespace-pre-wrap break-words text-sm leading-7">
                         {message.content}
                       </p>
+
+                      {/* Notice Preview */}
+                      {message.noticeDraft && (
+                        <div className="mt-4 w-full min-w-[260px] rounded-xl border border-violet-400/20 bg-[#101329] p-4 sm:min-w-[380px]">
+                          <div className="mb-4 flex items-center gap-2">
+                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300">
+                              <Megaphone size={18} />
+                            </div>
+
+                            <div>
+                              <h3 className="text-sm font-bold text-white">
+                                Notice Preview
+                              </h3>
+                              <p className="text-[10px] text-violet-300">
+                                AI Generated · Awaiting Admin Approval
+                              </p>
+                            </div>
+                          </div>
+
+                          <div className="space-y-3">
+                            <div>
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                                Title
+                              </p>
+                              <p className="mt-1 text-sm font-semibold text-white">
+                                {message.noticeDraft.title}
+                              </p>
+                            </div>
+
+                            <div>
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                                Description
+                              </p>
+                              <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-300">
+                                {message.noticeDraft.description}
+                              </p>
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                                  Category
+                                </p>
+                                <p className="mt-1 text-xs font-semibold text-violet-300">
+                                  {message.noticeDraft.category}
+                                </p>
+                              </div>
+
+                              <div>
+                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                                  Priority
+                                </p>
+                                <p className="mt-1 text-xs font-semibold text-violet-300">
+                                  {message.noticeDraft.priority}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div>
+                              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                                Expiry Date
+                              </p>
+                              <p className="mt-1 text-xs text-slate-300">
+                                {message.noticeDraft.expiryDate ||
+                                  "No expiry date"}
+                              </p>
+                            </div>
+                          </div>
+
+                          {publishedNoticeIds.includes(message.id) ? (
+                            <div className="mt-4 flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300">
+                              <CheckCircle2 size={16} />
+                              Notice Published Successfully
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handlePublishNotice(
+                                  message.id,
+                                  message.noticeDraft
+                                )
+                              }
+                              disabled={publishingNoticeId !== null}
+                              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-xs font-bold text-white transition hover:from-violet-500 hover:to-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {publishingNoticeId === message.id ? (
+                                <>
+                                  <LoaderCircle
+                                    size={15}
+                                    className="animate-spin"
+                                  />
+                                  Publishing...
+                                </>
+                              ) : (
+                                <>
+                                  <CheckCircle2 size={15} />
+                                  Confirm & Publish Notice
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 ))}
@@ -423,7 +589,7 @@ export default function AIAssistantPage() {
                 placeholder="Ask School Diary AI anything..."
                 rows={2}
                 maxLength={4000}
-                disabled={isLoading}
+                disabled={isLoading || publishingNoticeId !== null}
                 className="max-h-32 min-h-[55px] w-full resize-none bg-transparent px-3 py-3 text-sm leading-6 text-white outline-none placeholder:text-slate-500 disabled:opacity-50"
               />
 
@@ -432,12 +598,18 @@ export default function AIAssistantPage() {
                   <ShieldCheck size={13} className="text-emerald-400" />
                   <span>Admin secure session</span>
                   <span className="hidden sm:inline">·</span>
-                  <span className="hidden sm:inline">Shift + Enter for new line</span>
+                  <span className="hidden sm:inline">
+                    Shift + Enter for new line
+                  </span>
                 </div>
 
                 <button
                   type="submit"
-                  disabled={!input.trim() || isLoading}
+                  disabled={
+                    !input.trim() ||
+                    isLoading ||
+                    publishingNoticeId !== null
+                  }
                   className="flex h-9 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 text-xs font-bold text-white shadow-lg shadow-violet-950/30 transition hover:from-violet-500 hover:to-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {isLoading ? (
@@ -452,7 +624,8 @@ export default function AIAssistantPage() {
             </form>
 
             <p className="mt-3 text-center text-[10px] text-slate-600">
-              School Diary AI can make mistakes. Please verify important information.
+              School Diary AI can make mistakes. Please verify important
+              information.
             </p>
           </div>
         </main>
