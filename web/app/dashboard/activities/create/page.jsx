@@ -16,11 +16,15 @@ import {
   ImagePlus,
   X,
   Upload,
+  Sparkles,
+  RefreshCw,
+  Info,
 } from "lucide-react";
 import { toast } from "sonner";
 import { uploadImage } from "@/lib/uploadImage";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 const initialForm = {
   title: "",
@@ -39,7 +43,10 @@ const CreateActivityPage = () => {
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [imagePreview, setImagePreview] = useState("");
+  const [imageLoadError, setImageLoadError] = useState(false);
+  const [previewLoading, setPreviewLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -50,12 +57,17 @@ const CreateActivityPage = () => {
     }));
   };
 
+  // Manual Image Upload
   const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
 
     if (!file) return;
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ];
 
     if (!allowedTypes.includes(file.type)) {
       toast.error("Only JPG, PNG, and WEBP images are allowed.");
@@ -70,7 +82,10 @@ const CreateActivityPage = () => {
     }
 
     const previewUrl = URL.createObjectURL(file);
+
     setImagePreview(previewUrl);
+    setImageLoadError(false);
+    setPreviewLoading(false);
     setUploading(true);
 
     try {
@@ -81,9 +96,16 @@ const CreateActivityPage = () => {
         image: imageUrl,
       }));
 
+      setImagePreview(imageUrl);
+      setImageLoadError(false);
+      setPreviewLoading(true);
+
       toast.success("Image uploaded successfully!");
     } catch (error) {
       setImagePreview("");
+      setImageLoadError(false);
+      setPreviewLoading(false);
+
       setForm((prev) => ({
         ...prev,
         image: "",
@@ -97,8 +119,76 @@ const CreateActivityPage = () => {
     }
   };
 
+  // AI Image Generation
+  const handleGenerateImage = async () => {
+    if (
+      !form.title.trim() ||
+      !form.category ||
+      !form.description.trim()
+    ) {
+      toast.error(
+        "Please enter activity title, category and description first."
+      );
+      return;
+    }
+
+    setGenerating(true);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/api/uploads/generate-activity`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify({
+            title: form.title,
+            category: form.category,
+            description: form.description,
+          }),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "AI image generation failed."
+        );
+      }
+
+      const imageUrl = result.data?.imageUrl;
+
+      if (!imageUrl) {
+        throw new Error("Generated image URL was not found.");
+      }
+
+      setForm((prev) => ({
+        ...prev,
+        image: imageUrl,
+      }));
+
+      setImageLoadError(false);
+      setPreviewLoading(true);
+      setImagePreview(imageUrl);
+
+      toast.success("AI image generated successfully!");
+    } catch (error) {
+      toast.error(
+        error.message || "Failed to generate AI image."
+      );
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  // Remove Image
   const handleRemoveImage = () => {
     setImagePreview("");
+    setImageLoadError(false);
+    setPreviewLoading(false);
 
     setForm((prev) => ({
       ...prev,
@@ -106,11 +196,12 @@ const CreateActivityPage = () => {
     }));
   };
 
+  // Submit Activity
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (uploading) {
-      toast.error("Please wait until the image upload finishes.");
+    if (uploading || generating || previewLoading) {
+      toast.error("Please wait until the image is ready.");
       return;
     }
 
@@ -129,10 +220,13 @@ const CreateActivityPage = () => {
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Failed to create activity.");
+        throw new Error(
+          result.message || "Failed to create activity."
+        );
       }
 
       toast.success("Activity created successfully!");
+
       router.push("/dashboard/activities");
       router.refresh();
     } catch (error) {
@@ -145,7 +239,10 @@ const CreateActivityPage = () => {
   const inputClass =
     "w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 outline-none transition focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100";
 
-  const labelClass = "mb-2 block text-sm font-semibold text-gray-700";
+  const labelClass =
+    "mb-2 block text-sm font-semibold text-gray-700";
+
+  const imageProcessing = uploading || generating;
 
   return (
     <div className="mx-auto max-w-5xl space-y-7">
@@ -188,6 +285,7 @@ const CreateActivityPage = () => {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
               <FileText size={20} />
             </div>
+
             <div>
               <h2 className="font-bold text-gray-900">
                 Basic Information
@@ -200,7 +298,10 @@ const CreateActivityPage = () => {
 
           <div className="space-y-5">
             <div>
-              <label className={labelClass}>Activity Title *</label>
+              <label className={labelClass}>
+                Activity Title *
+              </label>
+
               <input
                 type="text"
                 name="title"
@@ -213,7 +314,10 @@ const CreateActivityPage = () => {
             </div>
 
             <div>
-              <label className={labelClass}>Category *</label>
+              <label className={labelClass}>
+                Category *
+              </label>
+
               <select
                 name="category"
                 value={form.category}
@@ -221,7 +325,9 @@ const CreateActivityPage = () => {
                 className={inputClass}
                 required
               >
-                <option value="">Select activity category</option>
+                <option value="">
+                  Select activity category
+                </option>
                 <option value="SPORTS">Sports</option>
                 <option value="CULTURAL">Cultural</option>
                 <option value="ACADEMIC">Academic</option>
@@ -230,7 +336,10 @@ const CreateActivityPage = () => {
             </div>
 
             <div>
-              <label className={labelClass}>Description *</label>
+              <label className={labelClass}>
+                Description *
+              </label>
+
               <textarea
                 name="description"
                 value={form.description}
@@ -250,6 +359,7 @@ const CreateActivityPage = () => {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
               <CalendarDays size={20} />
             </div>
+
             <div>
               <h2 className="font-bold text-gray-900">
                 Date & Schedule
@@ -262,7 +372,10 @@ const CreateActivityPage = () => {
 
           <div className="space-y-5">
             <div>
-              <label className={labelClass}>Activity Date *</label>
+              <label className={labelClass}>
+                Activity Date *
+              </label>
+
               <input
                 type="date"
                 name="activityDate"
@@ -282,6 +395,7 @@ const CreateActivityPage = () => {
                     Start Time *
                   </span>
                 </label>
+
                 <input
                   type="time"
                   name="startTime"
@@ -299,6 +413,7 @@ const CreateActivityPage = () => {
                     End Time *
                   </span>
                 </label>
+
                 <input
                   type="time"
                   name="endTime"
@@ -319,8 +434,11 @@ const CreateActivityPage = () => {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
               <MapPin size={20} />
             </div>
+
             <div>
-              <h2 className="font-bold text-gray-900">Location</h2>
+              <h2 className="font-bold text-gray-900">
+                Location
+              </h2>
               <p className="text-xs text-gray-500">
                 Specify where the activity will be held.
               </p>
@@ -329,6 +447,7 @@ const CreateActivityPage = () => {
 
           <div>
             <label className={labelClass}>Venue *</label>
+
             <input
               type="text"
               name="venue"
@@ -341,46 +460,176 @@ const CreateActivityPage = () => {
           </div>
         </section>
 
-        {/* Image */}
+        {/* Activity Image */}
         <section className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-7">
           <div className="mb-5 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
               <ImagePlus size={20} />
             </div>
+
             <div>
-              <h2 className="font-bold text-gray-900">Activity Image</h2>
+              <h2 className="font-bold text-gray-900">
+                Activity Image
+              </h2>
               <p className="text-xs text-gray-500">
-                Add an image to represent this activity.
+                Generate an AI image or upload your own image.
               </p>
             </div>
           </div>
 
+          {/* AI Image Generation */}
+          <div className="mb-5 rounded-xl border border-indigo-100 bg-indigo-50/50 p-4">
+            <div className="mb-3 flex items-center gap-2">
+              <Sparkles size={19} className="text-indigo-600" />
+
+              <h3 className="text-sm font-bold text-gray-800">
+                AI Image Generator
+              </h3>
+            </div>
+
+            <p className="mb-4 text-xs leading-5 text-gray-500">
+              Generate an image automatically using your activity title,
+              category and description.
+            </p>
+
+            <button
+              type="button"
+              onClick={handleGenerateImage}
+              disabled={imageProcessing}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            >
+              {generating ? (
+                <>
+                  <Loader2 size={17} className="animate-spin" />
+                  Generating Image...
+                </>
+              ) : imagePreview ? (
+                <>
+                  <RefreshCw size={17} />
+                  Regenerate AI Image
+                </>
+              ) : (
+                <>
+                  <Sparkles size={17} />
+                  Generate AI Image
+                </>
+              )}
+            </button>
+
+            {!form.title.trim() ||
+            !form.category ||
+            !form.description.trim() ? (
+              <p className="mt-3 text-xs text-gray-500">
+                Fill in the activity title, category and description first.
+              </p>
+            ) : null}
+          </div>
+
+          {/* Image Preview */}
           {imagePreview ? (
-            <div className="relative overflow-hidden rounded-xl border border-gray-200">
-              <img
-                src={imagePreview}
-                alt="Activity preview"
-                className="h-64 w-full object-cover"
-              />
+            <div className="overflow-hidden rounded-xl border border-gray-200">
+              {/* Preview Loading Message */}
+              {previewLoading && (
+                <div className="flex items-start gap-3 border-b border-indigo-100 bg-indigo-50 px-4 py-4">
+                  <div className="mt-0.5 shrink-0 text-indigo-600">
+                    <Loader2 size={19} className="animate-spin" />
+                  </div>
 
-              <button
-                type="button"
-                onClick={handleRemoveImage}
-                disabled={uploading}
-                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-red-500 shadow-md transition hover:bg-red-50 disabled:opacity-50"
-                aria-label="Remove image"
-              >
-                <X size={18} />
-              </button>
+                  <div>
+                    <p className="text-sm font-semibold text-indigo-900">
+                      Your image is ready!
+                    </p>
 
-              <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-4 py-3 text-sm text-white">
-                {uploading ? (
-                  <span className="inline-flex items-center gap-2">
-                    <Loader2 size={16} className="animate-spin" />
-                    Uploading image...
-                  </span>
+                    <p className="mt-1 text-xs leading-5 text-indigo-700">
+                      Your image has been generated and saved successfully.
+                      The preview may take a few moments to load.
+                      Please wait while we display your image.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Image Preview */}
+              <div className="relative bg-gray-50">
+                {!imageLoadError ? (
+                  <img
+                    key={imagePreview}
+                    src={imagePreview}
+                    alt="Activity preview"
+                    loading="eager"
+                    referrerPolicy="no-referrer"
+                    onLoad={() => {
+                      setPreviewLoading(false);
+                      setImageLoadError(false);
+                    }}
+                    onError={() => {
+                      setPreviewLoading(false);
+                      setImageLoadError(true);
+                      toast.error(
+                        "Image preview could not be loaded."
+                      );
+                    }}
+                    className="block h-64 w-full object-cover"
+                  />
                 ) : (
-                  "Image uploaded successfully"
+                  <div className="flex h-64 flex-col items-center justify-center gap-2 bg-gray-50 text-center">
+                    <ImagePlus
+                      size={30}
+                      className="text-gray-400"
+                    />
+
+                    <p className="text-sm font-semibold text-gray-600">
+                      Unable to display image preview
+                    </p>
+
+                    <p className="text-xs text-gray-400">
+                      Try generating or uploading another image.
+                    </p>
+                  </div>
+                )}
+
+                {/* Remove Image */}
+                <button
+                  type="button"
+                  onClick={handleRemoveImage}
+                  disabled={imageProcessing}
+                  className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-red-500 shadow-md transition hover:bg-red-50 disabled:opacity-50"
+                  aria-label="Remove image"
+                >
+                  <X size={18} />
+                </button>
+
+                {/* Image Status */}
+                {!imageLoadError && (
+                  <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-4 py-3 text-sm text-white">
+                    {uploading ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Loader2
+                          size={16}
+                          className="animate-spin"
+                        />
+                        Uploading image...
+                      </span>
+                    ) : generating ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Loader2
+                          size={16}
+                          className="animate-spin"
+                        />
+                        Generating AI image...
+                      </span>
+                    ) : previewLoading ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Loader2
+                          size={16}
+                          className="animate-spin"
+                        />
+                        Loading image preview...
+                      </span>
+                    ) : (
+                      "Image ready to use"
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -393,6 +642,7 @@ const CreateActivityPage = () => {
               <p className="text-sm font-semibold text-gray-700">
                 Click to upload an image
               </p>
+
               <p className="mt-1 text-xs text-gray-400">
                 JPG, PNG or WEBP (Maximum 5 MB)
               </p>
@@ -402,15 +652,17 @@ const CreateActivityPage = () => {
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handleImageChange}
                 className="hidden"
-                disabled={uploading}
+                disabled={imageProcessing}
               />
             </label>
           )}
 
-          {imagePreview && !uploading && (
+          {/* Change Manual Image */}
+          {imagePreview && !imageProcessing && (
             <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-indigo-600 hover:text-indigo-700">
               <ImagePlus size={16} />
-              Change image
+              Upload a different image
+
               <input
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
@@ -418,6 +670,17 @@ const CreateActivityPage = () => {
                 className="hidden"
               />
             </label>
+          )}
+
+          {/* Preview Error Information */}
+          {imageLoadError && (
+            <div className="mt-3 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-xs text-red-600">
+              <Info size={16} className="mt-0.5 shrink-0" />
+              <p>
+                The image is saved, but its preview could not be loaded.
+                You can still try another image.
+              </p>
+            </div>
           )}
         </section>
 
@@ -432,7 +695,11 @@ const CreateActivityPage = () => {
 
           <button
             type="submit"
-            disabled={loading || uploading}
+            disabled={
+              loading ||
+              imageProcessing ||
+              previewLoading
+            }
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? (
@@ -440,6 +707,7 @@ const CreateActivityPage = () => {
             ) : (
               <Save size={18} />
             )}
+
             {loading ? "Creating..." : "Create Activity"}
           </button>
         </div>

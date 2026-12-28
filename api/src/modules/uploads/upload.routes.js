@@ -1,8 +1,13 @@
+
 import express from "express";
 import multer from "multer";
 
 import { verifyAuth } from "../../middlewares/auth.middleware.js";
-import { uploadImageController } from "./upload.controller.js";
+
+import {
+    uploadImageController,
+    generateActivityImageController,
+} from "./upload.controller.js";
 
 const router = express.Router();
 
@@ -30,7 +35,7 @@ const upload = multer({
     },
 });
 
-// Image Upload
+// Manual Image Upload
 router.post(
     "/image",
     verifyAuth,
@@ -61,6 +66,13 @@ router.post(
         });
     },
     uploadImageController
+);
+
+// AI Activity Image Generation
+router.post(
+    "/generate-activity",
+    verifyAuth,
+    generateActivityImageController
 );
 
 export default router;
