@@ -24,53 +24,44 @@
 
 ## Table of Contents
 
+<!-- Pixel cell widths keep this 2-column table full width on GitHub, whose CSS otherwise shrinks tables to fit their content. -->
 <table>
   <tr>
-    <td valign="top" width="50%">
-      <strong>🌟 Overview</strong>
+    <td valign="top" width="9999999">
+      <div><strong>🌟 Overview</strong></div>
+      <div><a href="#project-overview">📖 Project Overview</a></div>
+      <div><a href="#features">✨ Features</a></div>
       <ul>
-        <li><a href="#project-overview">📖 Project Overview</a></li>
-        <li>
-          <a href="#features">✨ Features</a>
-          <ul>
-            <li><a href="#admin">🛠️ Admin</a></li>
-            <li><a href="#teacher">👩‍🏫 Teacher</a></li>
-            <li><a href="#student">🎓 Student</a></li>
-            <li><a href="#parent">👪 Parent</a></li>
-            <li><a href="#activity-coordinator">🎯 Activity Coordinator</a></li>
-            <li><a href="#public">🌐 Public</a></li>
-          </ul>
-        </li>
+        <li><a href="#admin">🛠️ Admin</a></li>
+        <li><a href="#teacher">👩‍🏫 Teacher</a></li>
+        <li><a href="#student">🎓 Student</a></li>
+        <li><a href="#parent">👪 Parent</a></li>
+        <li><a href="#activity-coordinator">🎯 Activity Coordinator</a></li>
+        <li><a href="#public">🌐 Public</a></li>
       </ul>
     </td>
-    <td valign="top" width="50%">
-      <strong>🏗️ Architecture &amp; Setup</strong>
-      <ul>
-        <li><a href="#technology-stack">🧰 Technology Stack</a></li>
-        <li><a href="#architecture">🏛️ Architecture</a></li>
-        <li><a href="#project-structure">📁 Project Structure</a></li>
-        <li><a href="#installation-and-setup">⚙️ Installation and Setup</a></li>
-        <li><a href="#authentication-and-roles">🔐 Authentication and Roles</a></li>
-      </ul>
+    <td valign="top" width="9999999">
+      <div><strong>🏗️ Architecture &amp; Setup</strong></div>
+      <div><a href="#technology-stack">🧰 Technology Stack</a></div>
+      <div><a href="#architecture">🏛️ Architecture</a></div>
+      <div><a href="#project-structure">📁 Project Structure</a></div>
+      <div><a href="#installation-and-setup">⚙️ Installation and Setup</a></div>
+      <div><a href="#authentication-and-roles">🔐 Authentication and Roles</a></div>
     </td>
   </tr>
   <tr>
-    <td valign="top" width="50%">
-      <strong>📚 Documentation</strong>
-      <ul>
-        <li><a href="#api-reference">🔌 API Reference</a></li>
-        <li><a href="#in-app-notifications">🔔 In-App Notifications</a></li>
-        <li><a href="#environment-variables">🔧 Environment Variables</a></li>
-      </ul>
+    <td valign="top" width="9999999">
+      <div><strong>📚 Documentation</strong></div>
+      <div><a href="#api-reference">🔌 API Reference</a></div>
+      <div><a href="#in-app-notifications">🔔 In-App Notifications</a></div>
+      <div><a href="#environment-variables">🔧 Environment Variables</a></div>
     </td>
-    <td valign="top" width="50%">
-      <strong>🛡️ Project &amp; Quality</strong>
-      <ul>
-        <li><a href="#screenshots">🖼️ Screenshots</a></li>
-        <li><a href="#security-and-limitations">🔒 Security and Limitations</a></li>
-        <li><a href="#future-improvements">🚀 Future Improvements</a></li>
-        <li><a href="#license-and-author">📄 License and Author</a></li>
-      </ul>
+    <td valign="top" width="9999999">
+      <div><strong>🛡️ Project &amp; Quality</strong></div>
+      <div><a href="#screenshots">🖼️ Screenshots</a></div>
+      <div><a href="#security-and-limitations">🔒 Security and Limitations</a></div>
+      <div><a href="#future-improvements">🚀 Future Improvements</a></div>
+      <div><a href="#license-and-author">📄 License and Author</a></div>
     </td>
   </tr>
 </table>
