@@ -335,3 +335,47 @@ export const updateRoutine = async (routineId, updateData) => {
 
 export const deleteRoutine = async (routineId) =>
     await routinesCollection().deleteOne({ routineId });
+
+// AI Assistant read-only helper: compact routine search.
+export const searchRoutinesForAI = async (query, limit = 8) => {
+    const cleanQuery = String(query || "").trim();
+
+    if (!cleanQuery) return [];
+
+    const escaped = cleanQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = { $regex: escaped, $options: "i" };
+
+    return await routinesCollection()
+        .find(
+            {
+                $or: [
+                    { teacherName: regex },
+                    { day: regex },
+                    { routineId: regex },
+                    { className: regex },
+                    { sectionName: regex },
+                    { subjectName: regex },
+                ],
+            },
+            {
+                projection: {
+                    _id: 0,
+                    routineId: 1,
+                    classId: 1,
+                    className: 1,
+                    sectionId: 1,
+                    sectionName: 1,
+                    subjectId: 1,
+                    subjectName: 1,
+                    teacherId: 1,
+                    teacherName: 1,
+                    day: 1,
+                    startTime: 1,
+                    endTime: 1,
+                },
+            }
+        )
+        .sort({ dayOrder: 1, startTime: 1 })
+        .limit(limit)
+        .toArray();
+};

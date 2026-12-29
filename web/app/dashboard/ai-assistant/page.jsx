@@ -1,635 +1,729 @@
-
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import {
-  Sparkles,
-  Send,
-  UserRound,
-  Plus,
-  Zap,
-  GraduationCap,
-  CalendarCheck,
-  Wallet,
-  BookOpen,
-  ArrowUp,
-  ShieldCheck,
   LoaderCircle,
-  CheckCircle2,
-  Megaphone,
+  PanelLeftOpen,
+  Plus,
+  Sparkles,
+  Zap,
 } from "lucide-react";
+import { toast } from "sonner";
 
-const API_URL = "http://localhost:5000/api/ai";
+import { authClient } from "@/lib/auth-client";
+import AIChatSidebar from "@/components/dashboard/ai/AIChatSidebar";
+import AIComposer from "@/components/dashboard/ai/AIComposer";
+import AIMessageList from "@/components/dashboard/ai/AIMessageList";
+import PublishConfirmationDialog from "@/components/dashboard/ai/PublishConfirmationDialog";
+import SuggestedPrompts from "@/components/dashboard/ai/SuggestedPrompts";
+import {
+  AdminAccessRequired,
+  AuthLoadingState,
+  ErrorBanner,
+  LoadingSkeleton,
+} from "@/components/dashboard/ai/States";
 
-const suggestions = [
-  {
-    title: "Student Management",
-    description: "Help me manage student information",
-    icon: GraduationCap,
-    prompt: "How can I manage student information effectively in School Diary?",
-  },
-  {
-    title: "Attendance Overview",
-    description: "Understand attendance management",
-    icon: CalendarCheck,
-    prompt: "Explain how the attendance management system works.",
-  },
-  {
-    title: "Payment Management",
-    description: "Understand student fee collection",
-    icon: Wallet,
-    prompt: "How can I monitor student payments and outstanding fees?",
-  },
-  {
-    title: "Academic Management",
-    description: "Get help with academic operations",
-    icon: BookOpen,
-    prompt: "How can I manage academic years, classes, sections and subjects?",
-  },
-];
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
+const AI_API_URL = `${API_BASE_URL}/api/ai`;
+
+const parseResponse = async (response) => {
+  let result = null;
+
+  try {
+    result = await response.json();
+  } catch {
+    result = null;
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      result?.message || "Request failed. Please try again."
+    );
+  }
+
+  return result || {};
+};
+
+const requestNewConversation = async () => {
+  const response = await fetch(`${AI_API_URL}/conversations`, {
+    method: "POST",
+    credentials: "include",
+  });
+
+  const result = await parseResponse(response);
+  const conversation = result.data?.conversation || result.data;
+  const id = conversation?._id || conversation?.id;
+
+  if (!id) {
+    throw new Error("Conversation ID was not returned.");
+  }
+
+  return { ...conversation, _id: id };
+};
+
+const formatMessages = (savedMessages = []) =>
+  (Array.isArray(savedMessages) ? savedMessages : []).map(
+    (message, index) => ({
+      id:
+        message.messageId ||
+        message._id ||
+        `${message.createdAt || "message"}-${index}`,
+      serverMessageId: message.messageId || null,
+      role: message.role,
+      content: message.content || "",
+      noticeDraft: message.noticeDraft || null,
+      blocks: Array.isArray(message.blocks) ? message.blocks : [],
+      report: message.report || null,
+      toolSummary: Array.isArray(message.toolSummary)
+        ? message.toolSummary
+        : [],
+      publishedNotice: message.publishedNotice || null,
+      createdAt: message.createdAt || null,
+      isError: false,
+    })
+  );
 
 export default function AIAssistantPage() {
+  const { data: session, isPending } = authClient.useSession();
+  const isAdmin = session?.user?.userRole === "ADMIN";
+
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [publishingNoticeId, setPublishingNoticeId] = useState(null);
-  const [publishedNoticeIds, setPublishedNoticeIds] = useState([]);
 
-  const messagesEndRef = useRef(null);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(true);
+  const [historyError, setHistoryError] = useState("");
+  const [conversations, setConversations] = useState([]);
+  const [conversationId, setConversationId] = useState(null);
+
+  const [isCreatingConversation, setIsCreatingConversation] =
+    useState(false);
+  const [openingConversationId, setOpeningConversationId] =
+    useState(null);
+  const [deletingConversationId, setDeletingConversationId] =
+    useState(null);
+
+  const [chatError, setChatError] = useState("");
+
+  const [publishingMessageId, setPublishingMessageId] = useState(null);
+  const [publishDialog, setPublishDialog] = useState(null);
+  const [publishError, setPublishError] = useState("");
+
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+
   const inputRef = useRef(null);
 
+  // Load conversation history after admin access is verified.
+  const loadConversations = useCallback(
+    async ({ silent = false } = {}) => {
+      if (!isAdmin) return;
+
+      try {
+        const response = await fetch(`${AI_API_URL}/conversations`, {
+          method: "GET",
+          credentials: "include",
+        });
+
+        const result = await parseResponse(response);
+        const conversationList = Array.isArray(result.data)
+          ? result.data
+          : result.data?.conversations || [];
+
+        setConversations(conversationList);
+        setHistoryError("");
+      } catch (error) {
+        console.error("Load Conversations Error:", error);
+
+        if (!silent) {
+          setHistoryError(
+            error.message || "Failed to load chat history."
+          );
+        }
+      } finally {
+        if (!silent) {
+          setIsHistoryLoading(false);
+        }
+      }
+    },
+    [isAdmin]
+  );
+
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }, [messages, isLoading]);
+    if (isPending || !isAdmin) return undefined;
 
-  // Send Message
-  const sendMessage = async (customMessage) => {
-    const message = (customMessage || input).trim();
+    // Defer so history-loading state updates happen outside the effect body.
+    const timer = window.setTimeout(() => {
+      loadConversations();
+    }, 0);
 
-    if (!message || isLoading || publishingNoticeId) return;
+    return () => window.clearTimeout(timer);
+  }, [isPending, isAdmin, loadConversations]);
 
-    const userMessage = {
-      id: Date.now(),
-      role: "user",
-      content: message,
-    };
+  const retryLoadConversations = () => {
+    setIsHistoryLoading(true);
+    setHistoryError("");
+    loadConversations();
+  };
 
-    setMessages((prev) => [...prev, userMessage]);
-    setInput("");
-    setIsLoading(true);
+  // Create a fresh empty conversation from the sidebar/header button.
+  const createNewConversation = async () => {
+    if (
+      isCreatingConversation ||
+      isLoading ||
+      publishingMessageId !== null
+    ) {
+      return;
+    }
 
     try {
-      const response = await fetch(`${API_URL}/chat`, {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ message }),
-      });
+      setIsCreatingConversation(true);
+      const conversation = await requestNewConversation();
+      const newConversationId = conversation._id;
 
-      const result = await response.json();
+      setConversationId(newConversationId);
+      setMessages([]);
+      setInput("");
+      setChatError("");
 
-      if (!response.ok || !result.success) {
-        if (response.status === 401) {
-          throw new Error("Your session has expired. Please log in again.");
-        }
-
-        if (response.status === 403) {
-          throw new Error("Access denied. Only Admin can use this assistant.");
-        }
-
-        throw new Error(
-          result.message || "Unable to generate AI response."
-        );
-      }
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          role: "assistant",
-          content: result.data.reply,
-          noticeDraft:
-            result.data.type === "notice_draft"
-              ? result.data.noticeDraft
-              : null,
-        },
+      setConversations((previous) => [
+        conversation,
+        ...previous.filter(
+          (item) => (item._id || item.id) !== newConversationId
+        ),
       ]);
-    } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now() + 1,
-          role: "assistant",
-          content:
-            error.message || "Something went wrong. Please try again.",
-          isError: true,
-        },
-      ]);
-    } finally {
-      setIsLoading(false);
+
       inputRef.current?.focus();
+    } catch (error) {
+      console.error("Create Conversation Error:", error);
+      toast.error(error.message || "Unable to create a new chat.");
+    } finally {
+      setIsCreatingConversation(false);
     }
   };
 
-  // Confirm and Publish Notice
-  const handlePublishNotice = async (messageId, draft) => {
-    if (!draft || publishingNoticeId !== null) return;
+  // Open a previous conversation (ownership is enforced by the backend).
+  const openConversation = async (id) => {
+    if (
+      !id ||
+      isLoading ||
+      isCreatingConversation ||
+      publishingMessageId !== null ||
+      openingConversationId
+    ) {
+      return;
+    }
+
+    try {
+      setOpeningConversationId(id);
+      setChatError("");
+
+      const response = await fetch(`${AI_API_URL}/conversations/${id}`, {
+        method: "GET",
+        credentials: "include",
+      });
+
+      const result = await parseResponse(response);
+      const conversation = result.data?.conversation || result.data;
+
+      setConversationId(conversation._id || conversation.id || id);
+      setMessages(formatMessages(conversation.messages || []));
+      setInput("");
+      inputRef.current?.focus();
+    } catch (error) {
+      console.error("Open Conversation Error:", error);
+      toast.error(error.message || "Unable to open this conversation.");
+    } finally {
+      setOpeningConversationId(null);
+    }
+  };
+
+  // Delete a conversation after confirmation.
+  const handleDeleteConversation = async (id) => {
+    if (!id || deletingConversationId) return;
 
     const confirmed = window.confirm(
-      "Are you sure you want to publish this Notice? It will become visible on the public Notice Board."
+      "Are you sure you want to delete this conversation?"
     );
 
     if (!confirmed) return;
 
-    setPublishingNoticeId(messageId);
+    try {
+      setDeletingConversationId(id);
+
+      const response = await fetch(`${AI_API_URL}/conversations/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+
+      await parseResponse(response);
+
+      setConversations((previous) =>
+        previous.filter((item) => (item._id || item.id) !== id)
+      );
+
+      if (conversationId === id) {
+        setConversationId(null);
+        setMessages([]);
+        setInput("");
+        setChatError("");
+      }
+
+      toast.success("Conversation deleted.");
+    } catch (error) {
+      console.error("Delete Conversation Error:", error);
+      toast.error(error.message || "Unable to delete conversation.");
+    } finally {
+      setDeletingConversationId(null);
+    }
+  };
+
+  // Send a message to the AI Assistant.
+  const sendMessage = async (customMessage) => {
+    const userMessage = String(customMessage ?? input).trim();
+
+    if (
+      !userMessage ||
+      isLoading ||
+      isCreatingConversation ||
+      publishingMessageId !== null ||
+      openingConversationId
+    ) {
+      return;
+    }
+
+    let activeConversationId = conversationId;
+    let userMessageAdded = false;
+
+    setChatError("");
+    setIsLoading(true);
 
     try {
-      const response = await fetch(`${API_URL}/notices/publish`, {
+      // Create a conversation automatically if none is selected yet.
+      if (!activeConversationId) {
+        const newConversation = await requestNewConversation();
+        activeConversationId = newConversation._id;
+
+        setConversationId(activeConversationId);
+        setConversations((previous) => [
+          newConversation,
+          ...previous.filter(
+            (item) =>
+              (item._id || item.id) !== activeConversationId
+          ),
+        ]);
+      }
+
+      const userMessageObject = {
+        id: `user-${Date.now()}`,
+        role: "user",
+        content: userMessage,
+        noticeDraft: null,
+        blocks: [],
+        report: null,
+        publishedNotice: null,
+        isError: false,
+      };
+
+      setMessages((previous) => [...previous, userMessageObject]);
+      userMessageAdded = true;
+      setInput("");
+
+      const response = await fetch(`${AI_API_URL}/chat`, {
         method: "POST",
         credentials: "include",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(draft),
+        body: JSON.stringify({
+          message: userMessage,
+          conversationId: activeConversationId,
+        }),
       });
 
-      const result = await response.json();
+      const result = await parseResponse(response);
+      const data = result.data || {};
 
-      if (!response.ok || !result.success) {
-        if (response.status === 401) {
-          throw new Error("Your session has expired. Please log in again.");
-        }
+      const assistantMessage = {
+        id: data.messageId || `assistant-${Date.now()}`,
+        serverMessageId: data.messageId || null,
+        role: "assistant",
+        content:
+          data.reply ||
+          data.message ||
+          "I couldn't generate a response.",
+        noticeDraft: data.noticeDraft || null,
+        blocks: Array.isArray(data.blocks) ? data.blocks : [],
+        report: data.report || null,
+        toolSummary: Array.isArray(data.toolSummary)
+          ? data.toolSummary
+          : [],
+        publishedNotice: null,
+        isError: false,
+      };
 
-        if (response.status === 403) {
-          throw new Error("Access denied. Only Admin can publish Notice.");
-        }
+      setMessages((previous) => [...previous, assistantMessage]);
 
-        throw new Error(result.message || "Failed to publish Notice.");
+      await loadConversations({ silent: true });
+    } catch (error) {
+      console.error("AI Chat Error:", error);
+
+      const errorMessage =
+        error.message || "Something went wrong. Please try again.";
+
+      if (!userMessageAdded) {
+        setInput(userMessage);
       }
 
-      setPublishedNoticeIds((prev) => [...prev, messageId]);
-
-      setMessages((prev) => [
-        ...prev,
+      setChatError(errorMessage);
+      setMessages((previous) => [
+        ...previous,
         {
-          id: Date.now(),
+          id: `error-${Date.now()}`,
           role: "assistant",
-          content: `Notice successfully published!\nNotice ID: ${result.data.noticeId}`,
-        },
-      ]);
-    } catch (error) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now(),
-          role: "assistant",
-          content: error.message || "Unable to publish Notice.",
+          content: errorMessage,
           isError: true,
         },
       ]);
+      toast.error(errorMessage);
     } finally {
-      setPublishingNoticeId(null);
+      setIsLoading(false);
     }
   };
 
-  // Submit Message
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  const handleSubmit = (event) => {
+    event.preventDefault();
     sendMessage();
   };
 
-  // New Chat
-  const handleNewChat = () => {
-    if (isLoading || publishingNoticeId !== null) return;
+  // Open the explicit publish confirmation dialog first.
+  const handleRequestPublishNotice = (message) => {
+    if (
+      !message?.noticeDraft ||
+      message.publishedNotice ||
+      publishingMessageId !== null
+    ) {
+      return;
+    }
 
-    setMessages([]);
-    setInput("");
-    setPublishedNoticeIds([]);
-    inputRef.current?.focus();
+    setPublishError("");
+    setPublishDialog({
+      messageId: message.id,
+      serverMessageId: message.serverMessageId || null,
+      conversationId: conversationId || null,
+      draft: message.noticeDraft,
+    });
   };
 
+  const handleCancelPublishNotice = () => {
+    if (publishingMessageId !== null) return;
+    setPublishDialog(null);
+    setPublishError("");
+  };
+
+  // Publish only after explicit admin confirmation.
+  const handleConfirmPublishNotice = async () => {
+    if (!publishDialog || publishingMessageId !== null) return;
+
+    const {
+      draft,
+      messageId,
+      serverMessageId,
+      conversationId: targetConversationId,
+    } = publishDialog;
+
+    try {
+      setPublishingMessageId(messageId);
+      setPublishError("");
+
+      const body = {
+        title: draft.title,
+        description: draft.description,
+        category: draft.category,
+        priority: draft.priority,
+        expiryDate: draft.expiryDate || null,
+      };
+
+      if (targetConversationId) {
+        body.conversationId = targetConversationId;
+      }
+
+      if (serverMessageId) {
+        body.messageId = serverMessageId;
+      }
+
+      const response = await fetch(`${AI_API_URL}/notices/publish`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+
+      const result = await parseResponse(response);
+      const data = result.data || {};
+
+      const publishedNotice = {
+        noticeId: data.noticeId || null,
+        title: data.title || draft.title,
+        description: data.description || draft.description,
+        category: data.category || draft.category,
+        priority: data.priority || draft.priority,
+        expiryDate: data.expiryDate ?? draft.expiryDate ?? null,
+        status: data.status || "PUBLISHED",
+        createdAt: data.createdAt || new Date().toISOString(),
+        publishedAt: data.publishedAt || new Date().toISOString(),
+      };
+
+      setMessages((previous) =>
+        previous.map((message) =>
+          message.id === messageId
+            ? { ...message, publishedNotice }
+            : message
+        )
+      );
+
+      setPublishDialog(null);
+      setPublishError("");
+      toast.success(result.message || "Notice published successfully.");
+
+      await loadConversations({ silent: true });
+    } catch (error) {
+      console.error("Publish Notice Error:", error);
+      const errorMessage =
+        error.message || "Unable to publish notice.";
+      setPublishError(errorMessage);
+      toast.error(errorMessage);
+    } finally {
+      setPublishingMessageId(null);
+    }
+  };
+
+  if (isPending) {
+    return <AuthLoadingState />;
+  }
+
+  if (!isAdmin) {
+    return <AdminAccessRequired />;
+  }
+
+  const isComposerBlocked =
+    publishingMessageId !== null ||
+    isCreatingConversation ||
+    Boolean(openingConversationId);
+  const isBusy = isLoading || isComposerBlocked;
+  const showWelcome = messages.length === 0 && !openingConversationId;
+
   return (
-    <div className="relative min-h-[calc(100vh-2rem)] overflow-hidden rounded-2xl bg-[#090B1A] text-white">
-      {/* Background Effects */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-violet-600/15 blur-[120px]" />
-        <div className="absolute -right-32 top-1/4 h-96 w-96 rounded-full bg-indigo-600/15 blur-[120px]" />
-        <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-fuchsia-600/10 blur-[120px]" />
-
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.3) 1px, transparent 1px)",
-            backgroundSize: "45px 45px",
-          }}
+    <>
+      <div className="relative flex h-[calc(100vh-4rem)] min-h-[600px] overflow-hidden rounded-2xl border border-white/[0.06] bg-[#0B0D1B] text-white shadow-2xl">
+        <AIChatSidebar
+          open={sidebarOpen}
+          onClose={() => setSidebarOpen(false)}
+          conversations={conversations}
+          conversationId={conversationId}
+          isHistoryLoading={isHistoryLoading}
+          historyError={historyError}
+          onRetryHistory={retryLoadConversations}
+          onNewChat={createNewConversation}
+          onOpenConversation={openConversation}
+          onDeleteConversation={handleDeleteConversation}
+          deletingConversationId={deletingConversationId}
+          openingConversationId={openingConversationId}
+          isLoading={isLoading || publishingMessageId !== null}
+          isCreatingConversation={isCreatingConversation}
         />
-      </div>
 
-      {/* Main Content */}
-      <div className="relative z-10 flex min-h-[calc(100vh-2rem)] flex-col">
-        {/* Header */}
-        <header className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4 sm:px-8">
-          <div className="flex items-center gap-3">
-            <div className="relative flex h-11 w-11 items-center justify-center rounded-xl border border-violet-400/30 bg-gradient-to-br from-violet-500/30 to-indigo-500/20">
-              <Sparkles className="h-5 w-5 text-violet-300" />
+        {/* Main Chat */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Header */}
+          <header className="flex items-center justify-between border-b border-white/[0.07] bg-[#101225]/80 px-4 py-4 backdrop-blur-xl sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              {!sidebarOpen && (
+                <button
+                  type="button"
+                  onClick={() => setSidebarOpen(true)}
+                  className="rounded-lg p-2 text-slate-400 transition hover:bg-white/[0.06] hover:text-white"
+                  title="Open chat history"
+                  aria-label="Open chat history"
+                >
+                  <PanelLeftOpen size={18} />
+                </button>
+              )}
 
-              <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-[#090B1A] bg-emerald-400" />
-            </div>
-
-            <div>
-              <h1 className="text-base font-bold tracking-tight sm:text-lg">
-                School Diary <span className="text-violet-400">AI</span>
-              </h1>
-
-              <div className="mt-0.5 flex items-center gap-1.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
-                <span className="text-[10px] font-medium tracking-wide text-emerald-300">
-                  ONLINE · READY TO ASSIST
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <button
-            onClick={handleNewChat}
-            disabled={isLoading || publishingNoticeId !== null}
-            className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] px-3 py-2 text-xs font-semibold text-slate-300 transition hover:border-violet-400/40 hover:bg-violet-500/10 hover:text-white disabled:opacity-40 sm:px-4"
-          >
-            <Plus size={15} />
-            <span className="hidden sm:inline">New Chat</span>
-          </button>
-        </header>
-
-        {/* Chat Area */}
-        <main className="flex flex-1 flex-col px-4 sm:px-8">
-          {messages.length === 0 ? (
-            /* Welcome Screen */
-            <div className="flex flex-1 flex-col items-center justify-center py-12">
-              {/* AI Orb */}
-              <div className="relative mb-8 flex h-32 w-32 items-center justify-center">
-                <motion.div
-                  animate={{
-                    scale: [1, 1.12, 1],
-                    opacity: [0.25, 0.5, 0.25],
-                  }}
-                  transition={{
-                    duration: 3,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="absolute inset-0 rounded-full bg-violet-500/30 blur-2xl"
-                />
-
-                <motion.div
-                  animate={{ rotate: 360 }}
-                  transition={{
-                    duration: 18,
-                    repeat: Infinity,
-                    ease: "linear",
-                  }}
-                  className="absolute inset-1 rounded-full border border-violet-400/30 border-t-violet-300"
-                />
-
-                <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-violet-300/30 bg-gradient-to-br from-[#30206D] via-[#211A50] to-[#10152F] shadow-[0_0_50px_rgba(139,92,246,0.25)]">
-                  <div className="absolute inset-2 rounded-full border border-white/10" />
-
-                  <motion.div
-                    animate={{ scale: [1, 1.12, 1] }}
-                    transition={{
-                      duration: 2.5,
-                      repeat: Infinity,
-                    }}
-                  >
-                    <Sparkles
-                      size={38}
-                      className="text-violet-200 drop-shadow-[0_0_12px_rgba(196,181,253,0.8)]"
-                    />
-                  </motion.div>
-                </div>
-
-                <span className="absolute right-2 top-5 h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_12px_#e879f9]" />
-                <span className="absolute bottom-5 left-1 h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_12px_#818cf8]" />
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-gradient-to-br from-violet-500/20 to-indigo-500/20 text-violet-300">
+                <Sparkles size={20} />
               </div>
 
-              {/* Welcome Text */}
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6 }}
-                className="max-w-2xl text-center"
-              >
-                <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1.5">
-                  <Zap size={12} className="text-violet-300" />
-                  <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-200">
-                    Intelligent School Assistant
-                  </span>
-                </div>
-
-                <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
-                  Hello,{" "}
-                  <span className="bg-gradient-to-r from-violet-300 via-fuchsia-300 to-indigo-300 bg-clip-text text-transparent">
-                    Admin!
-                  </span>
-                </h2>
-
-                <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">
-                  Your intelligent school management companion.
-                  Ask me anything and let&apos;s make school management
-                  easier, smarter and more efficient.
+              <div className="min-w-0">
+                <h1 className="truncate text-sm font-bold text-white sm:text-base">
+                  School Diary AI
+                </h1>
+                <p className="text-[10px] text-emerald-400">
+                  <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  Admin Assistant
                 </p>
-              </motion.div>
-
-              {/* Suggestion Cards */}
-              <div className="mt-10 grid w-full max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
-                {suggestions.map((item, index) => {
-                  const Icon = item.icon;
-
-                  return (
-                    <motion.button
-                      key={item.title}
-                      initial={{ opacity: 0, y: 15 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      onClick={() => sendMessage(item.prompt)}
-                      className="group flex items-center gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.035] p-4 text-left transition-all duration-300 hover:-translate-y-1 hover:border-violet-400/30 hover:bg-violet-500/[0.08] hover:shadow-[0_10px_35px_rgba(124,58,237,0.10)]"
-                    >
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-400/20 bg-gradient-to-br from-violet-500/20 to-indigo-500/20 text-violet-300 transition group-hover:scale-110 group-hover:border-violet-400/40">
-                        <Icon size={20} />
-                      </span>
-
-                      <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold text-slate-200 transition group-hover:text-white">
-                          {item.title}
-                        </span>
-
-                        <span className="mt-1 block text-xs leading-5 text-slate-500">
-                          {item.description}
-                        </span>
-                      </span>
-
-                      <ArrowUp
-                        size={15}
-                        className="rotate-45 text-slate-600 transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-violet-300"
-                      />
-                    </motion.button>
-                  );
-                })}
               </div>
             </div>
-          ) : (
-            /* Conversation */
-            <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 py-8">
-              <AnimatePresence initial={false}>
-                {messages.map((message) => (
+
+            <button
+              type="button"
+              onClick={createNewConversation}
+              disabled={isBusy}
+              className="flex shrink-0 items-center gap-2 rounded-xl border border-violet-400/20 bg-violet-500/10 px-3 py-2 text-xs font-semibold text-violet-200 transition hover:bg-violet-500/20 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4"
+            >
+              {isCreatingConversation ? (
+                <LoaderCircle size={15} className="animate-spin" />
+              ) : (
+                <Plus size={15} />
+              )}
+              <span className="hidden sm:inline">New Chat</span>
+            </button>
+          </header>
+
+          {/* Chat Area */}
+          <main className="flex flex-1 flex-col overflow-y-auto px-4 sm:px-8">
+            {openingConversationId ? (
+              <div className="mx-auto w-full max-w-4xl">
+                <LoadingSkeleton />
+              </div>
+            ) : showWelcome ? (
+              <div className="flex flex-1 flex-col items-center justify-center py-12">
+                {/* AI Orb */}
+                <div className="relative mb-8 flex h-32 w-32 items-center justify-center">
                   <motion.div
-                    key={message.id}
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className={`flex gap-3 ${
-                      message.role === "user"
-                        ? "flex-row-reverse"
-                        : "flex-row"
-                    }`}
-                  >
-                    <div
-                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                        message.role === "user"
-                          ? "border-indigo-400/30 bg-indigo-500/20 text-indigo-300"
-                          : "border-violet-400/30 bg-gradient-to-br from-violet-500/30 to-indigo-500/20 text-violet-300"
-                      }`}
+                    animate={{
+                      scale: [1, 1.12, 1],
+                      opacity: [0.25, 0.5, 0.25],
+                    }}
+                    transition={{
+                      duration: 3,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    className="absolute inset-0 rounded-full bg-violet-500/30 blur-2xl"
+                  />
+
+                  <motion.div
+                    animate={{ rotate: 360 }}
+                    transition={{
+                      duration: 18,
+                      repeat: Infinity,
+                      ease: "linear",
+                    }}
+                    className="absolute inset-1 rounded-full border border-violet-400/30 border-t-violet-300"
+                  />
+
+                  <div className="relative flex h-24 w-24 items-center justify-center rounded-full border border-violet-300/30 bg-gradient-to-br from-[#30206D] via-[#211A50] to-[#10152F] shadow-[0_0_50px_rgba(139,92,246,0.25)]">
+                    <div className="absolute inset-2 rounded-full border border-white/10" />
+
+                    <motion.div
+                      animate={{ scale: [1, 1.12, 1] }}
+                      transition={{
+                        duration: 2.5,
+                        repeat: Infinity,
+                      }}
                     >
-                      {message.role === "user" ? (
-                        <UserRound size={17} />
-                      ) : (
-                        <Sparkles size={17} />
-                      )}
-                    </div>
-
-                    <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-3 sm:max-w-[80%] ${
-                        message.role === "user"
-                          ? "rounded-tr-sm border border-indigo-400/20 bg-gradient-to-br from-indigo-600/30 to-violet-600/20 text-indigo-50"
-                          : message.isError
-                            ? "rounded-tl-sm border border-red-400/20 bg-red-500/10 text-red-200"
-                            : "rounded-tl-sm border border-white/[0.08] bg-white/[0.045] text-slate-200"
-                      }`}
-                    >
-                      <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        {message.role === "user" ? "You" : "School Diary AI"}
-                      </p>
-
-                      <p className="whitespace-pre-wrap break-words text-sm leading-7">
-                        {message.content}
-                      </p>
-
-                      {/* Notice Preview */}
-                      {message.noticeDraft && (
-                        <div className="mt-4 w-full min-w-[260px] rounded-xl border border-violet-400/20 bg-[#101329] p-4 sm:min-w-[380px]">
-                          <div className="mb-4 flex items-center gap-2">
-                            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300">
-                              <Megaphone size={18} />
-                            </div>
-
-                            <div>
-                              <h3 className="text-sm font-bold text-white">
-                                Notice Preview
-                              </h3>
-                              <p className="text-[10px] text-violet-300">
-                                AI Generated · Awaiting Admin Approval
-                              </p>
-                            </div>
-                          </div>
-
-                          <div className="space-y-3">
-                            <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                                Title
-                              </p>
-                              <p className="mt-1 text-sm font-semibold text-white">
-                                {message.noticeDraft.title}
-                              </p>
-                            </div>
-
-                            <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                                Description
-                              </p>
-                              <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-300">
-                                {message.noticeDraft.description}
-                              </p>
-                            </div>
-
-                            <div className="grid grid-cols-2 gap-3">
-                              <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                                  Category
-                                </p>
-                                <p className="mt-1 text-xs font-semibold text-violet-300">
-                                  {message.noticeDraft.category}
-                                </p>
-                              </div>
-
-                              <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                                  Priority
-                                </p>
-                                <p className="mt-1 text-xs font-semibold text-violet-300">
-                                  {message.noticeDraft.priority}
-                                </p>
-                              </div>
-                            </div>
-
-                            <div>
-                              <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                                Expiry Date
-                              </p>
-                              <p className="mt-1 text-xs text-slate-300">
-                                {message.noticeDraft.expiryDate ||
-                                  "No expiry date"}
-                              </p>
-                            </div>
-                          </div>
-
-                          {publishedNoticeIds.includes(message.id) ? (
-                            <div className="mt-4 flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300">
-                              <CheckCircle2 size={16} />
-                              Notice Published Successfully
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handlePublishNotice(
-                                  message.id,
-                                  message.noticeDraft
-                                )
-                              }
-                              disabled={publishingNoticeId !== null}
-                              className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 py-3 text-xs font-bold text-white transition hover:from-violet-500 hover:to-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              {publishingNoticeId === message.id ? (
-                                <>
-                                  <LoaderCircle
-                                    size={15}
-                                    className="animate-spin"
-                                  />
-                                  Publishing...
-                                </>
-                              ) : (
-                                <>
-                                  <CheckCircle2 size={15} />
-                                  Confirm & Publish Notice
-                                </>
-                              )}
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-
-              {/* Typing Indicator */}
-              {isLoading && (
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-400/30 bg-violet-500/20 text-violet-300">
-                    <Sparkles size={17} />
+                      <Sparkles
+                        size={38}
+                        className="text-violet-200 drop-shadow-[0_0_12px_rgba(196,181,253,0.8)]"
+                      />
+                    </motion.div>
                   </div>
 
-                  <div className="flex items-center gap-2 rounded-2xl border border-white/[0.08] bg-white/[0.045] px-4 py-3">
-                    <span className="text-xs text-slate-400">
-                      AI is thinking
-                    </span>
+                  <span className="absolute right-2 top-5 h-2 w-2 rounded-full bg-fuchsia-400 shadow-[0_0_12px_#e879f9]" />
+                  <span className="absolute bottom-5 left-1 h-2 w-2 rounded-full bg-indigo-400 shadow-[0_0_12px_#818cf8]" />
+                </div>
 
-                    <span className="flex gap-1">
-                      {[0, 1, 2].map((dot) => (
-                        <motion.span
-                          key={dot}
-                          animate={{ opacity: [0.3, 1, 0.3] }}
-                          transition={{
-                            duration: 1,
-                            repeat: Infinity,
-                            delay: dot * 0.2,
-                          }}
-                          className="h-1.5 w-1.5 rounded-full bg-violet-400"
-                        />
-                      ))}
+                {/* Welcome Text */}
+                <motion.div
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6 }}
+                  className="max-w-2xl text-center"
+                >
+                  <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-400/20 bg-violet-500/10 px-3 py-1.5">
+                    <Zap size={12} className="text-violet-300" />
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-200">
+                      Intelligent School Assistant
                     </span>
                   </div>
+
+                  <h2 className="text-3xl font-bold leading-tight tracking-tight sm:text-5xl">
+                    Hello,{" "}
+                    <span className="bg-gradient-to-r from-violet-300 via-fuchsia-300 to-indigo-300 bg-clip-text text-transparent">
+                      Admin!
+                    </span>
+                  </h2>
+
+                  <p className="mx-auto mt-4 max-w-lg text-sm leading-7 text-slate-400 sm:text-base">
+                    Ask about students, attendance, payments, academics,
+                    reports, smart search and school insights — grounded
+                    in your school&apos;s real data.
+                  </p>
+                </motion.div>
+
+                <SuggestedPrompts
+                  variant="welcome"
+                  onSelect={(prompt) => sendMessage(prompt)}
+                  disabled={isBusy}
+                />
+              </div>
+            ) : (
+              <AIMessageList
+                messages={messages}
+                isLoading={isLoading}
+                onRequestPublish={handleRequestPublishNotice}
+                publishingMessageId={publishingMessageId}
+                publishDisabled={
+                  isComposerBlocked || deletingConversationId !== null
+                }
+              />
+            )}
+
+            {/* Message Input */}
+            <div className="sticky bottom-0 mx-auto w-full max-w-4xl bg-gradient-to-t from-[#0B0D1B] via-[#0B0D1B]/95 to-transparent pb-5 pt-4">
+              {chatError && (
+                <div className="mb-3">
+                  <ErrorBanner message={chatError} />
                 </div>
               )}
 
-              <div ref={messagesEndRef} />
-            </div>
-          )}
+              {messages.length > 0 && !openingConversationId && (
+                <SuggestedPrompts
+                  variant="compact"
+                  onSelect={(prompt) => sendMessage(prompt)}
+                  disabled={isBusy}
+                />
+              )}
 
-          {/* Message Input */}
-          <div className="sticky bottom-0 mx-auto w-full max-w-3xl pb-5 pt-4">
-            <form
-              onSubmit={handleSubmit}
-              className="relative rounded-2xl border border-violet-400/20 bg-[#14162B]/90 p-2 shadow-[0_10px_50px_rgba(0,0,0,0.3)] backdrop-blur-xl transition focus-within:border-violet-400/50 focus-within:shadow-[0_0_30px_rgba(139,92,246,0.10)]"
-            >
-              <textarea
-                ref={inputRef}
+              <AIComposer
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSubmit(e);
-                  }
-                }}
-                placeholder="Ask School Diary AI anything..."
-                rows={2}
-                maxLength={4000}
-                disabled={isLoading || publishingNoticeId !== null}
-                className="max-h-32 min-h-[55px] w-full resize-none bg-transparent px-3 py-3 text-sm leading-6 text-white outline-none placeholder:text-slate-500 disabled:opacity-50"
+                onChange={setInput}
+                onSubmit={handleSubmit}
+                isLoading={isLoading}
+                disabled={isComposerBlocked}
+                inputRef={inputRef}
               />
 
-              <div className="flex items-center justify-between border-t border-white/[0.06] px-2 pt-2">
-                <div className="flex items-center gap-2 text-[10px] text-slate-500">
-                  <ShieldCheck size={13} className="text-emerald-400" />
-                  <span>Admin secure session</span>
-                  <span className="hidden sm:inline">·</span>
-                  <span className="hidden sm:inline">
-                    Shift + Enter for new line
-                  </span>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={
-                    !input.trim() ||
-                    isLoading ||
-                    publishingNoticeId !== null
-                  }
-                  className="flex h-9 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 px-4 text-xs font-bold text-white shadow-lg shadow-violet-950/30 transition hover:from-violet-500 hover:to-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  {isLoading ? (
-                    <LoaderCircle size={15} className="animate-spin" />
-                  ) : (
-                    <Send size={15} />
-                  )}
-
-                  <span className="hidden sm:inline">Send</span>
-                </button>
-              </div>
-            </form>
-
-            <p className="mt-3 text-center text-[10px] text-slate-600">
-              School Diary AI can make mistakes. Please verify important
-              information.
-            </p>
-          </div>
-        </main>
+              <p className="mt-3 text-center text-[10px] text-slate-600">
+                School Diary AI can make mistakes. Please verify important
+                information.
+              </p>
+            </div>
+          </main>
+        </div>
       </div>
-    </div>
+
+      <PublishConfirmationDialog
+        open={Boolean(publishDialog)}
+        draft={publishDialog?.draft || null}
+        isPublishing={publishingMessageId !== null}
+        error={publishError}
+        onCancel={handleCancelPublishNotice}
+        onConfirm={handleConfirmPublishNotice}
+      />
+    </>
   );
 }

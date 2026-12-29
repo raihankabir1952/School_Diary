@@ -330,45 +330,6 @@ export default function ExamDetailsClient() {
 
     if (loading) {
         return (
-            <div className="flex items-center justify-center gap-2 py-24 text-sm text-gray-500">
-                <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
-                Loading exam details...
-            </div>
-        );
-    }
-
-    if (error) {
-        return (
-            <div className="flex flex-col items-center px-4 py-24 text-center">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-                    <AlertCircle size={22} />
-                </div>
-                <h4 className="mt-4 text-sm font-semibold text-gray-800">
-                    Failed to load exam
-                </h4>
-                <p className="mt-1 max-w-md text-sm text-gray-500">{error}</p>
-                <button
-                    onClick={() => setReloadKey((key) => key + 1)}
-                    className="mt-4 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
-                >
-                    Try again
-                </button>
-            </div>
-        );
-    }
-
-    if (!exam) return null;
-
-    const combinations = exam.classSections || [];
-    const activeCombo =
-        combinations.find((item) => comboKey(item) === activeComboKey) ||
-        null;
-    const overviewCombo = overview?.combinations?.find(
-        (item) => comboKey(item) === activeComboKey
-    );
-
-    if (loading) {
-        return (
             <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-sm text-gray-500">
                 <Loader2 className="h-6 w-6 animate-spin text-[#3730A3]" />
                 <span>Loading exam details...</span>

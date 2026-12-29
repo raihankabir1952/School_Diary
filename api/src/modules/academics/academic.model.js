@@ -220,3 +220,23 @@ export const countActiveClassSubjectsForSubject = async (subjectId) =>
         subjectId,
         status: "ACTIVE",
     });
+
+// AI Assistant read-only helper: compact list of every class-subject assignment.
+export const getAllClassSubjects = async () =>
+    await classSubjectsCollection
+        .find(
+            {},
+            {
+                projection: {
+                    _id: 0,
+                    classSubjectId: 1,
+                    classId: 1,
+                    subjectId: 1,
+                    academicYearId: 1,
+                    status: 1,
+                },
+            }
+        )
+        .sort({ classId: 1, subjectId: 1 })
+        .limit(1000)
+        .toArray();

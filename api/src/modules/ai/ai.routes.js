@@ -1,33 +1,63 @@
+
 import express from "express";
+
 import {
     chatController,
     publishAINoticeController,
+    createAIConversationController,
+    getAIConversationsController,
+    getAIConversationController,
+    deleteAIConversationController,
 } from "./ai.controller.js";
-import { verifyAuth } from "../../middlewares/auth.middleware.js";
+
+import { verifyAuth, allowRoles } from "../../middlewares/auth.middleware.js";
 
 const router = express.Router();
 
-// Verify Admin
-const verifyAdmin = (req, res, next) => {
-    if (req.user?.userRole !== "ADMIN") {
-        return res.status(403).json({
-            success: false,
-            message: "Admin access required.",
-        });
-    }
-
-    next();
-};
+// Admin Access
+const verifyAdmin = allowRoles("ADMIN");
 
 // AI Chat
 router.post("/chat", verifyAuth, verifyAdmin, chatController);
 
-// Publish AI Generated Notice
+// AI Notice Publish
 router.post(
     "/notices/publish",
     verifyAuth,
     verifyAdmin,
     publishAINoticeController
+);
+
+// Create New Conversation
+router.post(
+    "/conversations",
+    verifyAuth,
+    verifyAdmin,
+    createAIConversationController
+);
+
+// Get All Conversations
+router.get(
+    "/conversations",
+    verifyAuth,
+    verifyAdmin,
+    getAIConversationsController
+);
+
+// Get Single Conversation
+router.get(
+    "/conversations/:id",
+    verifyAuth,
+    verifyAdmin,
+    getAIConversationController
+);
+
+// Delete Conversation
+router.delete(
+    "/conversations/:id",
+    verifyAuth,
+    verifyAdmin,
+    deleteAIConversationController
 );
 
 export default router;

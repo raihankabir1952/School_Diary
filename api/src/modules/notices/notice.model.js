@@ -81,3 +81,35 @@ export const updateNotice = async (noticeId, updateData) => {
 // Delete notice
 export const deleteNotice = async (noticeId) =>
     await noticesCollection.deleteOne({ noticeId });
+
+// AI Assistant read-only helper: compact notice search.
+export const searchNoticesForAI = async (query, limit = 8) => {
+    const cleanQuery = String(query || "").trim();
+
+    if (!cleanQuery) return [];
+
+    const escaped = cleanQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = { $regex: escaped, $options: "i" };
+
+    return await noticesCollection
+        .find(
+            {
+                $or: [{ title: regex }, { description: regex }],
+            },
+            {
+                projection: {
+                    _id: 0,
+                    noticeId: 1,
+                    title: 1,
+                    category: 1,
+                    priority: 1,
+                    status: 1,
+                    expiryDate: 1,
+                    createdAt: 1,
+                },
+            }
+        )
+        .sort({ createdAt: -1 })
+        .limit(limit)
+        .toArray();
+};

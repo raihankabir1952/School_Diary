@@ -41,6 +41,7 @@ import paymentRoutes from "./modules/payments/payment.routes.js";
 import receiptRoutes from "./modules/payments/receipt.routes.js";
 import uploadRoutes from "./modules/uploads/upload.routes.js";
 import aiRoutes from "./modules/ai/ai.routes.js";
+import { createAIConversationIndexes } from "./modules/ai/ai.model.js";
 
 dotenv.config();
 
@@ -112,6 +113,15 @@ const startServer = async () => {
         await ensureAttendanceIndexes();
         await ensureExamIndexes();
         await seedExamTypesIfEmpty();
+
+        try {
+            await createAIConversationIndexes();
+        } catch (indexError) {
+            console.error(
+                "AI conversation index creation skipped:",
+                indexError.message
+            );
+        }
 
         app.listen(PORT, () => {
             console.log(`School Diary API running on port ${PORT}`);

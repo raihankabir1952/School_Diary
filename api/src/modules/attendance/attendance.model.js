@@ -300,6 +300,203 @@ export const getAttendanceBreakdown = async (match = {}) => {
         .toArray();
 };
 
+// ===== AI Assistant Read-Only Helpers =====
+
+const roundPercentage = (present, total) => {
+    if (!total || total <= 0) return 0;
+    return Number(((present / total) * 100).toFixed(2));
+};
+
+// Daily attendance trend for a validated match filter.
+export const getAttendanceDailyTrend = async (match = {}, maxDays = 60) => {
+    return await attendanceCollection()
+        .aggregate([
+            { $match: match },
+            {
+                $group: {
+                    _id: "$date",
+                    totalRecorded: { $sum: 1 },
+                    present: {
+                        $sum: {
+                            $cond: [
+                                { $eq: ["$status", ATTENDANCE_STATUS.PRESENT] },
+                                1,
+                                0,
+                            ],
+                        },
+                    },
+                    absent: {
+                        $sum: {
+                            $cond: [
+                                { $eq: ["$status", ATTENDANCE_STATUS.ABSENT] },
+                                1,
+                                0,
+                            ],
+                        },
+                    },
+                },
+            },
+            { $sort: { _id: 1 } },
+            {
+                $project: {
+                    _id: 0,
+                    date: "$_id",
+                    totalRecorded: 1,
+                    present: 1,
+                    absent: 1,
+                    attendancePercentage: {
+                        $cond: [
+                            { $gt: ["$totalRecorded", 0] },
+                            {
+                                $round: [
+                                    {
+                                        $multiply: [
+                                            {
+                                                $divide: [
+                                                    "$present",
+                                                    "$totalRecorded",
+                                                ],
+                                            },
+                                            100,
+                                        ],
+                                    },
+                                    2,
+                                ],
+                            },
+                            0,
+                        ],
+                    },
+                },
+            },
+            { $limit: maxDays },
+        ])
+        .toArray();
+};
+
+// Students whose attendance percentage is at or below the threshold.
+export const getLowAttendanceStudents = async ({
+    classId,
+    className,
+    sectionId,
+    sectionName,
+    dateFrom,
+    dateTo,
+    threshold = 75,
+    minDays = 5,
+    limit = 10,
+} = {}) => {
+    const match = {};
+
+    if (classId) match.classId = classId;
+    if (className) {
+        match.className = {
+            $regex: `^${String(className).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+            $options: "i",
+        };
+    }
+    if (sectionId) match.sectionId = sectionId;
+    if (sectionName) {
+        match.sectionName = {
+            $regex: `^${String(sectionName).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`,
+            $options: "i",
+        };
+    }
+
+    if (dateFrom || dateTo) {
+        match.date = {};
+        if (dateFrom) match.date.$gte = dateFrom;
+        if (dateTo) match.date.$lte = dateTo;
+    }
+
+    const rows = await attendanceCollection()
+        .aggregate([
+            { $match: match },
+            {
+                $group: {
+                    _id: "$studentId",
+                    studentName: { $first: "$studentName" },
+                    className: { $first: "$className" },
+                    sectionName: { $first: "$sectionName" },
+                    classId: { $first: "$classId" },
+                    sectionId: { $first: "$sectionId" },
+                    totalRecordedDays: { $sum: 1 },
+                    presentDays: {
+                        $sum: {
+                            $cond: [
+                                { $eq: ["$status", ATTENDANCE_STATUS.PRESENT] },
+                                1,
+                                0,
+                            ],
+                        },
+                    },
+                    absentDays: {
+                        $sum: {
+                            $cond: [
+                                { $eq: ["$status", ATTENDANCE_STATUS.ABSENT] },
+                                1,
+                                0,
+                            ],
+                        },
+                    },
+                },
+            },
+            { $match: { totalRecordedDays: { $gte: minDays } } },
+            {
+                $addFields: {
+                    attendancePercentage: {
+                        $round: [
+                            {
+                                $multiply: [
+                                    {
+                                        $divide: [
+                                            "$presentDays",
+                                            "$totalRecordedDays",
+                                        ],
+                                    },
+                                    100,
+                                ],
+                            },
+                            2,
+                        ],
+                    },
+                },
+            },
+            { $match: { attendancePercentage: { $lte: threshold } } },
+            {
+                $sort: {
+                    attendancePercentage: 1,
+                    absentDays: -1,
+                    totalRecordedDays: -1,
+                },
+            },
+            { $limit: limit },
+            {
+                $project: {
+                    _id: 0,
+                    studentId: "$_id",
+                    studentName: 1,
+                    className: 1,
+                    sectionName: 1,
+                    classId: 1,
+                    sectionId: 1,
+                    totalRecordedDays: 1,
+                    presentDays: 1,
+                    absentDays: 1,
+                    attendancePercentage: 1,
+                },
+            },
+        ])
+        .toArray();
+
+    return rows.map((row) => ({
+        ...row,
+        attendancePercentage: roundPercentage(
+            row.presentDays,
+            row.totalRecordedDays
+        ),
+    }));
+};
+
 // Distinct class/section pairs present in attendance records (Admin filters).
 export const getAttendanceFilterPairs = async () => {
     return await attendanceCollection()

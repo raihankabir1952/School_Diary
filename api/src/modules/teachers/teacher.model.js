@@ -166,3 +166,132 @@ export const setUserBanned = async (userId, banned) => {
         }
     );
 };
+
+// ===== AI Assistant Read-Only Helpers =====
+
+export const getTeacherOverviewData = async () => {
+    const [statusRows, designationRows, assignmentRows] = await Promise.all([
+        teachersCollection
+            .aggregate([
+                {
+                    $group: {
+                        _id: "$accountStatus",
+                        count: { $sum: 1 },
+                    },
+                },
+            ])
+            .toArray(),
+        teachersCollection
+            .aggregate([
+                {
+                    $match: {
+                        designation: { $type: "string", $ne: "" },
+                    },
+                },
+                {
+                    $group: {
+                        _id: "$designation",
+                        count: { $sum: 1 },
+                    },
+                },
+                {
+                    $project: {
+                        _id: 0,
+                        designation: "$_id",
+                        count: 1,
+                    },
+                },
+                { $sort: { count: -1, designation: 1 } },
+                { $limit: 30 },
+            ])
+            .toArray(),
+        teachersCollection
+            .aggregate([
+                {
+                    $project: {
+                        assignmentCount: {
+                            $size: {
+                                $ifNull: ["$assignedAssignments", []],
+                            },
+                        },
+                        assignedAssignments: {
+                            $ifNull: ["$assignedAssignments", []],
+                        },
+                    },
+                },
+                { $unwind: "$assignedAssignments" },
+                {
+                    $group: {
+                        _id: "$assignedAssignments.classId",
+                        teachers: { $addToSet: "$_id" },
+                        totalAssignments: { $sum: 1 },
+                    },
+                },
+                {
+                    $project: {
+                        _id: 0,
+                        classId: "$_id",
+                        teacherCount: { $size: "$teachers" },
+                        totalAssignments: 1,
+                    },
+                },
+                { $sort: { classId: 1 } },
+            ])
+            .toArray(),
+    ]);
+
+    const totalTeachers = await teachersCollection.countDocuments({});
+    const statusMap = new Map(
+        statusRows.map((row) => [row._id || "UNKNOWN", row.count])
+    );
+
+    const withoutAssignments = await teachersCollection.countDocuments({
+        $or: [
+            { assignedAssignments: { $exists: false } },
+            { assignedAssignments: { $size: 0 } },
+        ],
+    });
+
+    return {
+        totalTeachers,
+        activeTeachers: statusMap.get("ACTIVE") || 0,
+        inactiveTeachers: statusMap.get("INACTIVE") || 0,
+        designationDistribution: designationRows,
+        assignmentSummary: {
+            classAssignments: assignmentRows,
+            teachersWithoutAssignments: withoutAssignments,
+        },
+    };
+};
+
+export const searchTeachersForAI = async (query, limit = 8) => {
+    const cleanQuery = String(query || "").trim();
+
+    if (!cleanQuery) return [];
+
+    const escaped = cleanQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const regex = { $regex: escaped, $options: "i" };
+
+    return await teachersCollection
+        .find(
+            {
+                $or: [
+                    { name: regex },
+                    { teacherId: regex },
+                    { designation: regex },
+                ],
+            },
+            {
+                projection: {
+                    _id: 0,
+                    teacherId: 1,
+                    name: 1,
+                    designation: 1,
+                    accountStatus: 1,
+                },
+            }
+        )
+        .sort({ name: 1, teacherId: 1 })
+        .limit(limit)
+        .toArray();
+};

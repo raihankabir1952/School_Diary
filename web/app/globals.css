@@ -251,3 +251,96 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Printable AI reports: print only the selected report, in readable colors. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .printable-report,
+  .printable-report * {
+    visibility: visible !important;
+  }
+
+  body:has(.printable-report.print-target) .printable-report:not(.print-target),
+  body:has(.printable-report.print-target)
+    .printable-report:not(.print-target)
+    * {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  .printable-report {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+  }
+
+  .no-print,
+  .no-print * {
+    display: none !important;
+  }
+
+  .printable-report * {
+    color: #111827 !important;
+    background-color: transparent !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .printable-report section,
+  .printable-report figure {
+    break-inside: avoid;
+  }
+
+  .printable-report .overflow-x-auto,
+  .printable-report .overflow-y-auto {
+    overflow: visible !important;
+  }
+
+  .printable-report table {
+    width: 100% !important;
+    min-width: 0 !important;
+    border-collapse: collapse !important;
+  }
+
+  .printable-report th,
+  .printable-report td {
+    border-bottom: 1px solid #e5e7eb !important;
+    padding: 6px 8px !important;
+    white-space: normal !important;
+  }
+
+  .printable-report svg {
+    overflow: visible !important;
+  }
+
+  .printable-report svg text {
+    fill: #111827 !important;
+  }
+
+  .printable-report svg line {
+    stroke: #cbd5e1 !important;
+  }
+}
