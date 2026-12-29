@@ -3,21 +3,42 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-const client = new MongoClient(process.env.MONGODB_URI);
+const MONGODB_URI = process.env.MONGODB_URI;
+const DB_NAME = process.env.DB_NAME;
 
-const db = client.db(process.env.DB_NAME);
+if (!MONGODB_URI) {
+    throw new Error("MONGODB_URI is missing from environment variables.");
+}
+
+if (!DB_NAME) {
+    throw new Error("DB_NAME is missing from environment variables.");
+}
+
+const client = new MongoClient(MONGODB_URI);
+
+const db = client.db(DB_NAME);
+
+let connectionPromise = null;
 
 const connectDB = async () => {
-  try {
-    await client.connect();
+    if (connectionPromise) {
+        return connectionPromise;
+    }
 
-    console.log("MongoDB connected successfully!");
+    connectionPromise = client
+        .connect()
+        .then(() => {
+            console.log("MongoDB connected successfully!");
+            return db;
+        })
+        .catch((error) => {
+            connectionPromise = null;
 
-    return db;
-  } catch (error) {
-    console.error("MongoDB connection failed:", error.message);
-    process.exit(1);
-  }
+            console.error("MongoDB connection failed:", error.message);
+            throw error;
+        });
+
+    return connectionPromise;
 };
 
 const getDB = () => db;
