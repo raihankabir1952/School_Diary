@@ -2,18 +2,29 @@
 
 # School Diary
 
+### School Student Digital Diary
+
 **A full-stack digital school diary and management platform connecting administrators, teachers, students, parents, and activity coordinators.**
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.5.3-black?logo=nextdotjs)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&logoColor=000)](https://react.dev/)
-[![Express](https://img.shields.io/badge/Express-5.3.0-000000?logo=express)](https://expressjs.com/)
-[![MongoDB](https://img.shields.io/badge/MongoDB-7.10.1-47A248?logo=mongodb&logoColor=white)](https://www.mongodb.com/)
-[![Better Auth](https://img.shields.io/badge/Better_Auth-1.7.32-6C47FF)](https://www.better-auth.com/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Next.js](https://img.shields.io/badge/Next.js-16.5.3-black?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19.3.1-61DAFB?style=for-the-badge&logo=react&logoColor=000)](https://react.dev/)
+[![Express](https://img.shields.io/badge/Express-5.3.0-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-7.10.1-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)<br/>
+[![Better Auth](https://img.shields.io/badge/Better_Auth-1.7.32-6C47FF?style=for-the-badge)](https://www.better-auth.com/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3.3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20.9.0-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+
+<br/>
+
+[Overview](#project-overview) · [Features](#features) · [Technology Stack](#technology-stack) · [Architecture](#architecture) · [Setup](#installation-and-setup) · [API Reference](#api-reference) · [Notifications](#in-app-notifications) · [Security](#security-and-limitations)
 
 </div>
 
+---
+
 ## Table of Contents
+
+**Overview**
 
 - [Project Overview](#project-overview)
 - [Features](#features)
@@ -23,18 +34,29 @@
   - [Parent](#parent)
   - [Activity Coordinator](#activity-coordinator)
   - [Public](#public)
+
+**Architecture & Setup**
+
 - [Technology Stack](#technology-stack)
 - [Architecture](#architecture)
 - [Project Structure](#project-structure)
 - [Installation and Setup](#installation-and-setup)
 - [Authentication and Roles](#authentication-and-roles)
+
+**Reference**
+
 - [API Reference](#api-reference)
 - [In-App Notifications](#in-app-notifications)
 - [Environment Variables](#environment-variables)
+
+**Project & Quality**
+
 - [Screenshots](#screenshots)
 - [Security and Limitations](#security-and-limitations)
 - [Future Improvements](#future-improvements)
 - [License and Author](#license-and-author)
+
+---
 
 ## Project Overview
 
@@ -42,16 +64,26 @@
 
 The platform gives each school role a dedicated dashboard and workflow:
 
-- Administrators manage students, teachers, parent accounts, academic structure, routines, fees, attendance oversight, leaves, diaries, exams and results, notices, activities, and an AI assistant.
-- Teachers manage attendance, diary entries, homework, schedules, leave requests, and exam marks for their assigned classes and subjects.
-- Students view their academic profile, class routine, attendance, diary entries, homework, published results, payment history, notices, and activities.
-- Parents follow linked children's profiles, routines, attendance, diary entries, homework, published results, leaves, notices, and activities.
-- Activity coordinators create and publish school activities.
-- Visitors can browse the public website, published notices, notice details, and public activities without an account.
+- **Administrators** manage students, teachers, parent accounts, academic structure, routines, fees, attendance oversight, leaves, diaries, exams and results, notices, activities, and an AI assistant.
+- **Teachers** manage attendance, diary entries, homework, schedules, leave requests, and exam marks for their assigned classes and subjects.
+- **Students** view their academic profile, class routine, attendance, diary entries, homework, published results, payment history, notices, and activities.
+- **Parents** follow linked children's profiles, routines, attendance, diary entries, homework, published results, leaves, notices, and activities.
+- **Activity coordinators** create and publish school activities.
+- **Visitors** can browse the public website, published notices, notice details, and public activities without an account.
 
 The application replaces scattered notice boards, paper diaries, and manual record keeping with role-based digital workflows. It also provides in-app notifications for important events such as new notices, homework, attendance changes, leave decisions, payments, and published results.
 
+| Layer | Implementation |
+| --- | --- |
+| **Frontend** | Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.3 |
+| **Backend** | Express 5.3.0 REST API using ES modules |
+| **Database** | MongoDB accessed through the native `mongodb` driver 7.10.1 |
+| **Authentication** | Better Auth 1.7.32 with MongoDB adapter, session cookies, and five roles |
+| **Integrations** | SSLCommerz, ImgBB, OpenRouter, Pollinations AI, and PDFKit |
+
 > **Documentation scope:** This README describes the codebase as it currently exists. Features that are only placeholders, APIs without a UI, or planned work are called out explicitly.
+
+---
 
 ## Features
 
@@ -89,7 +121,22 @@ The application replaces scattered notice boards, paper diaries, and manual reco
 | In-App Notifications | Implemented | Shared notification bell in the admin header with unread count, mark read, mark all read, delete, and links to related pages. Admins receive leave applications and marks edit-request notifications. |
 | Profile and Settings | Implemented | Update profile details, profile image, and password; remove profile image. |
 
-**Result workflow:** For each exam, class, and section, results move through `PENDING → SUBMITTED → UNDER_REVIEW → FINALIZED → PUBLISHED`. A published result can be moved to `REOPENED` with a reason and then reviewed/finalized again. Results must be complete before advancing, published results are locked until reopened, and published data is the only result data exposed to students and parents.
+#### Result Workflow
+
+For each exam, class, and section, results move through the states below. Results must be complete before advancing; published results are locked until reopened, and published data is the only result data exposed to students and parents. A published result can be moved to `REOPENED` with a reason and then reviewed/finalized again.
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> PENDING
+    PENDING --> SUBMITTED
+    SUBMITTED --> UNDER_REVIEW
+    UNDER_REVIEW --> FINALIZED
+    FINALIZED --> PUBLISHED
+    PUBLISHED --> REOPENED : admin reason required
+    REOPENED --> UNDER_REVIEW
+    REOPENED --> FINALIZED
+```
 
 ### Teacher
 
@@ -162,6 +209,8 @@ The application replaces scattered notice boards, paper diaries, and manual reco
 | Public Activities | Implemented | `/activities` lists published activities, separates upcoming/past ordering, and shows activity details and images when available. |
 | Authentication/Login | Implemented | `/login` provides email/password sign-in through Better Auth. Public self-registration is disabled; the page directs new users to contact the school administrator. There is no sign-up page. |
 
+---
+
 ## Technology Stack
 
 Versions below are taken from `web/package.json`, `api/package.json`, and installed package metadata. The project uses JavaScript/JSX, not TypeScript.
@@ -188,7 +237,7 @@ Versions below are taken from `web/package.json`, `api/package.json`, and instal
 | `tw-animate-css` | `^1.5.0` | CSS animation utilities |
 | ESLint / `eslint-config-next` | `^10` / `16.5.3` | Linting |
 
-Frontend scripts: `npm run dev` (`next dev`), `npm run build` (`next build`), `npm run start` (`next start`), `npm run lint` (`eslint`).
+**Frontend scripts:** `npm run dev` (`next dev`), `npm run build` (`next build`), `npm run start` (`next start`), `npm run lint` (`eslint`).
 
 ### Backend
 
@@ -204,7 +253,9 @@ Frontend scripts: `npm run dev` (`next dev`), `npm run build` (`next build`), `n
 | `multer` | `^2.5.0` | In-memory image upload handling |
 | `pdfkit` | `^0.21.0` | Receipt and marksheet PDF generation |
 
-Backend scripts: `npm start` (`node src/index.js`) and `npm run dev` (`nodemon src/index.js`). **Note:** `nodemon` is not listed in `api/package.json` dependencies, so `npm start` is the dependency-free way to run the API; `npm run dev` requires `nodemon` to be available separately. The API uses ES modules (`"type": "module"`).
+**Backend scripts:** `npm start` (`node src/index.js`) and `npm run dev` (`nodemon src/index.js`).
+
+> **Note:** `nodemon` is not listed in `api/package.json` dependencies, so `npm start` is the dependency-free way to run the API; `npm run dev` requires `nodemon` to be available separately. The API uses ES modules (`"type": "module"`).
 
 ### Database and Authentication
 
@@ -215,7 +266,7 @@ Backend scripts: `npm start` (`node src/index.js`) and `npm run dev` (`nodemon s
 | Application session checks | Express middleware calls `auth.api.getSession()` from request headers, attaches `req.user`, then applies role guards. |
 | Roles | `ADMIN`, `TEACHER`, `STUDENT`, `PARENT`, `ACTIVITY_COORDINATOR` |
 
-### UI, Payments, AI, and Other Libraries/Tools
+### Integrations and Tooling
 
 | Component | Details |
 | --- | --- |
@@ -227,14 +278,20 @@ Backend scripts: `npm start` (`node src/index.js`) and `npm run dev` (`nodemon s
 | PDF generation | PDFKit for payment receipts and exam marksheets |
 | Linting | ESLint 10 with `eslint-config-next` |
 
+---
+
 ## Architecture
 
 School Diary is split into two independently run applications:
 
-- `web/` — Next.js App Router frontend
-- `api/` — Express REST API with Better Auth
+| Application | Stack | Responsibility |
+| --- | --- | --- |
+| `web/` | Next.js App Router | User interface, role dashboards, public pages, Better Auth React client |
+| `api/` | Express REST API with Better Auth | Authentication, role/ownership authorization, domain logic, persistence, integrations |
 
 The frontend calls the backend directly with `fetch` and `credentials: "include"`, using `NEXT_PUBLIC_API_URL`. Authentication state is handled through Better Auth's React client. The API verifies the Better Auth session on each protected request, checks roles, and performs ownership/relationship checks inside the domain services.
+
+### System Diagram
 
 ```mermaid
 flowchart LR
@@ -274,9 +331,18 @@ flowchart LR
     Modules -->|"domain events"| Events
     Events --> DB
     Modules -->|"payments, uploads, AI"| Ext
+
+    classDef client fill:#eef2ff,stroke:#4f46e5,color:#1e1b4b
+    classDef server fill:#ecfeff,stroke:#0891b2,color:#164e63
+    classDef data fill:#ecfdf5,stroke:#059669,color:#064e3b
+    classDef external fill:#fff7ed,stroke:#ea580c,color:#7c2d12
+    class Public,AdminUI,TeacherUI,StudentUI,ParentUI,CoordUI,AuthClient,Bell client
+    class BetterAuth,AuthMW,Modules,Events server
+    class DB data
+    class Ext external
 ```
 
-### Frontend: Next.js App Router
+### Frontend Architecture
 
 - `web/app/` contains one route segment per page. Role dashboards are grouped under `/dashboard`, `/teacher-dashboard`, `/student-dashboard`, `/parent-dashboard`, and `/coordinator-dashboard`, each with its own `layout.jsx`.
 - Dashboard layouts render a shared role sidebar and header. The header includes the notification bell and profile shortcut.
@@ -285,7 +351,7 @@ flowchart LR
 - Shared UI lives in `components/shared/`, dashboard widgets in `components/dashboard/`, attendance-specific UI in `components/attendance/`, parent account settings in `components/parent-dashboard/`, and small primitives in `components/ui/`.
 - `web/lib/auth-client.js` configures the Better Auth React client with `NEXT_PUBLIC_API_URL` and `credentials: "include"`.
 
-### Backend: Express API
+### Backend Architecture
 
 - `api/src/index.js` configures CORS, mounts Better Auth at `/api/auth/*splat`, adds JSON/URL-encoded middleware, and mounts module routers under `/api/...`.
 - Startup connects to MongoDB, initializes module indexes/schema helpers, seeds default exam types if empty, and starts listening on `PORT` (default `5000`).
@@ -293,13 +359,48 @@ flowchart LR
 - Responses generally use the shape `{ "success": boolean, "message": string, "data": ... }`.
 - Domain modules under `api/src/modules/` cover: `academics`, `activities`, `ai`, `attendance`, `diary`, `exams`, `homework`, `leaves`, `notices`, `notifications`, `parents`, `payments`, `routines`, `statistics`, `students`, `teachers`, `uploads`, and `users`.
 
-### MongoDB Native Driver
+### Database Access
 
 - `api/src/config/db.js` creates a single `MongoClient` from `MONGODB_URI`, selects the database from `DB_NAME`, connects once, and exposes `db`, `client`, `connectDB`, and `getDB`.
 - There is no ORM or ODM. Collections are accessed directly (for example `students`, `teachers`, `parent_students`, `notices`, `activities`, `routines`, `attendance`, `payments`, `exams`, `notifications`, and Better Auth collections).
 - Index creation is performed during server startup by module helpers such as `ensureNotificationIndexes`, `createActivityIndexes`, `createPaymentIndexes`, `ensureParentStudentIndexes`, `ensureAttendanceIndexes`, and `ensureExamIndexes`.
 
-### Better Auth and Role-Based Authorization
+### Authentication Flow
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor User
+    participant AuthClient as Better Auth React client
+    participant BetterAuth as Better Auth handler
+    participant API as Express API middleware
+    participant Service as Domain service
+    participant DB as MongoDB
+
+    User->>AuthClient: Sign in via /login
+    AuthClient->>BetterAuth: signIn.email({ email, password })
+    BetterAuth->>DB: Validate user and create session
+    BetterAuth-->>AuthClient: Session cookie
+    User->>API: API request with credentials: include
+    API->>BetterAuth: getSession from request headers
+    alt No valid session
+        BetterAuth-->>API: No session
+        API-->>User: 401 Unauthorized
+    else Valid session
+        BetterAuth-->>API: Session + user
+        alt Role not permitted
+            API-->>User: 403 Forbidden
+        else Role permitted
+            API->>Service: Authorized request
+            Service->>DB: Ownership / relationship checks + query
+            DB-->>Service: Result
+            Service-->>API: Data or error
+            API-->>User: { success, message, data }
+        end
+    end
+```
+
+Public routes skip session validation. On protected routes, the flow is:
 
 1. The login page calls `authClient.signIn.email({ email, password })`; Better Auth validates the user and establishes a session cookie.
 2. The frontend sends cookies with API requests (`credentials: "include"`).
@@ -308,6 +409,8 @@ flowchart LR
 5. Services apply additional ownership and relationship checks — for example, parents can only read linked students, students only see their own records, teachers only see assigned classes/exams, and notification queries always filter by the authenticated `userId`.
 
 > Although Better Auth's `jwt` plugin is registered, the current API middleware authenticates requests through Better Auth **sessions**, not through a documented JWT bearer-token flow.
+
+---
 
 ## Project Structure
 
@@ -380,16 +483,18 @@ school-diary/
 └── README.md
 ```
 
-### Frontend route map
+### Frontend Route Map
 
 | Area | Routes |
 | --- | --- |
-| Public | `/`, `/about`, `/contact`, `/notices`, `/notices/[noticeId]`, `/activities`, `/login` |
-| Admin | `/dashboard`, `/dashboard/ai-assistant`, `/dashboard/coordinators`, `/dashboard/students`, `/dashboard/students/add`, `/dashboard/students/[studentId]`, `/dashboard/students/[studentId]/edit`, `/dashboard/teachers`, `/dashboard/teachers/add`, `/dashboard/teachers/[teacherId]`, `/dashboard/teachers/[teacherId]/edit`, `/dashboard/parent-students`, `/dashboard/payments`, `/dashboard/classes`, `/dashboard/subjects`, `/dashboard/class-subjects`, `/dashboard/academic-years`, `/dashboard/routines`, `/dashboard/attendance`, `/dashboard/leaves`, `/dashboard/diary`, `/dashboard/exams`, `/dashboard/exams/create`, `/dashboard/exams/[examId]`, `/dashboard/results`, `/dashboard/results/[examId]`, `/dashboard/results/grading`, `/dashboard/results/edit-requests`, `/dashboard/notices`, `/dashboard/notices/create`, `/dashboard/activities`, `/dashboard/activities/create`, `/dashboard/settings`, `/profile` |
-| Teacher | `/teacher-dashboard`, `/teacher-dashboard/results`, `/teacher-dashboard/results/marks-entry`, `/teacher-dashboard/results/edit-requests`, `/teacher-dashboard/diary`, `/teacher-dashboard/homework`, `/teacher-dashboard/attendance`, `/teacher-dashboard/schedule`, `/teacher-dashboard/leaves`, `/teacher-dashboard/notices`, `/teacher-dashboard/settings`, `/teacher-profile` |
-| Student | `/student-dashboard`, `/student-dashboard/results`, `/student-dashboard/payments`, `/student-dashboard/attendance`, `/student-dashboard/diary`, `/student-dashboard/homework`, `/student-dashboard/activities`, `/student-dashboard/notices`, `/student-dashboard/settings`, `/student-profile` |
-| Parent | `/parent-dashboard`, `/parent-dashboard/profile`, `/parent-dashboard/settings`, `/parent-dashboard/children`, `/parent-dashboard/routine`, `/parent-dashboard/results`, `/parent-dashboard/diary`, `/parent-dashboard/attendance`, `/parent-dashboard/homework`, `/parent-dashboard/activities`, `/parent-dashboard/leaves` |
-| Activity Coordinator | `/coordinator-dashboard`, `/coordinator-dashboard/activities`, `/coordinator-dashboard/activities/create`, `/coordinator-dashboard/activities/manage`, `/coordinator-profile` |
+| **Public** | `/`, `/about`, `/contact`, `/notices`, `/notices/[noticeId]`, `/activities`, `/login` |
+| **Admin** | `/dashboard`<br>`/dashboard/ai-assistant`<br>`/dashboard/coordinators`<br>`/dashboard/students`<br>`/dashboard/students/add`<br>`/dashboard/students/[studentId]`<br>`/dashboard/students/[studentId]/edit`<br>`/dashboard/teachers`<br>`/dashboard/teachers/add`<br>`/dashboard/teachers/[teacherId]`<br>`/dashboard/teachers/[teacherId]/edit`<br>`/dashboard/parent-students`<br>`/dashboard/payments`<br>`/dashboard/classes`<br>`/dashboard/subjects`<br>`/dashboard/class-subjects`<br>`/dashboard/academic-years`<br>`/dashboard/routines`<br>`/dashboard/attendance`<br>`/dashboard/leaves`<br>`/dashboard/diary`<br>`/dashboard/exams`<br>`/dashboard/exams/create`<br>`/dashboard/exams/[examId]`<br>`/dashboard/results`<br>`/dashboard/results/[examId]`<br>`/dashboard/results/grading`<br>`/dashboard/results/edit-requests`<br>`/dashboard/notices`<br>`/dashboard/notices/create`<br>`/dashboard/activities`<br>`/dashboard/activities/create`<br>`/dashboard/settings`<br>`/profile` |
+| **Teacher** | `/teacher-dashboard`<br>`/teacher-dashboard/results`<br>`/teacher-dashboard/results/marks-entry`<br>`/teacher-dashboard/results/edit-requests`<br>`/teacher-dashboard/diary`<br>`/teacher-dashboard/homework`<br>`/teacher-dashboard/attendance`<br>`/teacher-dashboard/schedule`<br>`/teacher-dashboard/leaves`<br>`/teacher-dashboard/notices`<br>`/teacher-dashboard/settings`<br>`/teacher-profile` |
+| **Student** | `/student-dashboard`<br>`/student-dashboard/results`<br>`/student-dashboard/payments`<br>`/student-dashboard/attendance`<br>`/student-dashboard/diary`<br>`/student-dashboard/homework`<br>`/student-dashboard/activities`<br>`/student-dashboard/notices`<br>`/student-dashboard/settings`<br>`/student-profile` |
+| **Parent** | `/parent-dashboard`<br>`/parent-dashboard/profile`<br>`/parent-dashboard/settings`<br>`/parent-dashboard/children`<br>`/parent-dashboard/routine`<br>`/parent-dashboard/results`<br>`/parent-dashboard/diary`<br>`/parent-dashboard/attendance`<br>`/parent-dashboard/homework`<br>`/parent-dashboard/activities`<br>`/parent-dashboard/leaves` |
+| **Activity Coordinator** | `/coordinator-dashboard`<br>`/coordinator-dashboard/activities`<br>`/coordinator-dashboard/activities/create`<br>`/coordinator-dashboard/activities/manage`<br>`/coordinator-profile` |
+
+---
 
 ## Installation and Setup
 
@@ -405,7 +510,7 @@ school-diary/
   - OpenRouter API key for the AI assistant
   - Pollinations API key for AI activity image generation
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/raihankabir1952/School_Diary.git
@@ -414,14 +519,14 @@ cd School_Diary
 
 Use your local clone directory if you cloned it under a different name.
 
-### 2. Install backend dependencies
+### 2. Install Backend Dependencies
 
 ```bash
 cd api
 npm install
 ```
 
-### 3. Install frontend dependencies
+### 3. Install Frontend Dependencies
 
 In a new terminal:
 
@@ -430,11 +535,12 @@ cd web
 npm install
 ```
 
-### 4. Configure environment variables
+### 4. Configure Environment Variables
 
 Create `api/.env` with the backend variables described in [Environment Variables](#environment-variables). At minimum, configure MongoDB and Better Auth:
 
 ```env
+# api/.env
 PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017
 DB_NAME=school_diary
@@ -447,6 +553,7 @@ API_BASE_URL=http://localhost:5000
 Then create `web/.env.local`:
 
 ```env
+# web/.env.local
 NEXT_PUBLIC_API_URL=http://localhost:5000
 ```
 
@@ -458,13 +565,13 @@ Do not commit `.env` or `.env.local`. Never paste real keys into README examples
 - Put the connection string in `MONGODB_URI` and the database name in `DB_NAME`.
 - The API creates required indexes and seeds default exam types during startup. No separate migration is required for a fresh database, though migration utilities exist in `api/scripts/`.
 
-### 6. Provision the first admin account
+### 6. Provision the First Admin Account
 
 Public sign-up is disabled and no first-admin provisioning script or default credential is provided. (The utility scripts in `api/scripts/` create temporary users for smoke tests against the configured database; they are not a production bootstrap flow.) Provision the initial `ADMIN` user through your own Better Auth-compatible bootstrap process before signing in.
 
 After the first admin can sign in, that admin can create students, teachers, parent accounts, and activity coordinators from the admin dashboard. Those flows create the corresponding Better Auth accounts.
 
-### 7. Start the backend
+### 7. Start the Backend
 
 From `api/`:
 
@@ -477,12 +584,13 @@ The API runs at `http://localhost:5000` by default and prints `School Diary API 
 Optional development command:
 
 ```bash
+# Requires nodemon to be available separately
 npm run dev
 ```
 
 `npm run dev` invokes `nodemon src/index.js`, but `nodemon` is not declared in `api/package.json`. Use `npm start` unless `nodemon` is already available in your environment.
 
-### 8. Start the frontend
+### 8. Start the Frontend
 
 From `web/` in another terminal:
 
@@ -502,7 +610,7 @@ The frontend runs at `http://localhost:3000`.
 | API example | `http://localhost:5000/api/notices` |
 | Login page | `http://localhost:3000/login` |
 
-### Production build commands
+### Production Build
 
 ```bash
 # Backend (from api/)
@@ -515,9 +623,11 @@ npm run start
 
 Before deploying, update the hardcoded development origins described in [Security and Limitations](#security-and-limitations), set production URLs for `BETTER_AUTH_URL`, `CLIENT_URL`, and `API_BASE_URL`, and configure real external service credentials.
 
+---
+
 ## Authentication and Roles
 
-### Account creation
+### Account Creation
 
 - Public self-registration is disabled in Better Auth (`emailAndPassword.disableSignUp: true`), and there is no `/signup` page.
 - Accounts are created by an administrator:
@@ -527,7 +637,7 @@ Before deploying, update the hardcoded development origins described in [Securit
   - **Activity Coordinators** via the admin Activity Coordinators page (`POST /api/users/coordinators`).
 - The admin User Management page is not implemented; there is no generic user directory to edit or delete arbitrary accounts.
 
-### Login and session handling
+### Login and Session Handling
 
 - `/login` uses Better Auth's email/password sign-in through `authClient.signIn.email`.
 - After sign-in, Better Auth manages the session; the React client reads it with `authClient.useSession()` and the API validates it with `auth.api.getSession()` using request headers/cookies.
@@ -536,7 +646,7 @@ Before deploying, update the hardcoded development origins described in [Securit
 - Users can change their password from their role's settings/profile page via `authClient.changePassword`.
 - Public **Forgot Password?** link exists on the login page, but no `/forgot-password` page or reset flow is implemented.
 
-### Supported roles
+### Supported Roles
 
 | Role value | Dashboard prefix | Primary capabilities |
 | --- | --- | --- |
@@ -548,13 +658,15 @@ Before deploying, update the hardcoded development origins described in [Securit
 
 Role authorization is enforced on the API with `verifyAuth` followed by role checks (`allowRoles`, or module-specific `verifyAdmin`/`verifyTeacher`/`verifyParent`/`verifyStudent`). Frontend menus and layouts are role-specific, but frontend route guarding is not handled by Next.js middleware; the API is the security boundary.
 
+---
+
 ## API Reference
 
 - **Base URL (local):** `http://localhost:5000`
 - **Authentication:** Better Auth session cookies, sent with `credentials: "include"`. Protected routes return `401` when unauthenticated and `403` for insufficient role permissions.
 - **Content type:** JSON, except multipart image uploads and PDF downloads.
 - **Response shape:** Most JSON endpoints return `{ success, message, data }`.
-- **Public routes:** Published notices, public notice details, published activities, public statistics, payment gateway callbacks, and Better Auth endpoints.
+- **Public routes:** Published notices, public notice details, published activities, public statistics, payment gateway callbacks, the public diagnostic `GET /api/homework/test`, and Better Auth endpoints.
 
 Representative endpoints below are verified from the route files. This is not an exhaustive list of every query parameter or sub-route.
 
@@ -580,27 +692,42 @@ Representative endpoints below are verified from the route files. This is not an
 | Uploads | `/api/uploads` | Authenticated | `POST /image` (multipart field `image`; JPG/PNG/WEBP, max 5 MB); `POST /generate-activity` (activity image generation) |
 | Notifications | `/api/notifications` | Authenticated (own records) | `GET /`, `GET /unread-count`, `PATCH /read-all`, `PATCH /:id/read`, `DELETE /:id` (no create/update endpoint is exposed) |
 
-### Exams and results endpoints
+### Exams and Results Endpoints
 
 The exam module has role-specific sub-routes under `/api/exams`:
 
-- **Admin:** `/types`, `/`, `/reference`, `/:examId`, `/:examId/configuration`, `/:examId/results`, `/:examId/results/:classId/:sectionId`, `/:examId/results/:classId/:sectionId/transition`, `/:examId/audit-logs`, `/marks`, `/marks-overview/:examId`, `/marks/correct`, `/grading`, `/grading/:academicYearId`, `/edit-requests`, `/edit-requests/:requestId`.
-- **Teacher:** `GET /teacher/exams`, `GET /teacher/marks-entry`, `POST /teacher/marks`, `POST /teacher/edit-requests`, `GET /teacher/edit-requests`.
-- **Student:** `GET /my-results` (published only), `GET /:examId/marksheet`.
-- **Parent:** `GET /child-results` (linked children, published only), `GET /:examId/marksheet`.
-- **Shared:** `GET /result-years`.
+| Role | Routes |
+| --- | --- |
+| **Admin** | `/types`, `/`, `/reference`, `/:examId`, `/:examId/configuration`, `/:examId/results`, `/:examId/results/:classId/:sectionId`, `/:examId/results/:classId/:sectionId/transition`, `/:examId/audit-logs`, `/marks`, `/marks-overview/:examId`, `/marks/correct`, `/grading`, `/grading/:academicYearId`, `/edit-requests`, `/edit-requests/:requestId` |
+| **Teacher** | `GET /teacher/exams`, `GET /teacher/marks-entry`, `POST /teacher/marks`, `POST /teacher/edit-requests`, `GET /teacher/edit-requests` |
+| **Student** | `GET /my-results` (published only), `GET /:examId/marksheet` |
+| **Parent** | `GET /child-results` (linked children, published only), `GET /:examId/marksheet` |
+| **Shared** | `GET /result-years` |
+
+---
 
 ## In-App Notifications
 
 Notifications are stored in the MongoDB `notifications` collection and delivered through polling. The backend event helper is best-effort: notification failures are logged and do not roll back the main business action.
 
-### Supported types
+> **At a glance:** polling delivery · MongoDB storage · best-effort event writes · user-scoped API · duplicate-safe inserts.
 
-`NOTICE`, `ACTIVITY`, `HOMEWORK`, `ATTENDANCE`, `LEAVE`, `PAYMENT`, `EXAM`, and `SYSTEM`.
+### Supported Types
 
-`SYSTEM` is a valid stored type and has an icon configuration, but no current event emitter creates `SYSTEM` notifications.
+| Type | Status in current codebase |
+| --- | --- |
+| `NOTICE` | Emitted for notice publishing events |
+| `ACTIVITY` | Emitted for activity publication and cancellation |
+| `HOMEWORK` | Emitted for homework creation and description/due date updates |
+| `ATTENDANCE` | Emitted for absent submissions and `PRESENT` / `ABSENT` corrections |
+| `LEAVE` | Emitted for leave submission and review decisions |
+| `PAYMENT` | Emitted for manual payments and successful online payments |
+| `EXAM` | Emitted for published results and marks edit-request events |
+| `SYSTEM` | Valid stored type with icon configuration; **no current event emitter** |
 
-### Event triggers and recipient resolution
+The supported stored types are `NOTICE`, `ACTIVITY`, `HOMEWORK`, `ATTENDANCE`, `LEAVE`, `PAYMENT`, `EXAM`, and `SYSTEM`.
+
+### Event Triggers and Recipient Resolution
 
 | Event | Recipients | Notification link |
 | --- | --- | --- |
@@ -617,14 +744,14 @@ Notifications are stored in the MongoDB `notifications` collection and delivered
 | Marks edit request created by teacher | Active `ADMIN` users | `/dashboard/results/edit-requests` |
 | Marks edit request approved/rejected | The requesting teacher | `/teacher-dashboard/results/edit-requests` |
 
-Recipient resolution details:
+**Recipient resolution details**
 
 - Students and teachers are considered active when their profile `accountStatus` is `ACTIVE` with a non-empty `userId`.
 - Parents, admins, coordinators, and other user accounts are checked against the Better Auth `user` collection and excluded when `banned: true`.
 - Parent recipients are resolved through `parent_students` links; only active `PARENT` accounts linked to the relevant student receive child-related notifications.
 - Recipients are deduplicated before insertion, so multiple links to the same parent do not create duplicate notifications.
 
-### Polling, unread count, and UI behavior
+### Polling and UI Behavior
 
 - The notification bell (`NotificationBell`) polls `/api/notifications/unread-count` every **45 seconds**, but only while the browser tab is visible.
 - Returning to the tab (`visibilitychange`) triggers an immediate unread-count refresh.
@@ -635,7 +762,7 @@ Recipient resolution details:
 - Per-item actions: **mark as read** and **delete**. Header action: **mark all read**. Actions update the UI optimistically and roll back on failure, with Sonner toast feedback.
 - The notification popover handles loading skeletons, empty state, error/retry state, outside-click close, and Escape close.
 
-### Duplicate prevention
+### Duplicate Prevention
 
 - A partial unique MongoDB index on `(userId, dedupeKey)` prevents the same event key from being delivered twice to the same user while still allowing the same event to fan out to different users. Notifications without a `dedupeKey` are not constrained by this index.
 - Batch inserts deduplicate keys in memory and use unordered inserts; duplicate-key errors are counted/skipped rather than failing the invoking request.
@@ -643,7 +770,7 @@ Recipient resolution details:
 - Homework update notifications include a short signature of description and due date so identical updates do not resend.
 - Attendance correction keys include the correction version/timestamp, previous status, and new status.
 
-### Security and ownership
+### Security and Ownership
 
 - All `/api/notifications` routes require `verifyAuth`.
 - List, unread-count, mark-read, mark-all-read, and delete operations are scoped to `req.user.id`; clients cannot read, mark, or delete another user's notifications.
@@ -651,6 +778,8 @@ Recipient resolution details:
 - Inputs are sanitized and length-limited. Links must be safe internal paths starting with `/` and cannot be protocol-relative, external, contain backslashes, or contain control characters.
 - Link sanitization is applied again in the dropdown item before rendering an anchor.
 - Metadata is size-limited and strips `__proto__`, `constructor`, and `prototype` keys.
+
+---
 
 ## Environment Variables
 
@@ -723,83 +852,96 @@ NEXT_PUBLIC_API_URL=http://localhost:5000
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_URL` | Yes | Base URL of the Express API, used by pages, `auth-client.js`, `notification-api.js`, and `uploadImage.js`. Use no trailing slash. |
 
+---
+
 ## Screenshots
 
 No product screenshots are currently stored in the repository. The files under `web/public/images/` are logo assets and a public hero illustration, not application screenshots.
 
-Add screenshots later under a dedicated documentation folder (suggested: `docs/screenshots/`) and replace the labels below with actual images. No image paths are linked here yet to avoid broken links.
+Add screenshots later under a dedicated documentation folder (suggested: `docs/screenshots/`) and replace the placeholders below with actual images. No image paths are linked here yet to avoid broken links.
 
-| Screenshot placeholder | Suggested content |
-| --- | --- |
-| Public home page | Hero, public statistics, upcoming activities, and feature sections |
-| Public notice board and notice details | Published notices, filters, and the notice detail view |
-| Login page | Email/password sign-in and administrator-only account guidance |
-| Admin dashboard | Statistics, recent students, and navigation |
-| Admin exams and results | Exam configuration, marks review, or result workflow/audit trail |
-| Admin AI assistant | Chat interface and notice-draft publish confirmation |
-| Teacher dashboard and attendance | Today's schedule, quick actions, and class attendance |
-| Teacher marks entry | Assigned exam selection and marks entry/edit-request flow |
-| Student dashboard, payments, attendance, and diary | Routine/notices/activities on the dashboard, plus payments, attendance, diary, and results pages |
-| Student results and marksheet | Published results filters and PDF marksheet download |
-| Parent dashboard and child results | Child selector, profile overview, and linked-child data |
-| Activity coordinator activities | Activity listing and create/manage screens |
-| Public activities and about/contact pages | Published activities, About content, and Contact form |
+| Preview | Screen | Suggested content |
+| --- | --- | --- |
+| _Screenshot placeholder_ | **Public home page** | Hero, public statistics, upcoming activities, and feature sections |
+| _Screenshot placeholder_ | **Public notice board and notice details** | Published notices, filters, and the notice detail view |
+| _Screenshot placeholder_ | **Login page** | Email/password sign-in and administrator-only account guidance |
+| _Screenshot placeholder_ | **Admin dashboard** | Statistics, recent students, and navigation |
+| _Screenshot placeholder_ | **Admin exams and results** | Exam configuration, marks review, or result workflow/audit trail |
+| _Screenshot placeholder_ | **Admin AI assistant** | Chat interface and notice-draft publish confirmation |
+| _Screenshot placeholder_ | **Teacher dashboard and attendance** | Today's schedule, quick actions, and class attendance |
+| _Screenshot placeholder_ | **Teacher marks entry** | Assigned exam selection and marks entry/edit-request flow |
+| _Screenshot placeholder_ | **Student dashboard, payments, attendance, and diary** | Routine/notices/activities on the dashboard, plus payments, attendance, diary, and results pages |
+| _Screenshot placeholder_ | **Student results and marksheet** | Published results filters and PDF marksheet download |
+| _Screenshot placeholder_ | **Parent dashboard and child results** | Child selector, profile overview, and linked-child data |
+| _Screenshot placeholder_ | **Activity coordinator activities** | Activity listing and create/manage screens |
+| _Screenshot placeholder_ | **Public activities and about/contact pages** | Published activities, About content, and Contact form |
+
+---
 
 ## Security and Limitations
 
-### Security measures in the current codebase
+### Security Measures
 
-- **Session-based authentication:** Better Auth manages email/password authentication and sessions; protected API routes validate the session through `verifyAuth`.
-- **No public self-registration:** `disableSignUp: true` and the role field is not client-writable (`input: false`).
-- **Server-side RBAC:** Role guards run on API routes, and services enforce ownership/relationship rules (parent-child links, student self-access, teacher assignments, scoped receipts, published-only results, and notification ownership).
-- **Published-result gating:** Students and parents only receive results and marksheets whose result summary status is `PUBLISHED`; teachers cannot change result workflow status.
-- **Payment verification:** Online payments use SSLCommerz; callbacks validate the transaction and verify transaction ID, amount, currency, and validation ID before finalizing. Manual payments are admin-only.
-- **Upload restrictions:** `/api/uploads/image` accepts only JPG, PNG, and WEBP, enforces a 5 MB limit, and uses memory storage before uploading to ImgBB.
-- **Notification hardening:** Notification queries are user-scoped, links are restricted to safe internal paths, inputs/metadata are sanitized and size-limited, and duplicates are prevented with a unique index.
-- **Secret handling:** `.env` and `.env.*` files are git-ignored in both apps; environment examples use placeholders only.
-- **Password change and account status:** Users can change passwords through Better Auth; student/teacher account status is managed by admins and used for active-recipient resolution.
+| Measure | Implementation |
+| --- | --- |
+| **Session-based authentication** | Better Auth manages email/password authentication and sessions; protected API routes validate the session through `verifyAuth`. |
+| **No public self-registration** | `disableSignUp: true` and the role field is not client-writable (`input: false`). |
+| **Server-side RBAC** | Role guards run on API routes, and services enforce ownership/relationship rules (parent-child links, student self-access, teacher assignments, scoped receipts, published-only results, and notification ownership). |
+| **Published-result gating** | Students and parents only receive results and marksheets whose result summary status is `PUBLISHED`; teachers cannot change result workflow status. |
+| **Payment verification** | Online payments use SSLCommerz; callbacks validate the transaction and verify transaction ID, amount, currency, and validation ID before finalizing. Manual payments are admin-only. |
+| **Upload restrictions** | `/api/uploads/image` accepts only JPG, PNG, and WEBP, enforces a 5 MB limit, and uses memory storage before uploading to ImgBB. |
+| **Notification hardening** | Notification queries are user-scoped, links are restricted to safe internal paths, inputs/metadata are sanitized and size-limited, and duplicates are prevented with a unique index. |
+| **Secret handling** | `.env` and `.env.*` files are git-ignored in both apps; environment examples use placeholders only. |
+| **Password change and account status** | Users can change passwords through Better Auth; student/teacher account status is managed by admins and used for active-recipient resolution. |
 
-### Known limitations and verified gaps
+### Known Limitations
 
-- **Production CORS/trusted origins are not environment-driven.** `api/src/index.js` hardcodes `origin: "http://localhost:3000"` and `api/src/config/auth.js` hardcodes `trustedOrigins: ["http://localhost:3000"]`. Update both for any deployed frontend domain. Setting `CLIENT_URL` alone does not update CORS or Better Auth trusted origins.
-- **No initial admin bootstrap or password reset flow.** There is no first-admin provisioning script or default credential; the login page's **Forgot Password?** link points to `/forgot-password`, which has no page. Password changes work only for signed-in users.
-- **Generic User Management is unavailable.** `/dashboard/users` is a *coming soon* item. Account creation is limited to the student, teacher, parent, and coordinator flows; coordinator accounts can be created but not listed/edited/deleted in the UI.
-- **Coordinator feature gaps.** The coordinator dashboard cards are static `0`s; there is no participant management, activity attendance, coordinator notices feature, or coordinator-targeted notification emitter. Coordinator activity creation has no image upload (the UI shows *coming soon*), while the admin activity UI has manual and AI image support.
-- **Teacher `My Classes` is a placeholder.** Assignments drive teacher APIs, but the dedicated classes page has no implementation. There is no admin homework management page or admin-only homework API.
-- **Frontend route guards are not implemented with Next.js middleware.** Role-specific layouts/menus exist, and the API rejects unauthorized requests, but a user navigating directly to a role dashboard route is not redirected by a frontend guard.
-- **Online payments depend on external configuration.** Student online payments require SSLCommerz credentials, publicly reachable callback URLs (`API_BASE_URL`, `CLIENT_URL`), and correct production origins. Without them, the student payment page cannot complete gateway checkout. Parent receipt APIs exist, but the current parent UI does not expose a payments/receipts page.
-- **Contact form does not deliver messages.** It validates and opens a prefilled `mailto:` draft only; no backend endpoint, storage, or email delivery exists.
-- **AI and image features depend on external services.** AI assistant requires `AI_AGENTS_ENABLED=true`, `AI_PROVIDER=openrouter`, and `OPENROUTER_API_KEY`; manual image uploads require `IMGBB_API_KEY`; AI activity images also require `POLLINATIONS_API_KEY`. Activity image generation is only exposed in the admin UI, not the coordinator UI.
-- **Notifications are polling-based, not real-time.** Unread count refreshes every 45 seconds while visible. There is no WebSocket/SSE push, email/push notification delivery, or notification preferences screen. Event notification writes are best-effort and failures are logged without failing the main action. `SYSTEM` notifications have no emitter.
-- **No automated test script or CI configuration.** The repository includes utility scripts in `api/scripts/` (including smoke-test and migration scripts), but neither `package.json` defines a `test` script and no CI workflow is present.
-- **No dedicated API rate-limiting or security-header middleware.** No Helmet/rate-limit configuration was found in `api/src`.
-- **Notices have no admin image/attachment controls in the UI.** The public notice detail page can render image/attachment fields if returned by the API, but the admin notice create flow exposes title, description, category, priority, expiry date, and draft/published status only.
-- **Exam-type management is API-only.** Exam types are seeded at startup and selectable when creating an exam, but no page calls the `/api/exams/types` create/update/delete endpoints.
-- **A diagnostic route is public.** `GET /api/homework/test` is unauthenticated and returns a static JSON message confirming the homework router is registered.
-- **Activity coordinator and admin activity screens are separate.** Admin has image upload and AI generation; the coordinator flow exposes text/date/venue fields only.
+| Area | Verified limitation or gap |
+| --- | --- |
+| **Production CORS and trusted origins** | `api/src/index.js` hardcodes `origin: "http://localhost:3000"` and `api/src/config/auth.js` hardcodes `trustedOrigins: ["http://localhost:3000"]`. Update both for any deployed frontend domain. Setting `CLIENT_URL` alone does not update CORS or Better Auth trusted origins. |
+| **Initial admin and password reset** | There is no first-admin provisioning script or default credential; the login page's **Forgot Password?** link points to `/forgot-password`, which has no page. Password changes work only for signed-in users. |
+| **Generic User Management** | `/dashboard/users` is a *coming soon* item. Account creation is limited to the student, teacher, parent, and coordinator flows; coordinator accounts can be created but not listed/edited/deleted in the UI. |
+| **Coordinator feature gaps** | The coordinator dashboard cards are static `0`s; there is no participant management, activity attendance, coordinator notices feature, or coordinator-targeted notification emitter. Coordinator activity creation has no image upload (the UI shows *coming soon*), while the admin activity UI has manual and AI image support. |
+| **Teacher My Classes and admin homework** | Assignments drive teacher APIs, but the dedicated classes page has no implementation. There is no admin homework management page or admin-only homework API. |
+| **Frontend route guards** | Role-specific layouts/menus exist, and the API rejects unauthorized requests, but a user navigating directly to a role dashboard route is not redirected by a frontend guard because Next.js middleware is not used for route guarding. |
+| **Online payments configuration** | Student online payments require SSLCommerz credentials, publicly reachable callback URLs (`API_BASE_URL`, `CLIENT_URL`), and correct production origins. Without them, the student payment page cannot complete gateway checkout. Parent receipt APIs exist, but the current parent UI does not expose a payments/receipts page. |
+| **Contact form delivery** | It validates and opens a prefilled `mailto:` draft only; no backend endpoint, storage, or email delivery exists. |
+| **AI and image services** | AI assistant requires `AI_AGENTS_ENABLED=true`, `AI_PROVIDER=openrouter`, and `OPENROUTER_API_KEY`; manual image uploads require `IMGBB_API_KEY`; AI activity images also require `POLLINATIONS_API_KEY`. Activity image generation is only exposed in the admin UI, not the coordinator UI. |
+| **Notification delivery** | Notifications are polling-based, not real-time. Unread count refreshes every 45 seconds while visible. There is no WebSocket/SSE push, email/push notification delivery, or notification preferences screen. Event notification writes are best-effort and failures are logged without failing the main action. `SYSTEM` notifications have no emitter. |
+| **Automated tests and CI** | The repository includes utility scripts in `api/scripts/` (including smoke-test and migration scripts), but neither `package.json` defines a `test` script and no CI workflow is present. |
+| **API hardening** | No dedicated API rate-limiting or security-header middleware was found in `api/src` (no Helmet/rate-limit configuration). |
+| **Notice media controls** | The public notice detail page can render image/attachment fields if returned by the API, but the admin notice create flow exposes title, description, category, priority, expiry date, and draft/published status only. |
+| **Exam-type management** | Exam types are seeded at startup and selectable when creating an exam, but no page calls the `/api/exams/types` create/update/delete endpoints. |
+| **Public diagnostic route** | `GET /api/homework/test` is unauthenticated and returns a static JSON message confirming the homework router is registered. |
+| **Activity screen parity** | Admin has image upload and AI generation; the coordinator activity flow exposes text/date/venue fields only. |
+
+---
 
 ## Future Improvements
 
 These are potential next steps and are **not implemented** unless described above as available.
 
-- Add a generic User Management area with user listing, status controls, role management, and safe account deactivation.
-- Add an explicit first-admin bootstrap/seeding path and a complete forgot-password/reset-password flow.
-- Move CORS origins, Better Auth trusted origins, and frontend/backend callback URLs to environment configuration, and add deployment documentation for production.
-- Add coordinator participant registration/rosters, activity attendance, coordinator notices, live dashboard statistics, and image upload in coordinator activity forms.
-- Implement the teacher **My Classes** page and, if desired, an admin homework oversight/moderation module.
-- Add parent-facing payment and receipt screens that use the existing receipt APIs.
-- Add a full notification center page with filtering/pagination, preferences, and optional email/push delivery; consider SSE or WebSocket delivery for real-time updates.
-- Add assignment submission and grading for student homework.
-- Add admin UI support for notice images/attachments and richer notice publishing controls.
-- Add security hardening: rate limiting, security headers, request validation/schema tooling, and explicit frontend route guards.
-- Replace utility smoke scripts with or supplement them with an automated test suite and CI workflow.
-- Improve accessibility and add end-to-end tests across public, admin, teacher, student, parent, and coordinator flows.
+| Area | Potential next step |
+| --- | --- |
+| **User management** | Add a generic User Management area with user listing, status controls, role management, and safe account deactivation. |
+| **Account lifecycle** | Add an explicit first-admin bootstrap/seeding path and a complete forgot-password/reset-password flow. |
+| **Deployment configuration** | Move CORS origins, Better Auth trusted origins, and frontend/backend callback URLs to environment configuration, and add deployment documentation for production. |
+| **Coordinator workflows** | Add coordinator participant registration/rosters, activity attendance, coordinator notices, live dashboard statistics, and image upload in coordinator activity forms. |
+| **Teacher and admin academic tools** | Implement the teacher **My Classes** page and, if desired, an admin homework oversight/moderation module. |
+| **Parent payments** | Add parent-facing payment and receipt screens that use the existing receipt APIs. |
+| **Notifications** | Add a full notification center page with filtering/pagination, preferences, and optional email/push delivery; consider SSE or WebSocket delivery for real-time updates. |
+| **Homework submission** | Add assignment submission and grading for student homework. |
+| **Notice publishing** | Add admin UI support for notice images/attachments and richer notice publishing controls. |
+| **Security hardening** | Add rate limiting, security headers, request validation/schema tooling, and explicit frontend route guards. |
+| **Testing and CI** | Replace utility smoke scripts with or supplement them with an automated test suite and CI workflow. |
+| **Accessibility and E2E** | Improve accessibility and add end-to-end tests across public, admin, teacher, student, parent, and coordinator flows. |
+
+---
 
 ## License and Author
 
-**License:** No `LICENSE` file or license declaration was found in the repository. Add a license before distributing the project and replace this placeholder: `[Add license name and license text or LICENSE file]`.
-
-**Author / Maintainer:** `[Add author/maintainer name and preferred contact details]`
-
-**Repository:** [github.com/raihankabir1952/School_Diary](https://github.com/raihankabir1952/School_Diary)
-
+| Field | Details |
+| --- | --- |
+| **License** | No `LICENSE` file or license declaration was found in the repository. Add a license before distributing the project and replace this placeholder: `[Add license name and license text or LICENSE file]`. |
+| **Author / Maintainer** | `[Add author/maintainer name and preferred contact details]` |
+| **Repository** | [github.com/raihankabir1952/School_Diary](https://github.com/raihankabir1952/School_Diary) |
