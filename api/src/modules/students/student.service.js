@@ -7,6 +7,8 @@ import {
     getSectionById,
 } from "../academics/academic.model.js";
 
+import { notifyAdminPaymentSuccess } from "../notifications/notification.events.js";
+
 import {
     createStudent,
     generateStudentCredentials,
@@ -545,6 +547,12 @@ export const recordAdminPayment = async (
 
         throw conflictError;
     }
+
+    await notifyAdminPaymentSuccess({
+        student,
+        paymentEntry,
+        paymentStatus,
+    });
 
     return {
         studentId: student.studentId,

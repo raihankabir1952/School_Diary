@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, ChevronRight } from "lucide-react";
+import NotificationBell from "@/components/dashboard/NotificationBell";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -154,41 +155,45 @@ const Header = ({
         </div>
 
         {/* Right Section */}
-        <Link
-          href={profileHref}
-          aria-label="Open account settings"
-          className="flex shrink-0 items-center gap-2 rounded-2xl border border-transparent p-1 transition hover:border-indigo-100 hover:bg-indigo-50/70 focus-visible:ring-2 focus-visible:ring-indigo-200 sm:gap-3 sm:pr-3"
-        >
-          <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-indigo-100 ring-2 ring-indigo-50 sm:h-10 sm:w-10">
-            {displayImage && !imageError ? (
-              <img
-                src={displayImage}
-                alt={displayName}
-                className="h-full w-full rounded-full object-cover"
-                onError={() => setImageError(true)}
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-[#3730A3]">
-                {displayInitial}
-              </div>
-            )}
-          </div>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
+          <NotificationBell />
 
-          <div className="hidden min-w-0 max-w-[150px] text-left sm:block">
-            <p className="truncate text-sm font-semibold text-[#1F2937]">
-              {displayName}
-            </p>
+          <Link
+            href={profileHref}
+            aria-label="Open account settings"
+            className="flex shrink-0 items-center gap-2 rounded-2xl border border-transparent p-1 transition hover:border-indigo-100 hover:bg-indigo-50/70 focus-visible:ring-2 focus-visible:ring-indigo-200 sm:gap-3 sm:pr-3"
+          >
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full bg-indigo-100 ring-2 ring-indigo-50 sm:h-10 sm:w-10">
+              {displayImage && !imageError ? (
+                <img
+                  src={displayImage}
+                  alt={displayName}
+                  className="h-full w-full rounded-full object-cover"
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-[#3730A3]">
+                  {displayInitial}
+                </div>
+              )}
+            </div>
 
-            <p className="truncate text-xs text-gray-500">
-              {displayRole}
-            </p>
-          </div>
+            <div className="hidden min-w-0 max-w-[150px] text-left sm:block">
+              <p className="truncate text-sm font-semibold text-[#1F2937]">
+                {displayName}
+              </p>
 
-          <ChevronRight
-            size={16}
-            className="hidden shrink-0 text-gray-400 sm:block"
-          />
-        </Link>
+              <p className="truncate text-xs text-gray-500">
+                {displayRole}
+              </p>
+            </div>
+
+            <ChevronRight
+              size={16}
+              className="hidden shrink-0 text-gray-400 sm:block"
+            />
+          </Link>
+        </div>
       </div>
     </header>
   );

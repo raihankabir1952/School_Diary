@@ -27,6 +27,11 @@ import {
     getSubjectById,
 } from "../academics/academic.model.js";
 
+import {
+    notifyHomeworkCreated,
+    notifyHomeworkUpdated,
+} from "../notifications/notification.events.js";
+
 const fail = (message, status = 400) => {
     const error = new Error(message);
     error.status = status;
@@ -159,6 +164,8 @@ export const createHomework = async (req, res) => {
             status: "PUBLISHED",
         });
 
+        await notifyHomeworkCreated(homework);
+
         return res.status(201).json({
             success: true,
             message: "Homework created successfully.",
@@ -264,6 +271,22 @@ export const updateHomework = async (req, res) => {
             teacher.teacherId,
             data
         );
+
+        if (updated) {
+            const previousDescription = String(existing.description || "").trim();
+            const nextDescription = String(updated.description || "").trim();
+            const previousDueTime = new Date(existing.dueDate).getTime();
+            const nextDueTime = new Date(updated.dueDate).getTime();
+            const instructionsChanged = previousDescription !== nextDescription;
+            const deadlineChanged =
+                Number.isFinite(previousDueTime) && Number.isFinite(nextDueTime)
+                    ? previousDueTime !== nextDueTime
+                    : String(existing.dueDate || "") !== String(updated.dueDate || "");
+
+            if (instructionsChanged || deadlineChanged) {
+                await notifyHomeworkUpdated(updated);
+            }
+        }
 
         return res.status(200).json({
             success: true,

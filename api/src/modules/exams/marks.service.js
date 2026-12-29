@@ -25,6 +25,10 @@ import {
     getSubjectById,
     getSubjects,
 } from "../academics/academic.model.js";
+import {
+    notifyEditRequestCreated,
+    notifyEditRequestReviewed,
+} from "../notifications/notification.events.js";
 
 // Helper: build an error carrying an HTTP status
 const fail = (message, status) => {
@@ -794,6 +798,21 @@ export const createEditRequest = async (userId, input) => {
         details: { requestId },
     });
 
+    let subjectName = "";
+
+    try {
+        const subject = await getSubjectById(cleanSubjectId);
+        subjectName = subject?.name || "";
+    } catch {
+        subjectName = "";
+    }
+
+    await notifyEditRequestCreated({
+        request,
+        examName: exam.name,
+        subjectName,
+    });
+
     return request;
 };
 
@@ -918,6 +937,22 @@ export const reviewEditRequest = async (adminUser, requestId, action, reviewNote
             teacherUserId: request.teacherUserId,
             teacherName: request.teacherName,
         },
+    });
+
+    let subjectName = "";
+
+    try {
+        const subject = await getSubjectById(request.subjectId);
+        subjectName = subject?.name || "";
+    } catch {
+        subjectName = "";
+    }
+
+    await notifyEditRequestReviewed({
+        request: updated || request,
+        action,
+        reviewNote,
+        subjectName,
     });
 
     return updated;

@@ -15,6 +15,7 @@ import {
 } from "./payment.model.js";
 
 import { createSSLCommerzSession } from "./sslcommerz.service.js";
+import { notifyOnlinePaymentSuccess } from "../notifications/notification.events.js";
 
 // Generate Unique Receipt Number
 const generateReceiptNumber = () => {
@@ -147,6 +148,7 @@ export const finalizeOnlinePayment = async (transactionId) => {
 
     // Already completed
     if (onlinePayment.status === "SUCCESS") {
+        await notifyOnlinePaymentSuccess(onlinePayment);
         return onlinePayment;
     }
 
@@ -302,6 +304,7 @@ export const finalizeOnlinePayment = async (transactionId) => {
             await getPaymentByTransactionId(transactionId);
 
         if (latestPayment?.status === "SUCCESS") {
+            await notifyOnlinePaymentSuccess(latestPayment);
             return latestPayment;
         }
 
@@ -310,5 +313,11 @@ export const finalizeOnlinePayment = async (transactionId) => {
         );
     }
 
-    return await getPaymentByTransactionId(transactionId);
+    const finalPayment = await getPaymentByTransactionId(transactionId);
+
+    if (finalPayment?.status === "SUCCESS") {
+        await notifyOnlinePaymentSuccess(finalPayment);
+    }
+
+    return finalPayment;
 };

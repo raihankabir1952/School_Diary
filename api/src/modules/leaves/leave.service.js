@@ -52,7 +52,7 @@ export const reviewLeave = async (
   leaveId,
   reviewData
 ) => {
-  const result = await leaveCollection().updateOne(
+  const result = await leaveCollection().findOneAndUpdate(
     {
       leaveId,
       status: LEAVE_STATUS.PENDING,
@@ -65,8 +65,9 @@ export const reviewLeave = async (
         reviewedAt: new Date(),
         updatedAt: new Date(),
       },
-    }
+    },
+    { returnDocument: "after" }
   );
 
-  return result.modifiedCount > 0;
+  return result?.value ?? result ?? null;
 };

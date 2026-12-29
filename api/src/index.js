@@ -42,6 +42,8 @@ import receiptRoutes from "./modules/payments/receipt.routes.js";
 import uploadRoutes from "./modules/uploads/upload.routes.js";
 import aiRoutes from "./modules/ai/ai.routes.js";
 import { createAIConversationIndexes } from "./modules/ai/ai.model.js";
+import notificationRoutes from "./modules/notifications/notification.routes.js";
+import { ensureNotificationIndexes } from "./modules/notifications/notification.model.js";
 
 dotenv.config();
 
@@ -88,6 +90,7 @@ app.use("/api/diary", diaryRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/receipts", receiptRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // AI Routes (Admin Only)
 app.use("/api/ai", aiRoutes);
@@ -113,6 +116,7 @@ const startServer = async () => {
         await ensureAttendanceIndexes();
         await ensureExamIndexes();
         await seedExamTypesIfEmpty();
+        await ensureNotificationIndexes();
 
         try {
             await createAIConversationIndexes();

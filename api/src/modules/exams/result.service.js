@@ -17,6 +17,7 @@ import {
 import { getAcademicYearById, getAcademicYears } from "../academics/academic.model.js";
 import { assertParentCanAccessStudent } from "../parents/parent.service.js";
 import { getStudentByUserId, getStudentById } from "../students/student.model.js";
+import { notifyResultsPublished } from "../notifications/notification.events.js";
 
 // Helper: build an error carrying an HTTP status
 const fail = (message, status) => {
@@ -718,6 +719,14 @@ export const transitionResultStatus = async (
             typeof reason === "string" && reason.trim() ? reason.trim() : "",
         details: { from: currentStatus, to: cleanTarget },
     });
+
+    if (cleanTarget === "PUBLISHED") {
+        await notifyResultsPublished({
+            exam,
+            combination,
+            summary: updated,
+        });
+    }
 
     return updated;
 };

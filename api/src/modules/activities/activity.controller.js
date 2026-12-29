@@ -13,6 +13,10 @@ import {
   cancelActivity,
   deleteActivity,
 } from "./activity.service.js";
+import {
+  notifyActivityPublished,
+  notifyActivityCancelled,
+} from "../notifications/notification.events.js";
 
 const isValidObjectId = (id) => ObjectId.isValid(id);
 
@@ -219,7 +223,17 @@ export const updateActivityController = async (req, res) => {
         });
       }
 
-      const statusResult = await updateActivity(new ObjectId(id), {
+      const activityObjectId = new ObjectId(id);
+      const existingActivity = await getActivityById(activityObjectId);
+
+      if (!existingActivity) {
+        return res.status(404).json({
+          success: false,
+          message: "Activity not found.",
+        });
+      }
+
+      const statusResult = await updateActivity(activityObjectId, {
         status,
       });
 
@@ -227,6 +241,24 @@ export const updateActivityController = async (req, res) => {
         return res.status(404).json({
           success: false,
           message: "Activity not found.",
+        });
+      }
+
+      if (
+        status === ACTIVITY_STATUS.PUBLISHED &&
+        existingActivity.status !== ACTIVITY_STATUS.PUBLISHED
+      ) {
+        await notifyActivityPublished({
+          ...existingActivity,
+          status: ACTIVITY_STATUS.PUBLISHED,
+        });
+      } else if (
+        status === ACTIVITY_STATUS.CANCELLED &&
+        existingActivity.status === ACTIVITY_STATUS.PUBLISHED
+      ) {
+        await notifyActivityCancelled({
+          ...existingActivity,
+          status: ACTIVITY_STATUS.CANCELLED,
         });
       }
 
@@ -317,12 +349,29 @@ export const cancelActivityController = async (req, res) => {
       });
     }
 
-    const result = await cancelActivity(new ObjectId(id));
+    const activityObjectId = new ObjectId(id);
+    const existingActivity = await getActivityById(activityObjectId);
+
+    if (!existingActivity) {
+      return res.status(404).json({
+        success: false,
+        message: "Activity not found.",
+      });
+    }
+
+    const result = await cancelActivity(activityObjectId);
 
     if (!result.matchedCount) {
       return res.status(404).json({
         success: false,
         message: "Activity not found.",
+      });
+    }
+
+    if (existingActivity.status === ACTIVITY_STATUS.PUBLISHED) {
+      await notifyActivityCancelled({
+        ...existingActivity,
+        status: ACTIVITY_STATUS.CANCELLED,
       });
     }
 

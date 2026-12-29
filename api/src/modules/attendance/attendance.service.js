@@ -9,6 +9,10 @@ import { assertParentCanAccessStudent } from "../parents/parent.service.js";
 import { getStudentById, getStudentByUserId } from "../students/student.model.js";
 import { getTeacherByUserId } from "../teachers/teacher.model.js";
 import {
+    notifyAttendanceCorrection,
+    notifyAttendanceSubmitted,
+} from "../notifications/notification.events.js";
+import {
     ATTENDANCE_STATUS,
     deleteAttendanceByAttendanceIds,
     findAttendanceByAttendanceId,
@@ -488,6 +492,8 @@ export const correctAdminAttendance = async (
         fail("Attendance record not found.", 404);
     }
 
+    await notifyAttendanceCorrection(updated, existing.status);
+
     return updated;
 };
 
@@ -694,6 +700,8 @@ export const submitTeacherAttendance = async (userId, body = {}) => {
         throw error;
     }
 
+    await notifyAttendanceSubmitted(attendanceRecords);
+
     return {
         classId,
         className,
@@ -743,6 +751,8 @@ export const updateTeacherAttendance = async (
     if (!updated) {
         fail("Attendance record not found.", 404);
     }
+
+    await notifyAttendanceCorrection(updated, existing.status);
 
     return updated;
 };

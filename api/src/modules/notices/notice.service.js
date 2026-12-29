@@ -7,6 +7,7 @@ import {
     updateNotice,
     deleteNotice,
 } from "./notice.model.js";
+import { notifyNoticePublished } from "../notifications/notification.events.js";
 
 const CATEGORIES = [
     "GENERAL",
@@ -141,7 +142,13 @@ export const createNoticeRecord = async (data) => {
         updatedAt: new Date(),
     };
 
-    return await createNotice(newNotice);
+    const createdNotice = await createNotice(newNotice);
+
+    if (createdNotice?.status === "PUBLISHED") {
+        await notifyNoticePublished(createdNotice);
+    }
+
+    return createdNotice;
 };
 
 // Get all notices for admin
@@ -221,8 +228,16 @@ export const updateNoticeRecord = async (noticeId, data) => {
     };
 
     const noticeData = validateNoticeData(updatedData);
+    const updatedNotice = await updateNotice(noticeId, noticeData);
 
-    return await updateNotice(noticeId, noticeData);
+    if (
+        existingNotice.status !== "PUBLISHED" &&
+        updatedNotice?.status === "PUBLISHED"
+    ) {
+        await notifyNoticePublished(updatedNotice);
+    }
+
+    return updatedNotice;
 };
 
 // Delete notice

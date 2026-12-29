@@ -13,6 +13,10 @@ import {
 
 import { assertParentCanAccessStudent } from "../parents/parent.service.js";
 import { getStudentForParent } from "../parents/parent.model.js";
+import {
+  notifyLeaveReviewed,
+  notifyLeaveSubmitted,
+} from "../notifications/notification.events.js";
 
 // Shared leave input validation (returns either an error or parsed values)
 const parseLeaveInput = (body) => {
@@ -69,6 +73,8 @@ export const createLeaveApplication = async (req, res) => {
       reason: values.reason,
     });
 
+    await notifyLeaveSubmitted(leave);
+
     res.status(201).json({
       success: true,
       message: "Leave application submitted successfully.",
@@ -124,6 +130,8 @@ export const createParentLeaveApplication = async (req, res) => {
       endDate: values.endDate,
       reason: values.reason,
     });
+
+    await notifyLeaveSubmitted(leave);
 
     res.status(201).json({
       success: true,
@@ -243,6 +251,8 @@ export const reviewLeaveApplication = async (req, res) => {
         message: "Leave application not found or already reviewed.",
       });
     }
+
+    await notifyLeaveReviewed(updated);
 
     res.status(200).json({
       success: true,

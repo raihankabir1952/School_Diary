@@ -16,6 +16,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import NotificationBell from "@/components/dashboard/NotificationBell";
 import { toast } from "sonner";
 
 // Guest Navigation
@@ -324,6 +325,13 @@ const Navbar = () => {
                     Welcome to School Diary
                   </p>
                 </div>
+              </div>
+            )}
+
+            {/* Desktop Notifications (signed-in users only) */}
+            {!isPending && user && (
+              <div className="hidden lg:block">
+                <NotificationBell />
               </div>
             )}
 
