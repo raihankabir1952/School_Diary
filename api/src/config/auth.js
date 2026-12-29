@@ -49,6 +49,13 @@ export const auth = betterAuth({
     disableSignUp: true,
   },
 
+  advanced: {
+    defaultCookieAttributes: {
+      sameSite: isProduction ? "none" : "lax",
+      secure: isProduction,
+    },
+  },
+
   plugins: [
     admin(),
     jwt(),
