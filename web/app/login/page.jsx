@@ -1,4 +1,3 @@
-
 "use client";
 
 import Image from "next/image";
@@ -7,10 +6,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
     AlertCircle,
-    ArrowLeft,
     Eye,
     EyeOff,
-    Loader2,
+    Info,
     LockKeyhole,
     Mail,
 } from "lucide-react";
@@ -39,21 +37,20 @@ const LoginPage = () => {
         setIsLoading(true);
 
         try {
-            // Login with email and password
             const { error } = await authClient.signIn.email({
                 email,
                 password,
             });
 
             if (error) {
-                const message = error.message || "Invalid email or password.";
+                const message =
+                    error.message || "Invalid email or password.";
 
                 setError(message);
                 toast.error(message);
                 return;
             }
 
-            // Get logged-in user session
             const { data: sessionData, error: sessionError } =
                 await authClient.getSession();
 
@@ -63,12 +60,8 @@ const LoginPage = () => {
                 return;
             }
 
-            // Get user role
             const userRole = sessionData.user.userRole;
-            console.log("Logged in user:", sessionData.user);
-            console.log("User Role:", sessionData.user.userRole);
 
-            // Role-based dashboard routes
             const dashboardRoutes = {
                 ADMIN: "/dashboard",
                 TEACHER: "/teacher-dashboard",
@@ -91,7 +84,8 @@ const LoginPage = () => {
             router.refresh();
 
         } catch (err) {
-            const message = "Something went wrong. Please try again.";
+            const message =
+                "Something went wrong. Please try again.";
 
             setError(message);
             toast.error(message);
@@ -103,7 +97,8 @@ const LoginPage = () => {
 
     return (
         <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F8F7FF] px-4 py-10 sm:px-6 sm:py-12">
-            {/* Decorative background */}
+
+            {/* Decorative Background */}
             <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 overflow-hidden"
@@ -133,6 +128,7 @@ const LoginPage = () => {
                         <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
                             Welcome Back!
                         </h1>
+
                         <p className="mt-1.5 text-sm leading-relaxed text-gray-500">
                             Sign in to access your school dashboard.
                         </p>
@@ -196,11 +192,21 @@ const LoginPage = () => {
 
                                 <button
                                     type="button"
-                                    onClick={() => setShowPassword(!showPassword)}
+                                    onClick={() =>
+                                        setShowPassword(!showPassword)
+                                    }
                                     className="shrink-0 rounded-lg p-1 text-gray-400 transition hover:text-[#3730A3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-100"
-                                    aria-label={showPassword ? "Hide password" : "Show password"}
+                                    aria-label={
+                                        showPassword
+                                            ? "Hide password"
+                                            : "Show password"
+                                    }
                                 >
-                                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                                    {showPassword ? (
+                                        <EyeOff size={19} />
+                                    ) : (
+                                        <Eye size={19} />
+                                    )}
                                 </button>
                             </div>
                         </div>
@@ -223,6 +229,28 @@ const LoginPage = () => {
                             </Link>
                         </div>
 
+                        {/* Demo Admin Credentials */}
+                        <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-3">
+                            <div className="flex items-center gap-2">
+                                <Info
+                                    size={15}
+                                    className="shrink-0 text-[#3730A3]"
+                                />
+
+                                <p className="text-xs font-semibold text-[#3730A3]">
+                                    Demo Admin Access
+                                </p>
+                            </div>
+
+                            <p className="mt-1.5 text-xs text-gray-600">
+                                Email: admin.test@schooldiary.com
+                            </p>
+
+                            <p className="mt-1 text-xs text-gray-600">
+                                Password: 12345678
+                            </p>
+                        </div>
+
                         {/* Error Message */}
                         {error && (
                             <div
@@ -233,6 +261,7 @@ const LoginPage = () => {
                                     size={17}
                                     className="mt-0.5 shrink-0"
                                 />
+
                                 <span className="min-w-0 break-words">
                                     {error}
                                 </span>
@@ -243,44 +272,50 @@ const LoginPage = () => {
                         <button
                             type="submit"
                             disabled={isLoading}
-                            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white shadow-md shadow-indigo-200 transition hover:bg-[#312E81] disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {isLoading && (
-                                <Loader2 className="h-4 w-4 animate-spin" />
+                            {isLoading ? (
+                                <>
+                                    <span className="animate-spin">
+                                        <svg
+                                            className="h-5 w-5"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                        >
+                                            <circle
+                                                cx="12"
+                                                cy="12"
+                                                r="10"
+                                                stroke="currentColor"
+                                                strokeWidth="4"
+                                                className="opacity-25"
+                                            />
+                                            <path
+                                                fill="currentColor"
+                                                className="opacity-75"
+                                                d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                                            />
+                                        </svg>
+                                    </span>
+                                    Signing in...
+                                </>
+                            ) : (
+                                "Sign In"
                             )}
-                            {isLoading ? "Signing In..." : "Sign In"}
                         </button>
                     </form>
-
-                    <div className="my-6 border-t border-indigo-50" />
-
-                    {/* New User */}
-                    <div className="text-center">
-                        <p className="text-sm font-semibold text-gray-700">
-                            New to School Diary?
-                        </p>
-
-                        <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
-                            Contact your school administrator to get your login credentials.
-                        </p>
-                    </div>
-
-                    <p className="mt-5 text-center text-xs text-gray-400">
-                        Secure access for authorized school members only.
-                    </p>
                 </div>
 
                 {/* Back to Home */}
                 <div className="mt-6 text-center">
                     <Link
                         href="/"
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-gray-500 transition hover:text-[#3730A3]"
+                        className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-[#3730A3]"
                     >
-                        <ArrowLeft size={16} />
+                        <span>←</span>
                         Back to Home
                     </Link>
                 </div>
-
             </div>
         </main>
     );

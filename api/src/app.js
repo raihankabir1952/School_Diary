@@ -30,28 +30,71 @@ dotenv.config();
 
 const app = express();
 
-// CORS Configuration
+// Allowed Frontend Origins
 const allowedOrigins = [
     "http://localhost:3000",
     ...(process.env.CLIENT_URL
-        ? process.env.CLIENT_URL.split(",").map((origin) => origin.trim())
+        ? process.env.CLIENT_URL.split(",").map((origin) =>
+              origin.trim()
+          )
         : []),
 ];
 
-app.use(
+// Payment Callback Paths
+const paymentCallbackPaths = [
+    "/api/payments/success",
+    "/api/payments/fail",
+    "/api/payments/cancel",
+    "/api/payments/ipn",
+];
+
+// Request Logging
+app.use((req, res, next) => {
+    console.log("--------------------------------");
+    console.log("Request Method:", req.method);
+    console.log("Request URL:", req.originalUrl);
+    console.log("Request Origin:", req.headers.origin || "No Origin");
+    console.log("--------------------------------");
+
+    next();
+});
+
+// CORS Configuration
+app.use((req, res, next) => {
+    const isPaymentCallback =
+        paymentCallbackPaths.includes(req.path);
+
+    const origin = req.headers.origin;
+
+    // Payment callbacks do not need browser CORS access.
+    // Allow the gateway callback request to reach payment verification.
+    if (isPaymentCallback) {
+        return next();
+    }
+
+    // Normal API CORS handling
     cors({
-        origin: (origin, callback) => {
-            // Allow requests without an Origin header
-            if (!origin || allowedOrigins.includes(origin)) {
+        origin: (requestOrigin, callback) => {
+            if (
+                !requestOrigin ||
+                allowedOrigins.includes(requestOrigin)
+            ) {
                 return callback(null, true);
             }
 
-            return callback(new Error("Not allowed by CORS"));
+            console.error(
+                "Blocked CORS Origin:",
+                requestOrigin
+            );
+
+            return callback(
+                new Error("Not allowed by CORS")
+            );
         },
         credentials: true,
         exposedHeaders: ["Content-Disposition"],
-    })
-);
+    })(req, res, next);
+});
 
 // Better Auth
 app.all("/api/auth/*splat", toNodeHandler(auth));

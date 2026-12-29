@@ -1,4 +1,3 @@
-
 import {
     initiateStudentOnlinePayment,
     finalizeOnlinePayment,
@@ -17,10 +16,18 @@ import {
 const getTransactionId = (req) =>
     req.body?.tran_id || req.query?.tran_id || "";
 
-// Redirect to Student Payment History
+// Redirect to Payment Result Pages
 const redirectToPaymentResult = (res, status, transactionId = "") => {
+    let path = "/student-dashboard/payments";
+
+    if (status === "success") {
+        path = "/payment/success";
+    } else if (status === "cancelled") {
+        path = "/payment/cancel";
+    }
+
     const url = new URL(
-        "/student-dashboard/payments",
+        path,
         process.env.CLIENT_URL || "http://localhost:3000"
     );
 
