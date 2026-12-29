@@ -9,6 +9,7 @@ import {
   createActivityController,
   getAllActivitiesController,
   getPublishedActivitiesController,
+  getPublishedActivityByIdController,
   getActivityByIdController,
   updateActivityController,
   cancelActivityController,
@@ -17,47 +18,53 @@ import {
 
 const router = express.Router();
 
-// Public: Get published activities (no login required)
+// Public: Get published activities
 router.get("/published", getPublishedActivitiesController);
+
+// Public: Get single published activity
+router.get(
+  "/published/:id",
+  getPublishedActivityByIdController
+);
 
 router.use(verifyAuth);
 
-// View Activities
+// Admin / Coordinator: View all activities
 router.get(
   "/",
   allowRoles("ADMIN", "ACTIVITY_COORDINATOR"),
   getAllActivitiesController
 );
 
-// View Single Activity
+// Admin / Coordinator: View single activity
 router.get(
   "/:id",
   allowRoles("ADMIN", "ACTIVITY_COORDINATOR"),
   getActivityByIdController
 );
 
-// Create Activity
+// Admin / Coordinator: Create activity
 router.post(
   "/",
   allowRoles("ADMIN", "ACTIVITY_COORDINATOR"),
   createActivityController
 );
 
-// Update Activity
+// Admin / Coordinator: Update activity
 router.patch(
   "/:id",
   allowRoles("ADMIN", "ACTIVITY_COORDINATOR"),
   updateActivityController
 );
 
-// Cancel Activity
+// Admin / Coordinator: Cancel activity
 router.patch(
   "/:id/cancel",
   allowRoles("ADMIN", "ACTIVITY_COORDINATOR"),
   cancelActivityController
 );
 
-// Delete Activity
+// Admin / Coordinator: Delete activity
 router.delete(
   "/:id",
   allowRoles("ADMIN", "ACTIVITY_COORDINATOR"),

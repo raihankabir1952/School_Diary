@@ -517,8 +517,8 @@ const CreateActivityPage = () => {
             </button>
 
             {!form.title.trim() ||
-            !form.category ||
-            !form.description.trim() ? (
+              !form.category ||
+              !form.description.trim() ? (
               <p className="mt-3 text-xs text-gray-500">
                 Fill in the activity title, category and description first.
               </p>
@@ -672,14 +672,39 @@ const CreateActivityPage = () => {
             </label>
           )}
 
+          {/* Image Generation Tip */}
+          <div className="mt-3 flex items-start gap-3 rounded-xl border border-indigo-100 bg-gradient-to-r from-indigo-50 to-violet-50 p-3.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#3730A3] shadow-sm">
+              <Info size={16} />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[#3730A3]">
+                Quick Tip
+              </p>
+              <p className="mt-1 text-xs leading-relaxed text-gray-600">
+                Image generation may occasionally fail on the first attempt.
+                If that happens, simply click <span className="font-semibold text-[#3730A3]">Regenerate Image</span> to try again.
+              </p>
+            </div>
+          </div>
+
           {/* Preview Error Information */}
           {imageLoadError && (
-            <div className="mt-3 flex items-start gap-2 rounded-lg bg-red-50 p-3 text-xs text-red-600">
-              <Info size={16} className="mt-0.5 shrink-0" />
-              <p>
-                The image is saved, but its preview could not be loaded.
-                You can still try another image.
-              </p>
+            <div className="mt-3 flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 p-3.5">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-red-500 shadow-sm">
+                <Info size={16} />
+              </div>
+
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-red-700">
+                  Preview Unavailable
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-red-600">
+                  Your image is saved, but the preview could not be loaded.
+                  You can still try another image.
+                </p>
+              </div>
             </div>
           )}
         </section>

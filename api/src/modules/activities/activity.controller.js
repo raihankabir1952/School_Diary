@@ -9,10 +9,12 @@ import {
   createActivity,
   getAllActivities,
   getActivityById,
+  getPublishedActivityById,
   updateActivity,
   cancelActivity,
   deleteActivity,
 } from "./activity.service.js";
+
 import {
   notifyActivityPublished,
   notifyActivityCancelled,
@@ -155,7 +157,43 @@ export const getPublishedActivitiesController = async (req, res) => {
   }
 };
 
-// Get Single Activity
+// Get Single Published Activity (Public)
+export const getPublishedActivityByIdController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid activity ID.",
+      });
+    }
+
+    const activity = await getPublishedActivityById(new ObjectId(id));
+
+    if (!activity) {
+      return res.status(404).json({
+        success: false,
+        message: "Activity not found.",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Activity retrieved successfully.",
+      data: activity,
+    });
+  } catch (error) {
+    console.error("Get published activity error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to retrieve activity.",
+    });
+  }
+};
+
+// Get Single Activity (Admin / Coordinator)
 export const getActivityByIdController = async (req, res) => {
   try {
     const { id } = req.params;

@@ -42,6 +42,14 @@ export const getActivityById = async (id) => {
   return await activityCollection().findOne({ _id: id });
 };
 
+// Get Single Published Activity (Public)
+export const getPublishedActivityById = async (id) => {
+  return await activityCollection().findOne({
+    _id: id,
+    status: ACTIVITY_STATUS.PUBLISHED,
+  });
+};
+
 // Update Activity
 export const updateActivity = async (id, updateData) => {
   return await activityCollection().updateOne(
