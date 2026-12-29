@@ -24,37 +24,56 @@
 
 ## Table of Contents
 
-**Overview**
-
-- [Project Overview](#project-overview)
-- [Features](#features)
-  - [Admin](#admin)
-  - [Teacher](#teacher)
-  - [Student](#student)
-  - [Parent](#parent)
-  - [Activity Coordinator](#activity-coordinator)
-  - [Public](#public)
-
-**Architecture & Setup**
-
-- [Technology Stack](#technology-stack)
-- [Architecture](#architecture)
-- [Project Structure](#project-structure)
-- [Installation and Setup](#installation-and-setup)
-- [Authentication and Roles](#authentication-and-roles)
-
-**Reference**
-
-- [API Reference](#api-reference)
-- [In-App Notifications](#in-app-notifications)
-- [Environment Variables](#environment-variables)
-
-**Project & Quality**
-
-- [Screenshots](#screenshots)
-- [Security and Limitations](#security-and-limitations)
-- [Future Improvements](#future-improvements)
-- [License and Author](#license-and-author)
+<table>
+  <tr>
+    <td valign="top" width="50%">
+      <strong>🌟 Overview</strong>
+      <ul>
+        <li><a href="#project-overview">📖 Project Overview</a></li>
+        <li>
+          <a href="#features">✨ Features</a>
+          <ul>
+            <li><a href="#admin">🛠️ Admin</a></li>
+            <li><a href="#teacher">👩‍🏫 Teacher</a></li>
+            <li><a href="#student">🎓 Student</a></li>
+            <li><a href="#parent">👪 Parent</a></li>
+            <li><a href="#activity-coordinator">🎯 Activity Coordinator</a></li>
+            <li><a href="#public">🌐 Public</a></li>
+          </ul>
+        </li>
+      </ul>
+    </td>
+    <td valign="top" width="50%">
+      <strong>🏗️ Architecture &amp; Setup</strong>
+      <ul>
+        <li><a href="#technology-stack">🧰 Technology Stack</a></li>
+        <li><a href="#architecture">🏛️ Architecture</a></li>
+        <li><a href="#project-structure">📁 Project Structure</a></li>
+        <li><a href="#installation-and-setup">⚙️ Installation and Setup</a></li>
+        <li><a href="#authentication-and-roles">🔐 Authentication and Roles</a></li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td valign="top" width="50%">
+      <strong>📚 Documentation</strong>
+      <ul>
+        <li><a href="#api-reference">🔌 API Reference</a></li>
+        <li><a href="#in-app-notifications">🔔 In-App Notifications</a></li>
+        <li><a href="#environment-variables">🔧 Environment Variables</a></li>
+      </ul>
+    </td>
+    <td valign="top" width="50%">
+      <strong>🛡️ Project &amp; Quality</strong>
+      <ul>
+        <li><a href="#screenshots">🖼️ Screenshots</a></li>
+        <li><a href="#security-and-limitations">🔒 Security and Limitations</a></li>
+        <li><a href="#future-improvements">🚀 Future Improvements</a></li>
+        <li><a href="#license-and-author">📄 License and Author</a></li>
+      </ul>
+    </td>
+  </tr>
+</table>
 
 ---
 
