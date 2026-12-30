@@ -18,6 +18,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { uploadImage } from "@/lib/uploadImage";
+import {
+    EmptyState,
+    LoadingState,
+    PageHeader,
+} from "@/components/dashboard/widgets";
 
 const API_URL = 
 typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -71,7 +76,8 @@ export default function AdminActivitiesPage() {
     };
 
     useEffect(() => {
-        fetchActivities();
+        const timer = setTimeout(fetchActivities, 0);
+        return () => clearTimeout(timer);
     }, []);
 
     // Revoke temporary preview URLs
@@ -324,53 +330,59 @@ export default function AdminActivitiesPage() {
 
     // Status Style
     const getStatusStyle = (status) => {
-        if (status === "PUBLISHED") return "bg-green-100 text-green-700";
-        if (status === "CANCELLED") return "bg-red-100 text-red-700";
-        return "bg-yellow-100 text-yellow-700";
+        if (status === "PUBLISHED") return "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-100";
+        if (status === "CANCELLED") return "bg-red-50 text-red-700 ring-1 ring-inset ring-red-100";
+        return "bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-100";
     };
+
+    const fieldClassName =
+        "w-full rounded-xl border border-[#E2DEF3] bg-white px-3.5 py-2.5 text-sm text-[#111827] outline-none transition placeholder:text-gray-400 focus:border-[#3730A3] focus:ring-4 focus:ring-indigo-100/70";
 
     return (
         <div className="space-y-6">
-            {/* Header */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-800">
-                        Activities Management
-                    </h1>
-                    <p className="mt-1 text-sm text-gray-500">
-                        View and manage all school activities.
-                    </p>
-                </div>
-
-                <Link
-                    href="/dashboard/activities/create"
-                    className="rounded-lg bg-red-700 px-5 py-3 text-center text-sm font-medium text-white hover:bg-red-800"
-                >
-                    + Create Activity
-                </Link>
-            </div>
+            <PageHeader
+                eyebrow="School life"
+                title="Activities Management"
+                subtitle="View and manage all school activities."
+                icon={Trophy}
+                actions={
+                    <Link
+                        href="/dashboard/activities/create"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_rgba(55,48,163,0.65)] transition hover:bg-[#2E2A8B] sm:w-fit"
+                    >
+                        <ImagePlus size={16} />
+                        Create Activity
+                    </Link>
+                }
+            />
 
             {/* Edit Form */}
             {selectedActivity && (
-                <div className="rounded-xl border bg-white p-5 shadow-sm">
-                    <div className="mb-5 flex items-center justify-between">
-                        <h2 className="text-lg font-semibold text-gray-800">
-                            Edit Activity
-                        </h2>
+                <div className="rounded-2xl border border-[#E8E5F6] bg-white p-5 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_24px_50px_-40px_rgba(55,48,163,0.4)] sm:p-6">
+                    <div className="mb-5 flex items-center justify-between gap-3">
+                        <div>
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5B54B3]">
+                                Editing
+                            </p>
+                            <h2 className="mt-1 text-lg font-semibold tracking-tight text-[#111827]">
+                                Edit Activity
+                            </h2>
+                        </div>
 
                         <button
                             type="button"
                             onClick={resetForm}
-                            className="rounded-lg p-2 text-gray-500 hover:bg-gray-100"
+                            className="rounded-lg p-2 text-gray-400 transition hover:bg-[#F8F7FF] hover:text-[#3730A3]"
+                            aria-label="Close edit form"
                         >
                             <XCircle size={20} />
                         </button>
                     </div>
 
-                    <form onSubmit={handleUpdate} className="space-y-4">
+                    <form onSubmit={handleUpdate} className="space-y-5">
                         <div className="grid gap-4 md:grid-cols-2">
                             <div>
-                                <label className="mb-1 block text-sm font-medium">
+                                <label className="mb-1.5 block text-xs font-semibold text-gray-600">
                                     Activity Title
                                 </label>
                                 <input
@@ -378,19 +390,19 @@ export default function AdminActivitiesPage() {
                                     value={form.title}
                                     onChange={handleChange}
                                     required
-                                    className="w-full rounded-lg border px-3 py-2"
+                                    className={fieldClassName}
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium">
+                                <label className="mb-1.5 block text-xs font-semibold text-gray-600">
                                     Category
                                 </label>
                                 <select
                                     name="category"
                                     value={form.category}
                                     onChange={handleChange}
-                                    className="w-full rounded-lg border px-3 py-2"
+                                    className={fieldClassName}
                                 >
                                     <option value="SPORTS">Sports</option>
                                     <option value="CULTURAL">Cultural</option>
@@ -400,7 +412,7 @@ export default function AdminActivitiesPage() {
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium">
+                                <label className="mb-1.5 block text-xs font-semibold text-gray-600">
                                     Activity Date
                                 </label>
                                 <input
@@ -409,12 +421,12 @@ export default function AdminActivitiesPage() {
                                     value={form.activityDate}
                                     onChange={handleChange}
                                     required
-                                    className="w-full rounded-lg border px-3 py-2"
+                                    className={fieldClassName}
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium">
+                                <label className="mb-1.5 block text-xs font-semibold text-gray-600">
                                     Venue
                                 </label>
                                 <input
@@ -422,12 +434,12 @@ export default function AdminActivitiesPage() {
                                     value={form.venue}
                                     onChange={handleChange}
                                     required
-                                    className="w-full rounded-lg border px-3 py-2"
+                                    className={fieldClassName}
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium">
+                                <label className="mb-1.5 block text-xs font-semibold text-gray-600">
                                     Start Time
                                 </label>
                                 <input
@@ -436,12 +448,12 @@ export default function AdminActivitiesPage() {
                                     value={form.startTime}
                                     onChange={handleChange}
                                     required
-                                    className="w-full rounded-lg border px-3 py-2"
+                                    className={fieldClassName}
                                 />
                             </div>
 
                             <div>
-                                <label className="mb-1 block text-sm font-medium">
+                                <label className="mb-1.5 block text-xs font-semibold text-gray-600">
                                     End Time
                                 </label>
                                 <input
@@ -450,19 +462,19 @@ export default function AdminActivitiesPage() {
                                     value={form.endTime}
                                     onChange={handleChange}
                                     required
-                                    className="w-full rounded-lg border px-3 py-2"
+                                    className={fieldClassName}
                                 />
                             </div>
                         </div>
 
                         {/* Activity Image */}
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-gray-700">
+                            <label className="mb-2 block text-xs font-semibold text-gray-600">
                                 Activity Image
                             </label>
 
                             {imagePreview ? (
-                                <div className="relative w-full max-w-md overflow-hidden rounded-xl border bg-gray-50">
+                                <div className="relative w-full max-w-md overflow-hidden rounded-xl border border-[#E8E5F6] bg-[#F8F7FF]">
                                     <img
                                         src={imagePreview}
                                         alt="Activity preview"
@@ -487,11 +499,11 @@ export default function AdminActivitiesPage() {
                                     )}
                                 </div>
                             ) : (
-                                <label className="flex h-44 w-full max-w-md cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 transition hover:border-red-400 hover:bg-red-50">
+                                <label className="flex h-44 w-full max-w-md cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#D8D3EF] bg-[#FCFBFF] transition hover:border-indigo-300 hover:bg-indigo-50/50">
                                     {uploading ? (
-                                        <Loader2 className="mb-2 animate-spin text-red-600" size={30} />
+                                        <Loader2 className="mb-2 animate-spin text-[#3730A3]" size={30} />
                                     ) : (
-                                        <ImagePlus className="mb-2 text-gray-400" size={32} />
+                                        <ImagePlus className="mb-2 text-indigo-300" size={32} />
                                     )}
 
                                     <span className="text-sm font-medium text-gray-600">
@@ -513,7 +525,7 @@ export default function AdminActivitiesPage() {
                             )}
 
                             {imagePreview && !uploading && (
-                                <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                <label className="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#E2DEF3] bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-[#F5F3FF]">
                                     <ImageIcon size={16} />
                                     Change Image
                                     <input
@@ -527,7 +539,7 @@ export default function AdminActivitiesPage() {
                         </div>
 
                         <div>
-                            <label className="mb-1 block text-sm font-medium">
+                            <label className="mb-1.5 block text-xs font-semibold text-gray-600">
                                 Description
                             </label>
                             <textarea
@@ -536,14 +548,14 @@ export default function AdminActivitiesPage() {
                                 onChange={handleChange}
                                 rows={4}
                                 required
-                                className="w-full rounded-lg border px-3 py-2"
+                                className={fieldClassName}
                             />
                         </div>
 
                         <button
                             type="submit"
                             disabled={saving || uploading}
-                            className="rounded-lg bg-red-700 px-5 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_rgba(55,48,163,0.65)] transition hover:bg-[#2E2A8B] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {saving
                                 ? "Updating..."
@@ -557,27 +569,21 @@ export default function AdminActivitiesPage() {
 
             {/* Activities List */}
             {loading ? (
-                <div className="flex justify-center py-16">
-                    <Loader2 className="animate-spin text-red-700" size={32} />
-                </div>
+                <LoadingState label="Loading activities..." />
             ) : activities.length === 0 ? (
-                <div className="rounded-xl border border-dashed bg-white py-16 text-center">
-                    <Trophy className="mx-auto mb-3 text-gray-400" size={40} />
-                    <h2 className="font-semibold text-gray-700">
-                        No Activities Found
-                    </h2>
-                    <p className="mt-1 text-sm text-gray-500">
-                        No school activities have been created yet.
-                    </p>
-                </div>
+                <EmptyState
+                    icon={Trophy}
+                    title="No Activities Found"
+                    description="No school activities have been created yet."
+                />
             ) : (
                 <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                     {activities.map((activity) => (
                         <div
                             key={activity._id}
-                            className="overflow-hidden rounded-xl border bg-white shadow-sm"
+                            className="overflow-hidden rounded-2xl border border-[#E8E5F6] bg-white shadow-[0_1px_2px_rgba(17,24,39,0.04),0_24px_50px_-40px_rgba(55,48,163,0.4)] transition hover:border-[#D7D2EF]"
                         >
-                            <div className="flex h-40 items-center justify-center overflow-hidden bg-red-50">
+                            <div className="flex h-40 items-center justify-center overflow-hidden bg-indigo-50">
                                 {activity.image ? (
                                     <img
                                         src={activity.image}
@@ -585,18 +591,18 @@ export default function AdminActivitiesPage() {
                                         className="h-full w-full object-cover"
                                     />
                                 ) : (
-                                    <Trophy size={42} className="text-red-700" />
+                                    <Trophy size={42} className="text-[#3730A3]/50" />
                                 )}
                             </div>
 
                             <div className="space-y-3 p-5">
                                 <div className="flex items-start justify-between gap-3">
-                                    <h2 className="font-semibold text-gray-800">
+                                    <h2 className="font-semibold text-[#111827]">
                                         {activity.title}
                                     </h2>
 
                                     <span
-                                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ${getStatusStyle(
+                                        className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-semibold ${getStatusStyle(
                                             activity.status
                                         )}`}
                                     >
@@ -604,23 +610,23 @@ export default function AdminActivitiesPage() {
                                     </span>
                                 </div>
 
-                                <p className="text-sm text-gray-500">
+                                <p className="text-sm leading-relaxed text-[#6B7280]">
                                     {activity.description}
                                 </p>
 
                                 <div className="space-y-2 text-sm text-gray-600">
                                     <p className="flex items-center gap-2">
-                                        <CalendarDays size={16} className="text-red-600" />
+                                        <CalendarDays size={16} className="text-[#3730A3]" />
                                         {getDateValue(activity.activityDate)}
                                     </p>
 
                                     <p className="flex items-center gap-2">
-                                        <Clock size={16} className="text-red-600" />
+                                        <Clock size={16} className="text-[#3730A3]" />
                                         {activity.startTime} - {activity.endTime}
                                     </p>
 
                                     <p className="flex items-center gap-2">
-                                        <MapPin size={16} className="text-red-600" />
+                                        <MapPin size={16} className="text-[#3730A3]" />
                                         {activity.venue}
                                     </p>
 
@@ -629,11 +635,11 @@ export default function AdminActivitiesPage() {
                                     </p>
                                 </div>
 
-                                <div className="flex flex-wrap gap-2 border-t pt-4">
+                                <div className="flex flex-wrap gap-2 border-t border-[#F0EEF9] pt-4">
                                     {activity.status !== "CANCELLED" && (
                                         <button
                                             onClick={() => handleEdit(activity)}
-                                            className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DEF3] bg-white px-3 py-2 text-xs font-semibold text-[#3730A3] transition hover:bg-[#F5F3FF]"
                                         >
                                             <Pencil size={14} />
                                             Edit
@@ -643,7 +649,7 @@ export default function AdminActivitiesPage() {
                                     {activity.status === "DRAFT" && (
                                         <button
                                             onClick={() => handlePublish(activity._id)}
-                                            className="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-2 text-xs font-medium text-white hover:bg-green-700"
+                                            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
                                         >
                                             <Send size={14} />
                                             Publish
@@ -653,7 +659,7 @@ export default function AdminActivitiesPage() {
                                     {activity.status !== "CANCELLED" && (
                                         <button
                                             onClick={() => handleCancel(activity._id)}
-                                            className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-100"
+                                            className="inline-flex items-center gap-1.5 rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-100 hover:bg-amber-100"
                                         >
                                             <XCircle size={14} />
                                             Cancel
@@ -663,7 +669,7 @@ export default function AdminActivitiesPage() {
                                     <button
                                         onClick={() => handleDelete(activity)}
                                         disabled={deletingId === activity._id}
-                                        className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 px-3 py-2 text-xs font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 ring-1 ring-inset ring-red-100 hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {deletingId === activity._id ? (
                                             <Loader2 size={14} className="animate-spin" />

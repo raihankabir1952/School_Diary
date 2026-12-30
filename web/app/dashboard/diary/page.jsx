@@ -20,6 +20,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageHeader } from "@/components/dashboard/widgets";
 
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
@@ -65,7 +66,8 @@ export default function AdminDiaryPage() {
   }, []);
 
   useEffect(() => {
-    fetchDiaries();
+    const timer = setTimeout(fetchDiaries, 0);
+    return () => clearTimeout(timer);
   }, [fetchDiaries]);
 
   const classes = useMemo(
@@ -253,35 +255,25 @@ export default function AdminDiaryPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:flex-wrap sm:items-start">
-        <div className="min-w-0">
-          <div className="flex items-start gap-3">
-            <div className="shrink-0 rounded-xl bg-indigo-100 p-3 text-[#3730A3]">
-              <BookOpen size={24} />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-                Diary Management
-              </h1>
-              <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                Manage and monitor daily class diary entries.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <button
-          onClick={fetchDiaries}
-          disabled={loading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] shadow-sm transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-        >
-          <RefreshCw
-            size={16}
-            className={loading ? "animate-spin" : ""}
-          />
-          Refresh
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="School life"
+        title="Diary Management"
+        subtitle="Manage and monitor daily class diary entries."
+        icon={BookOpen}
+        actions={
+          <button
+            onClick={fetchDiaries}
+            disabled={loading}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] shadow-sm transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          >
+            <RefreshCw
+              size={16}
+              className={loading ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
+        }
+      />
 
       {/* Statistics */}
       <div className="grid gap-4 sm:grid-cols-3">

@@ -14,6 +14,7 @@ import {
     Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageHeader, StatCard } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -141,97 +142,59 @@ export default function AdminNoticesPage() {
     ).length;
 
     return (
-        <div className="space-y-7">
+        <div className="space-y-6">
 
             {/* Header */}
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                <div>
-                    <div className="flex items-center gap-2 text-[#3730A3]">
-                        <Bell size={20} />
-                        <span className="text-sm font-semibold">
-                            CONTENT MANAGEMENT
-                        </span>
-                    </div>
-
-                    <h1 className="mt-2 text-2xl font-bold text-gray-900 sm:text-3xl">
-                        Notice Management
-                    </h1>
-
-                    <p className="mt-2 text-sm text-gray-500">
-                        Create, manage and publish school announcements.
-                    </p>
-                </div>
-
-                <Link
-                    href="/dashboard/notices/create"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-800"
-                >
-                    <Plus size={18} />
-                    Create Notice
-                </Link>
-            </div>
+            <PageHeader
+                eyebrow="Content management"
+                title="Notice Management"
+                subtitle="Create, manage and publish school announcements."
+                icon={Bell}
+                actions={
+                    <Link
+                        href="/dashboard/notices/create"
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_rgba(55,48,163,0.65)] transition hover:bg-[#2E2A8B] sm:w-fit"
+                    >
+                        <Plus size={17} />
+                        Create Notice
+                    </Link>
+                }
+            />
 
             {/* Statistics */}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-sm text-gray-500">
-                                Total Notices
-                            </p>
-                            <h2 className="mt-2 text-3xl font-bold text-gray-900">
-                                {notices.length}
-                            </h2>
-                        </div>
+                <StatCard
+                    title="Total Notices"
+                    value={notices.length}
+                    sub="All announcements"
+                    icon={FileText}
+                    color="bg-indigo-50 text-[#3730A3]"
+                />
 
-                        <div className="rounded-xl bg-indigo-50 p-3 text-[#3730A3]">
-                            <FileText size={23} />
-                        </div>
-                    </div>
-                </div>
+                <StatCard
+                    title="Published"
+                    value={publishedCount}
+                    sub="Visible to the school"
+                    icon={Bell}
+                    color="bg-emerald-50 text-emerald-600"
+                />
 
-                <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-sm text-gray-500">
-                                Published
-                            </p>
-                            <h2 className="mt-2 text-3xl font-bold text-emerald-700">
-                                {publishedCount}
-                            </h2>
-                        </div>
-
-                        <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
-                            <Bell size={23} />
-                        </div>
-                    </div>
-                </div>
-
-                <div className="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-sm text-gray-500">
-                                Drafts
-                            </p>
-                            <h2 className="mt-2 text-3xl font-bold text-amber-600">
-                                {draftCount}
-                            </h2>
-                        </div>
-
-                        <div className="rounded-xl bg-amber-50 p-3 text-amber-600">
-                            <Edit size={23} />
-                        </div>
-                    </div>
-                </div>
+                <StatCard
+                    title="Drafts"
+                    value={draftCount}
+                    sub="Waiting to be published"
+                    icon={Edit}
+                    color="bg-amber-50 text-amber-600"
+                />
             </div>
 
             {/* Search and Filters */}
-            <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+            <div className="rounded-2xl border border-[#E8E5F6] bg-white p-5 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_24px_50px_-40px_rgba(55,48,163,0.4)] sm:p-6">
                 <div className="mb-4">
-                    <h2 className="font-bold text-gray-900">
+                    <h2 className="text-[17px] font-semibold tracking-tight text-[#111827]">
                         Search & Filters
                     </h2>
-                    <p className="mt-1 text-sm text-gray-500">
+                    <p className="mt-1 text-sm text-[#6B7280]">
                         Find notices by title, category or publication status.
                     </p>
                 </div>
@@ -274,13 +237,13 @@ export default function AdminNoticesPage() {
             </div>
 
             {/* Notice List */}
-            <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
-                <div className="border-b border-gray-100 px-5 py-5">
-                    <h2 className="font-bold text-gray-900">
+            <div className="overflow-hidden rounded-2xl border border-[#E8E5F6] bg-white shadow-[0_1px_2px_rgba(17,24,39,0.04),0_24px_50px_-40px_rgba(55,48,163,0.4)]">
+                <div className="border-b border-[#ECEAF7] px-5 py-5 sm:px-6">
+                    <h2 className="text-[17px] font-semibold tracking-tight text-[#111827]">
                         All Notices
                     </h2>
-                    <p className="mt-1 text-sm text-gray-500">
-                        Manage your school's announcements.
+                    <p className="mt-1 text-sm text-[#6B7280]">
+                        Manage your school&apos;s announcements.
                     </p>
                 </div>
 
@@ -290,13 +253,13 @@ export default function AdminNoticesPage() {
                     </div>
                 ) : notices.length === 0 ? (
                     <div className="px-5 py-16 text-center">
-                        <FileText className="mx-auto h-10 w-10 text-gray-300" />
+                        <FileText className="mx-auto h-10 w-10 text-indigo-200" />
 
-                        <h3 className="mt-4 font-semibold text-gray-800">
+                        <h3 className="mt-4 font-semibold text-[#111827]">
                             No Notices Found
                         </h3>
 
-                        <p className="mt-2 text-sm text-gray-500">
+                        <p className="mt-2 text-sm text-[#6B7280]">
                             Create a new notice or change your filters.
                         </p>
 
@@ -309,11 +272,11 @@ export default function AdminNoticesPage() {
                         </Link>
                     </div>
                 ) : (
-                    <div className="divide-y divide-gray-100">
+                    <div className="divide-y divide-[#F1EFFA]">
                         {notices.map((notice) => (
                             <div
                                 key={notice.noticeId}
-                                className="flex flex-col gap-4 px-5 py-5 transition hover:bg-[#F8F7FF] sm:flex-row sm:items-center sm:justify-between"
+                                className="flex flex-col gap-4 px-5 py-5 transition hover:bg-[#FBFAFF] sm:flex-row sm:items-center sm:justify-between sm:px-6"
                             >
                                 <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">

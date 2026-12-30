@@ -119,7 +119,7 @@ const NotificationItem = ({
       className={`group relative flex gap-2 px-3 py-3 transition-colors sm:gap-3 sm:px-4 ${
         isUnread
           ? "bg-indigo-50/60 hover:bg-indigo-50"
-          : "bg-white hover:bg-gray-50"
+          : "bg-white hover:bg-[#FBFAFF]"
       }`}
     >
       <Link

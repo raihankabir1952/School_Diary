@@ -343,9 +343,9 @@ const NotificationDropdown = ({
       id={id}
       role="dialog"
       aria-label="Notifications"
-      className={`flex flex-col overflow-hidden rounded-2xl border border-indigo-100 bg-white shadow-2xl shadow-indigo-200/40 ${className}`}
+      className={`flex flex-col overflow-hidden rounded-2xl border border-[#E8E5F6] bg-white shadow-[0_24px_60px_-24px_rgba(17,24,39,0.28)] ${className}`}
     >
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-100 bg-gradient-to-r from-indigo-50/80 to-white px-4 py-3">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#ECEAF7] bg-[#FBFAFF] px-4 py-3.5">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <h2 className="text-sm font-bold text-[#1F2937]">Notifications</h2>
@@ -455,7 +455,7 @@ const NotificationDropdown = ({
       </div>
 
       {!loading && !error && notifications.length > 0 && (
-        <div className="shrink-0 border-t border-indigo-100 bg-indigo-50/30 px-3 py-2">
+        <div className="shrink-0 border-t border-[#ECEAF7] bg-[#FBFAFF] px-3 py-2">
           {hasMore ? (
             <button
               type="button"

@@ -12,7 +12,7 @@ import {
     Search,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard } from "@/components/dashboard/widgets";
 import DownloadMarksheetButton from "@/components/dashboard/DownloadMarksheetButton";
 
 const API_URL =
@@ -192,32 +192,27 @@ export default function ResultsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                    <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-                        Results
-                    </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                        Review marks, run the result workflow and publish
-                        results per class and section.
-                    </p>
-                </div>
-
-                <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap">
-                    <Link
-                        href="/dashboard/results/grading"
-                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
-                    >
-                        Grading Configuration
-                    </Link>
-                    <Link
-                        href="/dashboard/results/edit-requests"
-                        className={`${secondaryButtonClassName} w-full sm:w-auto`}
-                    >
-                        Edit Requests
-                    </Link>
-                </div>
-            </div>
+            <PageHeader
+                eyebrow="Academics"
+                title="Results"
+                subtitle="Review marks, run the result workflow and publish results per class and section."
+                actions={
+                    <>
+                        <Link
+                            href="/dashboard/results/grading"
+                            className={`${secondaryButtonClassName} w-full sm:w-auto`}
+                        >
+                            Grading Configuration
+                        </Link>
+                        <Link
+                            href="/dashboard/results/edit-requests"
+                            className={`${secondaryButtonClassName} w-full sm:w-auto`}
+                        >
+                            Edit Requests
+                        </Link>
+                    </>
+                }
+            />
 
             <SectionCard title="Exams" subtitle="Select an exam to manage its results.">
                 <form

@@ -13,7 +13,7 @@ import {
     Search,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -196,14 +196,11 @@ export default function ClassSubjectsOverviewPage() {
     return (
         <div className="space-y-6">
             {/* Page Header */}
-            <div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-                    Class-wise Subject Overview
-                </h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                    See which subjects are assigned to each class at a glance.
-                </p>
-            </div>
+            <PageHeader
+                eyebrow="Academics"
+                title="Class-wise Subject Overview"
+                subtitle="See which subjects are assigned to each class at a glance."
+            />
 
             {/* Search & Filters */}
             <SectionCard

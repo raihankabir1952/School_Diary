@@ -25,7 +25,7 @@ import {
     Users,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -178,8 +178,8 @@ export default function AdminStudentRegistrationPage() {
     // Load sections for the selected class
     useEffect(() => {
         if (!selectedClassId) {
-            setSections([]);
-            return;
+            const timer = setTimeout(() => setSections([]), 0);
+            return () => clearTimeout(timer);
         }
 
         let cancelled = false;
@@ -457,15 +457,12 @@ export default function AdminStudentRegistrationPage() {
     return (
         <div className="space-y-6">
             {/* Page Header */}
-            <div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-                    Register New Student
-                </h2>
-
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                    Create a student login account and record the initial payment information.
-                </p>
-            </div>
+            <PageHeader
+                eyebrow="People"
+                title="Register New Student"
+                subtitle="Create a student login account and record the initial payment information."
+                icon={GraduationCap}
+            />
 
             {/* Registration Success */}
             {successInfo && (
@@ -638,7 +635,7 @@ export default function AdminStudentRegistrationPage() {
                             </div>
 
                             <p className="mt-1 text-xs text-gray-500">
-                                Password must be at least 8 characters. This will be the student's login password.
+                                Password must be at least 8 characters. This will be the student&apos;s login password.
                             </p>
                         </FormField>
                     </div>

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { PageHeader } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -111,22 +112,22 @@ Temporary Password: ${successInfo.temporaryPassword}`;
   if (successInfo) {
     return (
       <div className="mx-auto max-w-2xl space-y-6">
-        <div className="rounded-2xl border border-green-200 bg-green-50 p-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-            <CheckCircle2 className="h-9 w-9 text-green-600" />
+        <div className="rounded-2xl border border-emerald-100 bg-white p-8 text-center shadow-[0_1px_2px_rgba(17,24,39,0.04),0_24px_50px_-40px_rgba(55,48,163,0.4)]">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 ring-1 ring-inset ring-emerald-100">
+            <CheckCircle2 className="h-9 w-9 text-emerald-600" />
           </div>
 
-          <h1 className="text-2xl font-bold text-gray-900">
+          <h1 className="text-2xl font-semibold tracking-tight text-[#111827]">
             Coordinator Created Successfully!
           </h1>
 
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-[#6B7280]">
             The Activity Coordinator account is ready.
           </p>
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-6">
-          <h2 className="mb-5 font-semibold text-gray-900">
+        <div className="rounded-2xl border border-[#E8E5F6] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_24px_50px_-40px_rgba(55,48,163,0.4)]">
+          <h2 className="mb-5 text-[17px] font-semibold tracking-tight text-[#111827]">
             Coordinator Login Information
           </h2>
 
@@ -171,7 +172,7 @@ Temporary Password: ${successInfo.temporaryPassword}`;
 
         <button
           onClick={() => setSuccessInfo(null)}
-          className="w-full rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800"
+          className="w-full rounded-xl bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_rgba(55,48,163,0.65)] transition hover:bg-[#2E2A8B]"
         >
           Register Another Coordinator
         </button>
@@ -181,27 +182,26 @@ Temporary Password: ${successInfo.temporaryPassword}`;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <div>
+      <div className="space-y-4">
         <Link
           href="/dashboard"
-          className="mb-4 inline-flex items-center gap-2 text-sm text-gray-500 hover:text-indigo-700"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#6B7280] transition hover:text-[#3730A3]"
         >
           <ArrowLeft size={16} />
           Back to Dashboard
         </Link>
 
-        <h1 className="text-2xl font-bold text-gray-900">
-          Add Activity Coordinator
-        </h1>
-
-        <p className="mt-1 text-sm text-gray-500">
-          Create an account for managing school activities.
-        </p>
+        <PageHeader
+          eyebrow="People"
+          title="Add Activity Coordinator"
+          subtitle="Create an account for managing school activities."
+          icon={UserPlus}
+        />
       </div>
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm"
+        className="space-y-6 rounded-2xl border border-[#E8E5F6] bg-white p-6 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_24px_50px_-40px_rgba(55,48,163,0.4)] sm:p-7"
       >
         <div>
           <label className="mb-2 block text-sm font-medium text-gray-700">
@@ -257,11 +257,11 @@ Temporary Password: ${successInfo.temporaryPassword}`;
           </p>
         </div>
 
-        <div className="rounded-xl bg-indigo-50 p-4">
-          <p className="text-sm font-medium text-indigo-900">
+        <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-4">
+          <p className="text-sm font-semibold text-[#2E2A8B]">
             Account Information
           </p>
-          <p className="mt-1 text-sm text-indigo-700">
+          <p className="mt-1 text-sm leading-relaxed text-indigo-700/80">
             Login Email will be generated automatically.
             The account role will be ACTIVITY_COORDINATOR.
           </p>
@@ -270,7 +270,7 @@ Temporary Password: ${successInfo.temporaryPassword}`;
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_rgba(55,48,163,0.65)] transition hover:bg-[#2E2A8B] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? (
             <>

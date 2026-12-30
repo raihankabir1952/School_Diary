@@ -15,7 +15,7 @@ import {
     Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard, StatCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard, StatCard } from "@/components/dashboard/widgets";
 import { sortPaymentHistoryNewestFirst } from "@/lib/payment-history";
 
 const API_URL =
@@ -288,14 +288,12 @@ export default function AdminPaymentCollectionPage() {
     return (
         <div className="space-y-6">
             {/* Page Header */}
-            <div>
-                <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-                    Payment Collection
-                </h2>
-                <p className="mt-2 text-sm text-gray-500 sm:text-base">
-                    Search a student and record a manual payment received from them.
-                </p>
-            </div>
+            <PageHeader
+                eyebrow="Finance"
+                title="Payment Collection"
+                subtitle="Search a student and record a manual payment received from them."
+                icon={Banknote}
+            />
 
             {/* Student Search */}
             <SectionCard

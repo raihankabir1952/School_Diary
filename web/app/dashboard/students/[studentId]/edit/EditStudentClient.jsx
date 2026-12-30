@@ -614,11 +614,14 @@ export default function EditStudentClient() {
                     Back to Student Details
                 </Link>
 
-                <h2 className="mt-4 text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
+                <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5B54B3]">
+                    People
+                </p>
+                <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] sm:text-[30px] sm:leading-tight">
                     Edit Student
                 </h2>
 
-                <p className="mt-1.5 break-words text-sm leading-relaxed text-gray-500 sm:text-base">
+                <p className="mt-1.5 break-words text-sm leading-relaxed text-[#6B7280] sm:text-base">
                     Update {student.name}&apos;s information. Payment details
                     are managed separately from Payment Collection.
                 </p>

@@ -15,7 +15,7 @@ import {
     X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -308,12 +308,12 @@ export default function SubjectsPage() {
     return (
         <div className="space-y-6">
             {/* Page Header */}
-            <div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">Subjects</h2>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                    Manage subjects and assign them to classes.
-                </p>
-            </div>
+            <PageHeader
+                eyebrow="Academics"
+                title="Subjects"
+                subtitle="Manage subjects and assign them to classes."
+                icon={BookOpen}
+            />
 
             {/* Create / Edit Form */}
             <SectionCard

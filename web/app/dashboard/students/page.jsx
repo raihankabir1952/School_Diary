@@ -15,7 +15,12 @@ import {
     Users,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard } from "@/components/dashboard/widgets";
+import AdminAvatar from "@/components/dashboard/AdminAvatar";
+import {
+    fetchAdminUserImageLookup,
+    findAdminUserImage,
+} from "@/components/dashboard/admin-user-images";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -35,17 +40,9 @@ const accountStatusStyles = {
     INACTIVE: "bg-red-100 text-red-700",
 };
 
-// Student Initials (avatar fallback)
-const getInitials = (name = "") =>
-    name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0).toUpperCase())
-        .join("") || "?";
-
 export default function AllStudentsPage() {
     const [students, setStudents] = useState([]);
+    const [userImageLookup, setUserImageLookup] = useState(null);
     const [pagination, setPagination] = useState({
         page: 1,
         limit: 10,
@@ -67,6 +64,23 @@ export default function AllStudentsPage() {
 
     const hasActiveFilters =
         appliedSearch || classFilter || sectionFilter || statusFilter;
+
+    // Resolve profile photos uploaded from the Student profile page (stored on
+    // the Better Auth user record) as a fallback for this Admin list.
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadUserImages = async () => {
+            const lookup = await fetchAdminUserImageLookup();
+            if (!cancelled) setUserImageLookup(lookup);
+        };
+
+        loadUserImages();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     // Fetch students (server-side search, filters, and pagination)
     useEffect(() => {
@@ -146,23 +160,21 @@ export default function AllStudentsPage() {
     return (
         <div className="space-y-6">
             {/* Page Header */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                    <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-                        All Students
-                    </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                        View, search, and manage student records.
-                    </p>
-                </div>
-                <Link
-                    href="/dashboard/students/add"
-                    className={`${primaryButtonClassName} w-full sm:w-auto`}
-                >
-                    <Plus className="h-4 w-4" />
-                    Add New Student
-                </Link>
-            </div>
+            <PageHeader
+                eyebrow="People"
+                title="All Students"
+                subtitle="View, search, and manage student records."
+                icon={Users}
+                actions={
+                    <Link
+                        href="/dashboard/students/add"
+                        className={`${primaryButtonClassName} w-full sm:w-auto`}
+                    >
+                        <Plus className="h-4 w-4" />
+                        Add New Student
+                    </Link>
+                }
+            />
 
             {/* Search & Filters */}
             <SectionCard title="Search & Filters" subtitle="Filter students by name, ID, class, section, or status.">
@@ -328,17 +340,19 @@ export default function AllStudentsPage() {
                                         >
                                             <td className="px-4 py-3 align-middle">
                                                 <div className="flex items-center gap-3">
-                                                    {student.image ? (
-                                                        <img
-                                                            src={student.image}
-                                                            alt={student.name}
-                                                            className="h-10 w-10 shrink-0 rounded-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-[#3730A3]">
-                                                            {getInitials(student.name)}
-                                                        </div>
-                                                    )}
+                                                    <AdminAvatar
+                                                        src={
+                                                            student.image ||
+                                                            findAdminUserImage(userImageLookup, {
+                                                                name: student.name,
+                                                                roles: ["STUDENT"],
+                                                            })
+                                                        }
+                                                        name={student.name}
+                                                        alt={student.name || "Student"}
+                                                        size="sm"
+                                                        tone="indigo"
+                                                    />
                                                     <span className="break-words font-medium text-gray-800">
                                                         {student.name || "Not provided"}
                                                     </span>

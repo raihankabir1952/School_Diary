@@ -351,10 +351,13 @@ export default function GradingConfigurationPage() {
                         <Award size={27} />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5B54B3]">
+                            Academics
+                        </p>
+                        <h2 className="mt-1 text-2xl font-semibold tracking-tight text-[#111827] sm:text-[30px] sm:leading-tight">
                             Grading Configuration
                         </h2>
-                        <p className="mt-1 text-sm text-gray-500">
+                        <p className="mt-1 text-sm text-[#6B7280]">
                             Academic-year-wise grade ranges. Published results
                             keep a snapshot of the configuration used at
                             finalization.

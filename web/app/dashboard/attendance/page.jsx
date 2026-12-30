@@ -19,7 +19,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined"
@@ -510,35 +510,26 @@ export default function AdminAttendancePage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-        <div className="flex items-start gap-3">
-          <div className="shrink-0 rounded-xl bg-indigo-100 p-3 text-[#3730A3]">
-            <ClipboardCheck size={24} />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-              Attendance
-            </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-              View attendance records, student history, and correct marked
-              attendance.
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={refreshAll}
-          disabled={loading || summaryLoading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] shadow-sm transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
-        >
-          <RefreshCw
-            size={16}
-            className={loading || summaryLoading ? "animate-spin" : ""}
-          />
-          Refresh
-        </button>
-      </div>
+      <PageHeader
+        eyebrow="Academics"
+        title="Attendance"
+        subtitle="View attendance records, student history, and correct marked attendance."
+        icon={ClipboardCheck}
+        actions={
+          <button
+            type="button"
+            onClick={refreshAll}
+            disabled={loading || summaryLoading}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-100 bg-white px-4 py-2.5 text-sm font-semibold text-[#3730A3] shadow-sm transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+          >
+            <RefreshCw
+              size={16}
+              className={loading || summaryLoading ? "animate-spin" : ""}
+            />
+            Refresh
+          </button>
+        }
+      />
 
       {/* Summary Statistics */}
       <section className="space-y-4">

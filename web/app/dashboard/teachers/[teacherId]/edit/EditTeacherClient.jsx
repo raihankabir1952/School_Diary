@@ -569,10 +569,13 @@ export default function EditTeacherClient() {
                     <ArrowLeft size={16} />
                     Back to Teacher Details
                 </Link>
-                <h2 className="mt-4 text-2xl font-bold text-gray-900 sm:text-3xl">
+                <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5B54B3]">
+                    People
+                </p>
+                <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-[#111827] sm:text-[30px] sm:leading-tight">
                     Edit Teacher
                 </h2>
-                <p className="mt-2 text-sm text-gray-500 sm:text-base">
+                <p className="mt-1.5 text-sm text-[#6B7280] sm:text-base">
                     Update {teacher.name}&apos;s information. Account status is managed from
                     the teacher details page.
                 </p>

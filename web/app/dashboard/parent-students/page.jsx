@@ -16,7 +16,12 @@ import {
     X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard } from "@/components/dashboard/widgets";
+import AdminAvatar from "@/components/dashboard/AdminAvatar";
+import {
+    fetchAdminUserImageLookup,
+    findAdminUserImage,
+} from "@/components/dashboard/admin-user-images";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -24,18 +29,10 @@ const API_URL =
 const inputClassName =
     "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
 
-// Student Initials (avatar fallback)
-const getInitials = (name = "") =>
-    name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0).toUpperCase())
-        .join("") || "?";
-
 export default function ParentStudentsPage() {
     // Parent accounts list
     const [parents, setParents] = useState([]);
+    const [userImageLookup, setUserImageLookup] = useState(null);
     const [parentPagination, setParentPagination] = useState({
         page: 1,
         limit: 10,
@@ -74,6 +71,23 @@ export default function ParentStudentsPage() {
     });
     const [creating, setCreating] = useState(false);
     const [createdAccount, setCreatedAccount] = useState(null);
+
+    // Resolve profile photos uploaded from Student profile pages (stored on the
+    // Better Auth user record) as a fallback for linked/searched students.
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadUserImages = async () => {
+            const lookup = await fetchAdminUserImageLookup();
+            if (!cancelled) setUserImageLookup(lookup);
+        };
+
+        loadUserImages();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     // Fetch parent accounts (server-side search + pagination)
     useEffect(() => {
@@ -365,25 +379,22 @@ export default function ParentStudentsPage() {
     return (
         <div className="space-y-6">
             {/* Page Header */}
-            <div className="flex flex-wrap items-start justify-between gap-4">
-                <div>
-                    <h2 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-                        Parent – Student Links
-                    </h2>
-                    <p className="mt-2 text-sm text-gray-500 sm:text-base">
-                        Link student records to parent accounts. Only administrators can
-                        manage these relationships.
-                    </p>
-                </div>
-                <button
-                    type="button"
-                    onClick={() => setShowCreateForm((value) => !value)}
-                    className="flex items-center gap-2 rounded-lg bg-[#3730A3] px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-800"
-                >
-                    <UserPlus className="h-4 w-4" />
-                    {showCreateForm ? "Close" : "Create Parent Account"}
-                </button>
-            </div>
+            <PageHeader
+                eyebrow="People"
+                title="Parent – Student Links"
+                subtitle="Link student records to parent accounts. Only administrators can manage these relationships."
+                icon={Link2}
+                actions={
+                    <button
+                        type="button"
+                        onClick={() => setShowCreateForm((value) => !value)}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#3730A3] px-4 py-2.5 text-sm font-semibold text-white shadow-[0_10px_24px_-14px_rgba(55,48,163,0.65)] transition hover:bg-[#2E2A8B] sm:w-auto"
+                    >
+                        <UserPlus className="h-4 w-4" />
+                        {showCreateForm ? "Close" : "Create Parent Account"}
+                    </button>
+                }
+            />
 
             {/* Create Parent Account */}
             {showCreateForm && (
@@ -567,15 +578,13 @@ export default function ParentStudentsPage() {
                                                     : "border-indigo-100 bg-white hover:bg-indigo-50"
                                             }`}
                                         >
-                                            <span
-                                                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                                                    isSelected
-                                                        ? "bg-[#3730A3] text-white"
-                                                        : "bg-indigo-100 text-[#3730A3]"
-                                                }`}
-                                            >
-                                                {getInitials(parent.name)}
-                                            </span>
+                                            <AdminAvatar
+                                                src={parent.image}
+                                                name={parent.name}
+                                                alt={parent.name || "Parent"}
+                                                size="sm"
+                                                tone={isSelected ? "indigoSolid" : "indigo"}
+                                            />
                                             <span className="min-w-0 flex-1">
                                                 <span className="block truncate text-sm font-semibold text-[#1F2937]">
                                                     {parent.name || "Unnamed parent"}
@@ -661,9 +670,13 @@ export default function ParentStudentsPage() {
                             <div className="rounded-2xl border border-[#3730A3] bg-white p-5 shadow-sm">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div className="flex items-center gap-3">
-                                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#3730A3] text-sm font-bold text-white">
-                                            {getInitials(selectedParent.name)}
-                                        </span>
+                                        <AdminAvatar
+                                            src={selectedParent.image}
+                                            name={selectedParent.name}
+                                            alt={selectedParent.name || "Parent"}
+                                            size="md"
+                                            tone="indigoSolid"
+                                        />
                                         <div>
                                             <h3 className="text-lg font-bold text-[#1F2937]">
                                                 {selectedParent.name || "Unnamed parent"}
@@ -742,17 +755,19 @@ export default function ParentStudentsPage() {
                                                     >
                                                         <td className="py-3 pr-4">
                                                             <div className="flex items-center gap-3">
-                                                                {student.image ? (
-                                                                    <img
-                                                                        src={student.image}
-                                                                        alt={student.name}
-                                                                        className="h-10 w-10 shrink-0 rounded-full object-cover"
-                                                                    />
-                                                                ) : (
-                                                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-sm font-bold text-[#3730A3]">
-                                                                        {getInitials(student.name)}
-                                                                    </div>
-                                                                )}
+                                                                <AdminAvatar
+                                                                    src={
+                                                                        student.image ||
+                                                                        findAdminUserImage(userImageLookup, {
+                                                                            name: student.name,
+                                                                            roles: ["STUDENT"],
+                                                                        })
+                                                                    }
+                                                                    name={student.name}
+                                                                    alt={student.name || "Student"}
+                                                                    size="sm"
+                                                                    tone="indigo"
+                                                                />
                                                                 <div>
                                                                     <p className="font-medium text-gray-800">
                                                                         {student.name || "Not provided"}
@@ -852,9 +867,19 @@ export default function ParentStudentsPage() {
                                                         className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-50 bg-[#F8F7FF] px-4 py-3"
                                                     >
                                                         <div className="flex min-w-0 items-center gap-3">
-                                                            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-[#3730A3]">
-                                                                {getInitials(student.name)}
-                                                            </span>
+                                                            <AdminAvatar
+                                                                src={
+                                                                    student.image ||
+                                                                    findAdminUserImage(userImageLookup, {
+                                                                        name: student.name,
+                                                                        roles: ["STUDENT"],
+                                                                    })
+                                                                }
+                                                                name={student.name}
+                                                                alt={student.name || "Student"}
+                                                                size="xs"
+                                                                tone="indigo"
+                                                            />
                                                             <div className="min-w-0">
                                                                 <p className="truncate text-sm font-semibold text-gray-800">
                                                                     {student.name}

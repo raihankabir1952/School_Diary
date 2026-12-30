@@ -24,7 +24,7 @@ import {
     Users,
 } from "lucide-react";
 import { toast } from "sonner";
-import { SectionCard } from "@/components/dashboard/widgets";
+import { PageHeader, SectionCard } from "@/components/dashboard/widgets";
 import SubjectMultiSelect from "@/components/dashboard/SubjectMultiSelect";
 
 const API_URL =
@@ -426,14 +426,12 @@ export default function AddTeacherPage() {
 
     return (
         <div className="space-y-6">
-            <div>
-                <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-                    Add New Teacher
-                </h1>
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                    Create a teacher profile and assign academic responsibilities.
-                </p>
-            </div>
+            <PageHeader
+                eyebrow="People"
+                title="Add New Teacher"
+                subtitle="Create a teacher profile and assign academic responsibilities."
+                icon={School}
+            />
 
             <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Personal Information */}

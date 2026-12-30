@@ -11,10 +11,14 @@ import {
     Loader2,
     Pencil,
     ShieldCheck,
-    User,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import AdminAvatar from "@/components/dashboard/AdminAvatar";
+import {
+    fetchAdminUserImageLookup,
+    findAdminUserImage,
+} from "@/components/dashboard/admin-user-images";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -64,6 +68,24 @@ export default function TeacherDetailsClient() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+    const [userImageLookup, setUserImageLookup] = useState(null);
+
+    // Profile photos uploaded from the Teacher profile page live on the Better
+    // Auth user record; resolve that image as a fallback for Admin details.
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadUserImages = async () => {
+            const lookup = await fetchAdminUserImageLookup();
+            if (!cancelled) setUserImageLookup(lookup);
+        };
+
+        loadUserImages();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     useEffect(() => {
         if (!teacherId) return;
@@ -180,6 +202,13 @@ export default function TeacherDetailsClient() {
     }
 
     const isActive = teacher.accountStatus === "ACTIVE";
+    const teacherImage =
+        teacher.image ||
+        findAdminUserImage(userImageLookup, {
+            email: teacher.loginEmail,
+            name: teacher.name,
+            roles: ["TEACHER"],
+        });
 
     return (
         <div className="space-y-6">
@@ -195,19 +224,19 @@ export default function TeacherDetailsClient() {
 
                 <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
                     <div className="flex min-w-0 items-center gap-4">
-                        {teacher.image ? (
-                            <img
-                                src={teacher.image}
-                                alt={teacher.name}
-                                className="h-16 w-16 shrink-0 rounded-full border-2 border-indigo-100 object-cover"
-                            />
-                        ) : (
-                            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-                                <User className="h-8 w-8" />
-                            </div>
-                        )}
+                        <AdminAvatar
+                            src={teacherImage}
+                            name={teacher.name}
+                            alt={teacher.name || "Teacher"}
+                            size="lg"
+                            tone="amber"
+                            className="border-2 border-indigo-100"
+                        />
                         <div className="min-w-0">
-                            <h2 className="break-words text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5B54B3]">
+                                Teacher profile
+                            </p>
+                            <h2 className="mt-1 break-words text-2xl font-semibold tracking-tight text-[#111827] sm:text-[30px] sm:leading-tight">
                                 {teacher.name || "Not provided"}
                             </h2>
                             <p className="mt-1.5 break-words text-sm leading-relaxed text-gray-500">

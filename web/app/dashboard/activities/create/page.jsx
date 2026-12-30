@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { uploadImage } from "@/lib/uploadImage";
+import { PageHeader } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined"
@@ -249,35 +250,21 @@ const CreateActivityPage = () => {
   return (
     <div className="mx-auto max-w-5xl space-y-7">
       {/* Header */}
-      <div>
+      <div className="space-y-4">
         <Link
           href="/dashboard/activities"
-          className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-indigo-600"
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#6B7280] transition hover:text-[#3730A3]"
         >
           <ArrowLeft size={17} />
           Back to Activities
         </Link>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
-              <CalendarPlus size={27} />
-            </div>
-
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900">
-                Create Activity
-              </h1>
-              <p className="mt-1 text-sm text-gray-500">
-                Create and organize a new school activity or event.
-              </p>
-            </div>
-          </div>
-
-          <div className="w-fit rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-600">
-            ADMIN PANEL
-          </div>
-        </div>
+        <PageHeader
+          eyebrow="School life"
+          title="Create Activity"
+          subtitle="Create and organize a new school activity or event."
+          icon={CalendarPlus}
+        />
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">

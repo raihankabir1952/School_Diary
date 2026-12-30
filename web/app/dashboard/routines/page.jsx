@@ -16,7 +16,7 @@ import {
     UserRound,
 } from "lucide-react";
 import { toast } from "sonner";
-import { SectionCard } from "@/components/dashboard/widgets";
+import { PageHeader, SectionCard } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -611,15 +611,11 @@ export default function RoutinesPage() {
         <div className="space-y-6">
             {/* Page Header */}
 
-            <div>
-                <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-                    Class Routine
-                </h2>
-
-                <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                    Manage weekly class schedules for students.
-                </p>
-            </div>
+            <PageHeader
+                eyebrow="Academics"
+                title="Class Routine"
+                subtitle="Manage weekly class schedules for students."
+            />
 
             {/* Create / Edit Form */}
 

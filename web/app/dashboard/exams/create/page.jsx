@@ -216,24 +216,20 @@ const CreateExamPage = () => {
                     Back to Exams
                 </Link>
 
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="rounded-2xl border border-[#E8E5F6] bg-white px-5 py-6 shadow-[0_1px_2px_rgba(17,24,39,0.04),0_24px_50px_-40px_rgba(55,48,163,0.45)] sm:px-7 sm:py-7">
                     <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-[#3730A3] sm:h-14 sm:w-14">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-[#3730A3] sm:h-14 sm:w-14">
                             <ClipboardList size={27} />
                         </div>
                         <div className="min-w-0">
-                            <h1 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
+                            <h1 className="text-2xl font-semibold tracking-tight text-[#111827] sm:text-[30px] sm:leading-tight">
                                 Create Exam
                             </h1>
-                            <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
+                            <p className="mt-1.5 text-sm leading-relaxed text-[#6B7280] sm:text-base">
                                 Create one exam across multiple classes and
                                 sections.
                             </p>
                         </div>
-                    </div>
-
-                    <div className="w-fit rounded-full border border-indigo-100 bg-indigo-50 px-4 py-2 text-xs font-semibold text-[#3730A3]">
-                        ADMIN PANEL
                     </div>
                 </div>
             </div>

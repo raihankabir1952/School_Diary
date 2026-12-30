@@ -15,7 +15,12 @@ import {
     Search,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard } from "@/components/dashboard/widgets";
+import AdminAvatar from "@/components/dashboard/AdminAvatar";
+import {
+    fetchAdminUserImageLookup,
+    findAdminUserImage,
+} from "@/components/dashboard/admin-user-images";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -35,20 +40,12 @@ const accountStatusStyles = {
     INACTIVE: "bg-red-100 text-red-700",
 };
 
-// Teacher Initials (avatar fallback)
-const getInitials = (name = "") =>
-    name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((part) => part.charAt(0).toUpperCase())
-        .join("") || "?";
-
 const joinList = (values) =>
     Array.isArray(values) && values.length > 0 ? values.join(", ") : "—";
 
 export default function AllTeachersPage() {
     const [teachers, setTeachers] = useState([]);
+    const [userImageLookup, setUserImageLookup] = useState(null);
     const [pagination, setPagination] = useState({
         page: 1,
         limit: 10,
@@ -75,6 +72,23 @@ export default function AllTeachersPage() {
 
     const hasActiveFilters =
         appliedSearch || designationFilter || classFilter || sectionFilter || statusFilter;
+
+    // Resolve profile photos uploaded from the Teacher profile page (stored on
+    // the Better Auth user record) as a fallback for this Admin list.
+    useEffect(() => {
+        let cancelled = false;
+
+        const loadUserImages = async () => {
+            const lookup = await fetchAdminUserImageLookup();
+            if (!cancelled) setUserImageLookup(lookup);
+        };
+
+        loadUserImages();
+
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     // Fetch teachers (server-side search, filters, and pagination)
     useEffect(() => {
@@ -156,23 +170,21 @@ export default function AllTeachersPage() {
     return (
         <div className="space-y-6">
             {/* Page Header */}
-            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                    <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-                        All Teachers
-                    </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                        View, search, and manage teacher records.
-                    </p>
-                </div>
-                <Link
-                    href="/dashboard/teachers/add"
-                    className={`${primaryButtonClassName} w-full sm:w-auto`}
-                >
-                    <Plus className="h-4 w-4" />
-                    Add New Teacher
-                </Link>
-            </div>
+            <PageHeader
+                eyebrow="People"
+                title="All Teachers"
+                subtitle="View, search, and manage teacher records."
+                icon={School}
+                actions={
+                    <Link
+                        href="/dashboard/teachers/add"
+                        className={`${primaryButtonClassName} w-full sm:w-auto`}
+                    >
+                        <Plus className="h-4 w-4" />
+                        Add New Teacher
+                    </Link>
+                }
+            />
 
             {/* Search & Filters */}
             <SectionCard title="Search & Filters" subtitle="Filter teachers by name, ID, designation, class, section, or status.">
@@ -352,17 +364,19 @@ export default function AllTeachersPage() {
                                         >
                                             <td className="px-4 py-3 align-middle">
                                                 <div className="flex items-center gap-3">
-                                                    {teacher.image ? (
-                                                        <img
-                                                            src={teacher.image}
-                                                            alt={teacher.name}
-                                                            className="h-10 w-10 shrink-0 rounded-full object-cover"
-                                                        />
-                                                    ) : (
-                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-700">
-                                                            {getInitials(teacher.name)}
-                                                        </div>
-                                                    )}
+                                                    <AdminAvatar
+                                                        src={
+                                                            teacher.image ||
+                                                            findAdminUserImage(userImageLookup, {
+                                                                name: teacher.name,
+                                                                roles: ["TEACHER"],
+                                                            })
+                                                        }
+                                                        name={teacher.name}
+                                                        alt={teacher.name || "Teacher"}
+                                                        size="sm"
+                                                        tone="amber"
+                                                    />
                                                     <span className="break-words font-medium text-gray-800">
                                                         {teacher.name || "Not provided"}
                                                     </span>

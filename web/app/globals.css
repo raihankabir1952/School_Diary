@@ -252,6 +252,263 @@ body {
   }
 }
 
+/* ==========================================================================
+   Admin Dashboard design system
+   Shared visual language for every /dashboard route. Functionality lives in
+   the pages; these rules only refine surface, controls, tables and rhythm.
+   ========================================================================== */
+
+:root {
+  --admin-primary: #3730a3;
+  --admin-primary-strong: #2e2a8b;
+  --admin-bg: #f8f7ff;
+  --admin-surface: #ffffff;
+  --admin-text: #111827;
+  --admin-muted: #6b7280;
+  --admin-border: #e8e5f6;
+  --admin-border-strong: #d9d4ee;
+}
+
+.admin-shell {
+  background-color: var(--admin-bg);
+}
+
+.admin-main {
+  isolation: isolate;
+}
+
+.admin-ui {
+  position: relative;
+  color: var(--admin-text);
+}
+
+.admin-ui > * {
+  animation: admin-page-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes admin-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.admin-ui :is(h1, h2, h3, h4) {
+  letter-spacing: -0.022em;
+}
+
+/* Inputs, selects and textareas: unify controls across older and newer pages
+   without touching spacing utilities such as pl-11 used by search fields. */
+.admin-ui
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="file"]
+      ):not([type="color"]),
+    select,
+    textarea
+  ) {
+  border-color: var(--admin-border-strong);
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  color: var(--admin-text);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.admin-ui
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="file"]
+      ):not([type="color"]),
+    select,
+    textarea
+  ):hover:not(:disabled):not(:read-only) {
+  border-color: #c4beea;
+}
+
+.admin-ui
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="file"]
+      ):not([type="color"]),
+    select,
+    textarea
+  ):focus {
+  border-color: var(--admin-primary);
+  background-color: #ffffff;
+  box-shadow: 0 0 0 4px rgba(55, 48, 163, 0.1);
+}
+
+.admin-ui
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="file"]
+      ):not([type="color"]),
+    select,
+    textarea
+  ):disabled,
+.admin-ui
+  :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not(
+        [type="file"]
+      ):not([type="color"]),
+    select,
+    textarea
+  ):read-only {
+  background-color: #f8f7ff;
+  color: #4b5563;
+}
+
+.admin-ui input::placeholder,
+.admin-ui textarea::placeholder {
+  color: #9ca3af;
+}
+
+.admin-ui input[type="checkbox"],
+.admin-ui input[type="radio"] {
+  accent-color: var(--admin-primary);
+}
+
+.admin-ui label {
+  color: #374151;
+}
+
+/* Primary buttons and links */
+.admin-ui :is(button, a)[class~="bg-[#3730A3]"],
+.admin-ui :is(button, a)[class~="bg-indigo-600"],
+.admin-ui :is(button, a)[class~="bg-indigo-700"] {
+  background-color: var(--admin-primary);
+  box-shadow:
+    0 1px 2px rgba(17, 24, 39, 0.08),
+    0 10px 24px -14px rgba(55, 48, 163, 0.55);
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.18s ease;
+}
+
+.admin-ui :is(button, a)[class~="bg-[#3730A3]"]:hover:not(:disabled),
+.admin-ui :is(button, a)[class~="bg-indigo-600"]:hover:not(:disabled),
+.admin-ui :is(button, a)[class~="bg-indigo-700"]:hover:not(:disabled) {
+  background-color: var(--admin-primary-strong);
+  box-shadow:
+    0 2px 4px rgba(17, 24, 39, 0.08),
+    0 14px 28px -14px rgba(55, 48, 163, 0.58);
+  transform: translateY(-1px);
+}
+
+.admin-ui :is(button, a)[class~="bg-[#3730A3]"]:active:not(:disabled),
+.admin-ui :is(button, a)[class~="bg-indigo-600"]:active:not(:disabled),
+.admin-ui :is(button, a)[class~="bg-indigo-700"]:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Secondary outline buttons and row action links */
+.admin-ui :is(button, a)[class~="bg-white"][class~="border-indigo-100"],
+.admin-ui :is(button, a)[class~="bg-white"][class~="border-gray-200"] {
+  border-color: #e2def3;
+  color: var(--admin-primary);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04);
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.admin-ui :is(button, a)[class~="bg-white"][class~="border-indigo-100"]:hover:not(:disabled),
+.admin-ui :is(button, a)[class~="bg-white"][class~="border-gray-200"]:hover:not(:disabled) {
+  border-color: #cbc4ec;
+  background-color: #f5f3ff;
+}
+
+/* Accessible focus rings for interactive elements */
+.admin-ui :is(button, a):focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+/* Surfaces */
+.admin-ui
+  .rounded-2xl.bg-white:not([class*="hover:"]):not([class*="shadow-xl"]):not(
+    [class*="shadow-2xl"]
+  ),
+.admin-ui
+  .rounded-3xl.bg-white:not([class*="hover:"]):not([class*="shadow-xl"]):not(
+    [class*="shadow-2xl"]
+  ) {
+  box-shadow:
+    0 1px 2px rgba(17, 24, 39, 0.04),
+    0 20px 45px -38px rgba(55, 48, 163, 0.45);
+}
+
+.admin-ui
+  .rounded-2xl.bg-white:not([class*="hover:"])[class*="border-indigo-100"],
+.admin-ui
+  .rounded-2xl.bg-white:not([class*="hover:"])[class*="border-gray-200"],
+.admin-ui
+  .rounded-3xl.bg-white:not([class*="hover:"])[class*="border-indigo-100"],
+.admin-ui
+  .rounded-3xl.bg-white:not([class*="hover:"])[class*="border-gray-200"] {
+  border-color: var(--admin-border);
+}
+
+.admin-ui [class*="border-dashed"] {
+  border-color: #d8d3ef;
+  background-color: #fcfbff;
+}
+
+/* Data tables */
+.admin-ui table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin-ui table thead {
+  background-color: #f8f7ff;
+}
+
+.admin-ui table thead th {
+  padding: 12px 16px;
+  border-bottom: 1px solid #ece9f8;
+  color: var(--admin-muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-ui table tbody td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1effa;
+}
+
+.admin-ui table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-ui table tbody tr {
+  transition: background-color 0.16s ease;
+}
+
+.admin-ui table tbody tr:hover {
+  background-color: rgba(248, 247, 255, 0.85);
+}
+
+.admin-ui .overflow-x-auto.rounded-xl[class*="border"],
+.admin-ui .overflow-x-auto.rounded-2xl[class*="border"] {
+  border-color: var(--admin-border);
+  box-shadow: 0 1px 2px rgba(17, 24, 39, 0.03);
+}
+
 /* Printable AI reports: print only the selected report, in readable colors. */
 @media print {
   @page {

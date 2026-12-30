@@ -15,7 +15,7 @@ import {
     Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { Badge, PageHeader, SectionCard } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -129,24 +129,20 @@ export default function ExamsPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                    <h2 className="text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
-                        Exams
-                    </h2>
-                    <p className="mt-1.5 text-sm leading-relaxed text-gray-500 sm:text-base">
-                        Create and manage term-based exams across multiple classes and
-                        sections.
-                    </p>
-                </div>
-                <Link
-                    href="/dashboard/exams/create"
-                    className={`${primaryButtonClassName} w-full sm:w-auto`}
-                >
-                    <Plus size={17} />
-                    Create Exam
-                </Link>
-            </div>
+            <PageHeader
+                eyebrow="Academics"
+                title="Exams"
+                subtitle="Create and manage term-based exams across multiple classes and sections."
+                actions={
+                    <Link
+                        href="/dashboard/exams/create"
+                        className={`${primaryButtonClassName} w-full sm:w-auto`}
+                    >
+                        <Plus size={17} />
+                        Create Exam
+                    </Link>
+                }
+            />
 
             <SectionCard
                 title="All Exams"

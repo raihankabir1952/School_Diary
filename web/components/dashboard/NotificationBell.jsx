@@ -249,9 +249,9 @@ const NotificationBellContent = ({ userId }) => {
         aria-expanded={isOpen}
         aria-controls={isOpen ? dropdownId : undefined}
         title={buttonLabel}
-        className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-indigo-100 bg-white text-[#3730A3] shadow-sm transition hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
+        className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E6E3F5] bg-white text-[#3730A3] shadow-[0_1px_2px_rgba(17,24,39,0.04)] transition hover:border-[#D5D0EF] hover:bg-[#F8F7FF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-200"
       >
-        <Bell size={20} strokeWidth={2.25} aria-hidden="true" />
+        <Bell size={20} strokeWidth={2.15} aria-hidden="true" />
 
         {unreadCount > 0 && (
           <span

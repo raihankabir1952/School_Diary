@@ -384,7 +384,7 @@ export default function ExamDetailsClient() {
                             <ClipboardList size={24} />
                         </div>
                         <div className="min-w-0">
-                            <h2 className="break-words text-2xl font-bold tracking-tight text-[#1F2937] sm:text-3xl">
+                            <h2 className="break-words text-2xl font-semibold tracking-tight text-[#111827] sm:text-[30px] sm:leading-tight">
                                 {exam.name}
                             </h2>
                             <p className="mt-1.5 break-words text-sm leading-relaxed text-gray-500">

@@ -13,6 +13,7 @@ import {
     Send,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PageHeader } from "@/components/dashboard/widgets";
 
 const API_URL =
   typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
@@ -94,30 +95,21 @@ export default function CreateNoticePage() {
         <div className="mx-auto max-w-5xl space-y-7">
 
             {/* Header */}
-            <div>
+            <div className="space-y-4">
                 <Link
                     href="/dashboard/notices"
-                    className="inline-flex items-center gap-2 text-sm font-medium text-gray-500 transition hover:text-[#3730A3]"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-[#6B7280] transition hover:text-[#3730A3]"
                 >
                     <ArrowLeft size={17} />
                     Back to Notices
                 </Link>
 
-                <div className="mt-5 flex items-center gap-3">
-                    <div className="rounded-xl bg-indigo-100 p-3 text-[#3730A3]">
-                        <Bell size={24} />
-                    </div>
-
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-                            Create Notice
-                        </h1>
-
-                        <p className="mt-1 text-sm text-gray-500">
-                            Write and publish a new school announcement.
-                        </p>
-                    </div>
-                </div>
+                <PageHeader
+                    eyebrow="School life"
+                    title="Create Notice"
+                    subtitle="Write and publish a new school announcement."
+                    icon={Bell}
+                />
             </div>
 
             {/* Form */}
