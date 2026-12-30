@@ -23,7 +23,8 @@ import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 import { uploadImage } from "@/lib/uploadImage";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
 
 const labelClassName = "mb-2 block text-sm font-medium text-gray-700";
 

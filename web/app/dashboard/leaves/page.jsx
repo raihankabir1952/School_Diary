@@ -20,8 +20,9 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
+  
 const statusStyles = {
   PENDING: "bg-amber-50 text-amber-700 border-amber-200",
   APPROVED: "bg-green-50 text-green-700 border-green-200",

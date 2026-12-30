@@ -18,7 +18,8 @@ import {
 
 import { SectionCard } from "@/components/dashboard/widgets";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
 
 const CATEGORY_LABELS = {
   SPORTS: "Sports",

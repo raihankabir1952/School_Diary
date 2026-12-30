@@ -16,9 +16,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, SectionCard, StatCard } from "@/components/dashboard/widgets";
+import { sortPaymentHistoryNewestFirst } from "@/lib/payment-history";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
+  
 const inputClassName =
     "w-full rounded-lg border border-gray-300 px-4 py-3 text-sm text-gray-700 outline-none transition focus:border-[#3730A3] focus:ring-2 focus:ring-indigo-100";
 
@@ -85,10 +87,10 @@ export default function AdminPaymentCollectionPage() {
     const previouslyPaid = Number(payment.paidAmount ?? 0);
     const dueAmount = Number(payment.dueAmount ?? 0);
     const paymentStatus = payment.paymentStatus || "UNPAID";
-    const paymentHistory = Array.isArray(selectedStudent?.paymentHistory)
-        ? selectedStudent.paymentHistory
-        : [];
-    const recentHistory = [...paymentHistory].slice(-5).reverse();
+    const paymentHistory = sortPaymentHistoryNewestFirst(
+        selectedStudent?.paymentHistory
+    );
+    const recentHistory = paymentHistory.slice(0, 5);
 
     // Live payment preview — mirrors the backend calculation.
     // The backend never trusts these values; it recalculates them.

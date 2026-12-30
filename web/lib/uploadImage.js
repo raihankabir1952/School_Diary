@@ -1,6 +1,7 @@
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
+  
 export const uploadImage = async (file) => {
     if (!file) {
         throw new Error("Please select an image.");

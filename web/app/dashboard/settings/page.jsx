@@ -31,8 +31,9 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { uploadImage } from "@/lib/uploadImage";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
+  
 const EMPTY_PROFILE_FORM = {
   name: "",
   phone: "",

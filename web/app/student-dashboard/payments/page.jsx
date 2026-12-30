@@ -21,8 +21,10 @@ import {
   StatCard,
   WelcomeSection,
 } from "@/components/dashboard/widgets";
+import { sortPaymentHistoryNewestFirst } from "@/lib/payment-history";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
 
 const formatDate = (date) => {
   if (!date) return "Not provided";
@@ -281,9 +283,9 @@ const StudentPaymentsPage = () => {
     );
   }
 
-  const paymentHistory = Array.isArray(payments.paymentHistory)
-    ? payments.paymentHistory
-    : [];
+  const paymentHistory = sortPaymentHistoryNewestFirst(
+    payments.paymentHistory
+  );
 
   const paymentStatus = payments.paymentStatus || "UNPAID";
   const dueAmount = Number(payments.dueAmount || 0);

@@ -16,9 +16,11 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge, SectionCard } from "@/components/dashboard/widgets";
+import { sortPaymentHistoryNewestFirst } from "@/lib/payment-history";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
+  
 // Format Date For Display (same as Student Profile page)
 const formatDate = (date) => {
     if (!date) return "Not provided";
@@ -149,9 +151,9 @@ export default function StudentDetailsClient() {
     }
 
     const payment = student.payment || {};
-    const paymentHistory = Array.isArray(student.paymentHistory)
-        ? student.paymentHistory
-        : [];
+    const paymentHistory = sortPaymentHistoryNewestFirst(
+        student.paymentHistory
+    );
     const paymentStatus = payment.paymentStatus || "UNPAID";
 
     return (

@@ -19,8 +19,9 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
+  
 const categoryLabels = {
     SPORTS: "Sports",
     CULTURAL: "Cultural",

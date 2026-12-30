@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { Menu, ChevronRight } from "lucide-react";
 import NotificationBell from "@/components/dashboard/NotificationBell";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
 
 const defaultPageTitles = {
   "/dashboard": "Dashboard Overview",

@@ -1,5 +1,6 @@
 
 import { db } from "../../config/db.js";
+import { sortPaymentHistoryNewestFirst } from "../../utils/payment-history.js";
 
 const studentsCollection = db.collection("students");
 
@@ -24,18 +25,13 @@ export const getStudentReceiptsByUserId = async (userId) => {
         ? student.paymentHistory
         : [];
 
-    return paymentHistory
-        .filter(
+    return sortPaymentHistoryNewestFirst(
+        paymentHistory.filter(
             (payment) =>
                 payment.receiptNumber &&
                 payment.receiptSnapshot
         )
-        .sort(
-            (a, b) =>
-                new Date(b.createdAt || b.paymentDate).getTime() -
-                new Date(a.createdAt || a.paymentDate).getTime()
-        )
-        .map((payment) => payment.receiptSnapshot);
+    ).map((payment) => payment.receiptSnapshot);
 };
 
 // Get Single Student Receipt By User ID
@@ -88,18 +84,13 @@ export const getStudentReceiptsByStudentId = async (studentId) => {
         ? student.paymentHistory
         : [];
 
-    return paymentHistory
-        .filter(
+    return sortPaymentHistoryNewestFirst(
+        paymentHistory.filter(
             (payment) =>
                 payment.receiptNumber &&
                 payment.receiptSnapshot
         )
-        .sort(
-            (a, b) =>
-                new Date(b.createdAt || b.paymentDate).getTime() -
-                new Date(a.createdAt || a.paymentDate).getTime()
-        )
-        .map((payment) => payment.receiptSnapshot);
+    ).map((payment) => payment.receiptSnapshot);
 };
 
 // Get Single Student Receipt By Student ID (Admin)

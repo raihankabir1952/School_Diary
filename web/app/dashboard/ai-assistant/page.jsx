@@ -24,7 +24,8 @@ import {
   LoadingSkeleton,
 } from "@/components/dashboard/ai/States";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "";
+const API_BASE_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL || "" : "";
 const AI_API_URL = `${API_BASE_URL}/api/ai`;
 
 const parseResponse = async (response) => {

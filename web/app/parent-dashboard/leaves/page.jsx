@@ -13,7 +13,8 @@ import {
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
 
 const initialForm = {
   studentId: "",

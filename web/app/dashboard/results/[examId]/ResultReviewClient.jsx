@@ -20,8 +20,9 @@ import { toast } from "sonner";
 import { Badge, SectionCard } from "@/components/dashboard/widgets";
 import DownloadMarksheetButton from "@/components/dashboard/DownloadMarksheetButton";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
+  
 // Mirrors the backend forward-only transition map.
 const TRANSITIONS = {
     PENDING: ["SUBMITTED"],

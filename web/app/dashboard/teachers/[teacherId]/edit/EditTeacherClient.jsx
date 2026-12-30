@@ -25,8 +25,9 @@ import { toast } from "sonner";
 import { SectionCard } from "@/components/dashboard/widgets";
 import SubjectMultiSelect from "@/components/dashboard/SubjectMultiSelect";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
+  
 // Selection IDs for legacy subject names that no longer match a subject.
 const LEGACY_ID_PREFIX = "legacy:";
 

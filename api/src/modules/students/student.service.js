@@ -1,6 +1,7 @@
 
 import { randomBytes, randomUUID } from "node:crypto";
 import { auth } from "../../config/auth.js";
+import { sortPaymentHistoryNewestFirst } from "../../utils/payment-history.js";
 
 import {
     getClassById,
@@ -409,9 +410,7 @@ export const getMyStudentPayments = async (userId) => {
         paidAmount: payment.paidAmount ?? 0,
         dueAmount: payment.dueAmount ?? 0,
         paymentStatus: payment.paymentStatus ?? "UNPAID",
-        paymentHistory: Array.isArray(student.paymentHistory)
-            ? student.paymentHistory
-            : [],
+        paymentHistory: sortPaymentHistoryNewestFirst(student.paymentHistory),
     };
 };
 
@@ -609,6 +608,7 @@ export const getAdminStudentDetails = async (studentId) => {
 
     return {
         ...student,
+        paymentHistory: sortPaymentHistoryNewestFirst(student.paymentHistory),
         loginEmail,
     };
 };

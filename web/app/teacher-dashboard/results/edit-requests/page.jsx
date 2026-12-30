@@ -12,7 +12,8 @@ import {
 import { toast } from "sonner";
 import { Badge, SectionCard } from "@/components/dashboard/widgets";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const API_URL =
+  typeof window === "undefined" ? process.env.NEXT_PUBLIC_API_URL : "";
 
 const statusStyles = {
     PENDING: "bg-amber-100 text-amber-700",

@@ -24,7 +24,9 @@ import { toast } from "sonner";
 import { uploadImage } from "@/lib/uploadImage";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  typeof window === "undefined"
+    ? process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+    : "";
 
 const initialForm = {
   title: "",

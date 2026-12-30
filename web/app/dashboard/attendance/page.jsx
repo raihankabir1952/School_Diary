@@ -22,7 +22,9 @@ import { toast } from "sonner";
 import { Badge, SectionCard } from "@/components/dashboard/widgets";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  typeof window === "undefined"
+    ? process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+    : "";
 
 const LIMIT_OPTIONS = [10, 20, 50];
 
